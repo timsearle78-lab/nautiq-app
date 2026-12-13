@@ -14,31 +14,20 @@ function rgb(hex: string): [number, number, number] {
   return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
 }
 
-/** Draw the NautIQ anchor icon at (cx, cy) with the given radius for the icon box. */
-function drawAnchorIcon(doc: import("jspdf").jsPDF, cx: number, cy: number, size: number) {
-  const s = size / 100; // scale factor (icon viewBox is 0 0 100 100)
-
-  // Amber dot at top
+/** @deprecated — kept only for reference; logo image is now used instead */
+function _drawAnchorIconLegacy(doc: import("jspdf").jsPDF, cx: number, cy: number, size: number) {
+  const s = size / 100;
   doc.setFillColor(...rgb(AMBER));
   doc.circle(cx, cy - 32 * s, 9 * s, "F");
-
-  // White stroke for stem, crossbar, arc
   doc.setDrawColor(255, 255, 255);
   doc.setLineWidth(7 * s);
   doc.setLineCap("round");
-
-  // Vertical stem
   doc.line(cx, cy - 23 * s, cx, cy + 34 * s);
-  // Crossbar
   doc.line(cx - 24 * s, cy - 7 * s, cx + 24 * s, cy - 7 * s);
-
-  // Curved base — approximate bezier with lines
   const steps = 20;
   const pts: [number, number][] = [];
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
-    // Cubic bezier: M16,56 C16,76 32,86 50,86 C68,86 84,76 84,56
-    // Split into two halves: left (0→0.5) and right (0.5→1)
     let bx: number, by: number;
     if (t <= 0.5) {
       const tt = t * 2;
@@ -118,19 +107,24 @@ export async function generateBoatPdf(): Promise<void> {
   doc.setFillColor(...rgb(NAVY));
   doc.rect(0, 0, pageW, headerH, "F");
 
-  // Anchor icon
-  drawAnchorIcon(doc, margin + 7, headerH / 2 + 1, 14);
-
-  // "Naut" in white
-  doc.setTextColor(255, 255, 255);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(14);
-  const nautW = doc.getTextWidth("Naut");
-  doc.text("Naut", margin + 17, headerH / 2 + 2);
-
-  // "IQ" in amber
-  doc.setTextColor(...rgb(AMBER));
-  doc.text("IQ", margin + 17 + nautW, headerH / 2 + 2);
+  // Brand logo — horizontal dark variant (white bg stripped; use JPEG for PDF compat)
+  try {
+    const logoImg = new Image();
+    logoImg.src = "/images/logo-dark-h.jpg";
+    // Height = headerH - 6mm margins (3 each side)
+    const logoH = headerH - 6;
+    const logoW = logoH * 2.5; // ~2.5:1 aspect
+    doc.addImage(logoImg, "JPEG", margin, 3, logoW, logoH);
+  } catch {
+    // fallback: plain text wordmark
+    doc.setTextColor(255, 255, 255);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(14);
+    const nautW = doc.getTextWidth("Naut");
+    doc.text("Naut", margin + 2, headerH / 2 + 2);
+    doc.setTextColor(...rgb(AMBER));
+    doc.text("IQ", margin + 2 + nautW, headerH / 2 + 2);
+  }
 
   // Generated date right-aligned
   doc.setFont("helvetica", "normal");

@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { getSelectedBoatId } from "@/lib/selected-boat";
 import ChatMenuTrigger from "./chat-menu-trigger";
-import NautiqAnchorIcon from "@/components/ui/nautiq-anchor-icon";
+import NautiqLogo from "@/components/ui/nautiq-logo";
 
 export default async function AppHeader() {
   try {
@@ -26,12 +26,7 @@ export default async function AppHeader() {
           style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", alignItems: "center", paddingInline: "4px" }}
         >
           <ChatMenuTrigger />
-          <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <NautiqAnchorIcon size={20} color="white" />
-            <span style={{ fontSize: 17, fontWeight: 800, color: "#FFFFFF", letterSpacing: "-0.02em" }}>
-              Naut<span style={{ color: "var(--color-amber-400)" }}>IQ</span>
-            </span>
-          </span>
+          <NautiqLogo size={20} dark variant="horizontal" />
           <span style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 8, paddingRight: 16, overflow: "hidden" }}>
             <span style={{ fontSize: 13, fontWeight: 600, color: "rgba(255,255,255,0.6)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
               {activeBoat.name}
@@ -48,12 +43,7 @@ export default async function AppHeader() {
           style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", alignItems: "center", paddingInline: "4px" }}
         >
           <ChatMenuTrigger />
-          <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <NautiqAnchorIcon size={20} color="white" />
-            <span style={{ fontSize: 17, fontWeight: 800, color: "#FFFFFF", letterSpacing: "-0.02em" }}>
-              Naut<span style={{ color: "var(--color-amber-400)" }}>IQ</span>
-            </span>
-          </span>
+          <NautiqLogo size={20} dark variant="horizontal" />
           <span />
         </div>
       </header>

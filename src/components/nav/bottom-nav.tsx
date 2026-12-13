@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Home, Wrench } from "lucide-react";
 import ProfileSheet from "./profile-sheet";
-import NautiqAnchorIcon from "@/components/ui/nautiq-anchor-icon";
+import NautiqLogo from "@/components/ui/nautiq-logo";
 import { Package } from "lucide-react";
 import { useOnlineStatus } from "@/hooks/use-online-status";
 
@@ -16,9 +16,8 @@ interface Tab {
   activeIcon?: React.ReactNode;
 }
 
-function AnchorIcon({ active }: { active: boolean }) {
-  const color = active ? "var(--color-amber-400)" : "var(--color-navy-mute)";
-  return <NautiqAnchorIcon size={22} color={color} />;
+function NautiqIcon({ active }: { active: boolean }) {
+  return <NautiqLogo size={22} variant="icon" dark={active} />;
 }
 
 interface BottomNavProps {
@@ -44,7 +43,7 @@ export default function BottomNav({ userEmail, userInitials, isAdmin, boats = []
     {
       href: "/trips",
       label: "TRIPS",
-      renderIcon: (active: boolean) => <AnchorIcon active={active} />,
+      renderIcon: (active: boolean) => <NautiqIcon active={active} />,
     },
     {
       href: "/maintenance",
