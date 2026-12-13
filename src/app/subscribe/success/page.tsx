@@ -1,29 +1,13 @@
 import Link from "next/link";
 import NautiqLogo from "@/components/ui/nautiq-logo";
-import NautiqAnchorIcon from "@/components/ui/nautiq-anchor-icon";
 
 export default function SubscribeSuccessPage() {
   return (
     <main className="min-h-screen flex flex-col items-center justify-center px-6" style={{ background: "#EEF1F5" }}>
       <div className="w-full max-w-sm text-center space-y-5">
-        {/* Circle icon */}
+        {/* Logo */}
         <div className="flex justify-center">
-          <div
-            className="flex items-center justify-center"
-            style={{
-              width: 80,
-              height: 80,
-              borderRadius: "50%",
-              background: "radial-gradient(120% 140% at 85% 0%, #0D4A73 0%, #0B2942 50%, #061D31 100%)",
-            }}
-          >
-            <NautiqAnchorIcon size={44} color="#FFFFFF" />
-          </div>
-        </div>
-
-        {/* Wordmark */}
-        <div className="flex justify-center">
-          <NautiqLogo size={22} />
+          <NautiqLogo size={22} variant="square" />
         </div>
 
         <div className="space-y-2">

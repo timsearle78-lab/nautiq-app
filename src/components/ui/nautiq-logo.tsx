@@ -2,8 +2,13 @@ interface NautiqLogoProps {
   size?: number;
   /** dark = on a navy/dark surface */
   dark?: boolean;
-  /** variant: "horizontal" (icon + text to right) or "square" (icon + text below) */
-  variant?: "horizontal" | "square";
+  /**
+   * variant:
+   *  "horizontal" – icon + "NautIQ Maintenance" text to the right (default)
+   *  "square"     – icon + text stacked below
+   *  "icon"       – compass icon only, no text
+   */
+  variant?: "horizontal" | "square" | "icon";
   className?: string;
 }
 
@@ -13,17 +18,20 @@ export default function NautiqLogo({
   variant = "horizontal",
   className = "",
 }: NautiqLogoProps) {
-  const src =
-    variant === "square"
-      ? dark
-        ? "/images/logo-dark-sq.jpg"
-        : "/images/logo-light-sq.jpg"
-      : dark
-      ? "/images/logo-dark-h.jpg"
-      : "/images/logo-light-h.jpg";
+  let src: string;
+  let height: number;
 
-  // Horizontal images are ~2.5:1 aspect ratio; square images are ~1:1
-  const height = variant === "square" ? size * 3 : size * 2.4;
+  if (variant === "icon") {
+    src = dark ? "/images/logo-icon-dark.png" : "/images/logo-icon.png";
+    height = size;
+  } else if (variant === "square") {
+    src = dark ? "/images/logo-dark-sq.png" : "/images/logo-light-sq.png";
+    height = size * 3;
+  } else {
+    // horizontal
+    src = dark ? "/images/logo-dark-h.png" : "/images/logo-light-h.png";
+    height = size * 2.4;
+  }
 
   return (
     <span className={`inline-flex items-center ${className}`}>

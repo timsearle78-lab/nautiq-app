@@ -1,4 +1,4 @@
-import NautiqAnchorIcon from "@/components/ui/nautiq-anchor-icon";
+import NautiqLogo from "@/components/ui/nautiq-logo";
 
 export default function NautiqSpinner({
   size = 48,
@@ -15,11 +15,10 @@ export default function NautiqSpinner({
           width: size,
           height: size,
           background: "#0B2942",
-          boxShadow: "none",
           animationDuration: "1s",
         }}
       >
-        <NautiqAnchorIcon size={Math.round(size * 0.5)} color="#fff" />
+        <NautiqLogo size={Math.round(size * 0.5)} variant="icon" dark />
       </div>
     </div>
   );

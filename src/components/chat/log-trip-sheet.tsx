@@ -5,7 +5,7 @@ import { X, MapPin, Fuel, Camera, ImagePlus, Trash2 } from "lucide-react";
 import { uploadWithProgress } from "@/lib/upload-with-progress";
 import { UploadProgressBar } from "@/components/ui/upload-progress-bar";
 import type { GpsCoords } from "@/hooks/use-trip-timer";
-import NautiqAnchorIcon from "@/components/ui/nautiq-anchor-icon";
+import NautiqLogo from "@/components/ui/nautiq-logo";
 import VoiceTextarea from "@/components/ui/voice-textarea";
 import SaveSuccessSheet from "@/components/ui/save-success-sheet";
 import NautiqSpinner from "@/components/ui/nautiq-spinner";
@@ -254,7 +254,7 @@ export default function LogTripSheet({
         <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
           <div>
             <div className="flex items-center gap-2">
-              <NautiqAnchorIcon size={16} color="#0B7EB8" />
+              <NautiqLogo size={16} variant="icon" />
               <h2 className="text-base font-semibold text-slate-900">Log Trip</h2>
             </div>
             {hasTimer && (

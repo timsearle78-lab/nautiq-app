@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-import { X, LogOut, Settings, HelpCircle, Sparkles, ChevronLeft, Shield, LayoutDashboard, Anchor, MessageSquare, Pencil } from "lucide-react";
+import { X, LogOut, Settings, HelpCircle, Sparkles, ChevronLeft, Shield, LayoutDashboard, MessageSquare, Pencil } from "lucide-react";
+import NautiqLogo from "@/components/ui/nautiq-logo";
 import FeedbackSheet from "@/components/feedback/feedback-sheet";
 import { selectBoat } from "@/app/(app)/actions";
 import BoatReportButton from "@/components/reports/boat-report-button";
@@ -129,7 +130,7 @@ export default function ProfileSheet({ email, initials, isAdmin, boats = [], sel
                               animation: "spin 0.7s linear infinite",
                             }} />
                           ) : (
-                            <Anchor size={15} style={{ color: isActive ? "var(--color-amber-400)" : "var(--color-navy-mute)", flexShrink: 0 }} />
+                            <NautiqLogo size={15} variant="icon" dark={isActive} />
                           )}
                           <span style={{ fontSize: 14, fontWeight: 700, color: isActive ? "#FFFFFF" : isSwitching ? "var(--color-ocean-600)" : "var(--color-navy-700)" }} className="truncate">
                             {isSwitching ? "Switching…" : boat.name}
