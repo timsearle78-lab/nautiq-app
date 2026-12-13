@@ -110,10 +110,10 @@ export async function generateBoatPdf(): Promise<void> {
   // Brand logo — horizontal dark variant (white bg stripped; use JPEG for PDF compat)
   try {
     const logoImg = new Image();
-    logoImg.src = "/images/logo-dark-h.jpg";
+    logoImg.src = "/images/logo-icon-src.jpg";
     // Height = headerH - 6mm margins (3 each side)
     const logoH = headerH - 6;
-    const logoW = logoH * 2.5; // ~2.5:1 aspect
+    const logoW = logoH; // square icon
     doc.addImage(logoImg, "JPEG", margin, 3, logoW, logoH);
   } catch {
     // fallback: plain text wordmark
