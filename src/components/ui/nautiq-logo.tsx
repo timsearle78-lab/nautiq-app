@@ -1,6 +1,5 @@
 interface NautiqLogoProps {
   size?: number;
-  /** kept for API compat — logo always renders on navy bg regardless */
   dark?: boolean;
   /**
    * variant:
@@ -12,28 +11,14 @@ interface NautiqLogoProps {
   className?: string;
 }
 
-const NAVY = "#0B1A2B";
-
 export default function NautiqLogo({
   size = 20,
   variant = "horizontal",
   className = "",
 }: NautiqLogoProps) {
   if (variant === "icon") {
-    // Mark only — always on navy circle
-    const pad = Math.round(size * 0.15);
     return (
-      <span
-        className={`inline-flex items-center justify-center ${className}`}
-        style={{
-          background: NAVY,
-          borderRadius: "50%",
-          padding: pad,
-          width: size + pad * 2,
-          height: size + pad * 2,
-          flexShrink: 0,
-        }}
-      >
+      <span className={`inline-flex items-center justify-center ${className}`}>
         <img
           src="/images/logo-mark.png"
           alt="NautIQ"
@@ -43,21 +28,10 @@ export default function NautiqLogo({
     );
   }
 
-  // Horizontal / square — full logo image, always on navy background
-  // logo-h.png is ~800x450 (16:9 ish), so height drives width
+  // Horizontal / square — logo-h.png aspect is ~800:450 ≈ 16:9
   const logoHeight = Math.round(size * 1.4);
-  const pad = Math.round(size * 0.3);
   return (
-    <span
-      className={`inline-flex items-center justify-center ${className}`}
-      style={{
-        background: NAVY,
-        borderRadius: Math.round(size * 0.25),
-        paddingInline: pad,
-        paddingBlock: Math.round(pad * 0.6),
-        flexShrink: 0,
-      }}
-    >
+    <span className={`inline-flex items-center ${className}`}>
       <img
         src="/images/logo-h.png"
         alt="NautIQ"

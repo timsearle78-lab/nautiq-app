@@ -64,7 +64,7 @@ export default function ResetPasswordPage() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center px-4 py-10" style={{ background: "#EEF1F5" }}>
       <div className="w-full max-w-sm bg-white rounded-3xl shadow-2xl px-8 py-10">
-        <NautiqLogo size={20} />
+        <div style={{ display:"inline-flex", background:"#0B1A2B", borderRadius:12, padding:"8px 16px" }}><NautiqLogo size={20} /></div>
         <h2 className="mt-6 text-xl font-semibold text-slate-800">Set new password</h2>
         <p className="mt-1 text-sm text-slate-500">Choose a strong password for your account.</p>
 
