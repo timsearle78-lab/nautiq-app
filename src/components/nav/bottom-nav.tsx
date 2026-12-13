@@ -3,10 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Home, Wrench } from "lucide-react";
+import { Home, Wrench, Navigation, Package } from "lucide-react";
 import ProfileSheet from "./profile-sheet";
-import NautiqLogo from "@/components/ui/nautiq-logo";
-import { Package } from "lucide-react";
 import { useOnlineStatus } from "@/hooks/use-online-status";
 
 interface Tab {
@@ -16,9 +14,6 @@ interface Tab {
   activeIcon?: React.ReactNode;
 }
 
-function NautiqIcon({ active }: { active: boolean }) {
-  return <NautiqLogo size={22} variant="icon" dark={active} />;
-}
 
 interface BottomNavProps {
   userEmail: string;
@@ -43,7 +38,7 @@ export default function BottomNav({ userEmail, userInitials, isAdmin, boats = []
     {
       href: "/trips",
       label: "TRIPS",
-      renderIcon: (active: boolean) => <NautiqIcon active={active} />,
+      renderIcon: (active: boolean) => <Navigation size={22} strokeWidth={active ? 2.5 : 1.75} color={active ? "var(--color-amber-400)" : "var(--color-navy-mute)"} />,
     },
     {
       href: "/maintenance",
