@@ -15,6 +15,7 @@ import {
   Fuel,
   Bell,
 } from "lucide-react";
+import NautiqLogo from "@/components/ui/nautiq-logo";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -303,7 +304,7 @@ export default function OnboardingPage() {
 
         {/* Persistent logo header on all steps */}
         <div className="flex items-center gap-3 mb-8">
-          <img src="/images/logo-dark.jpg" alt="NautIQ" style={{ height: 48, width: "auto" }} />
+          <NautiqLogo size={20} dark variant="horizontal" />
         </div>
 
         {/* ── Step 0: Welcome ─────────────────────────────────────── */}
