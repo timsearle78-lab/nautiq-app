@@ -82,7 +82,7 @@ export default function AcceptInvitePage() {
         <div
           className="flex flex-col gap-4 px-6 py-8 md:p-10 text-white md:justify-between"
           style={{
-            background: "radial-gradient(120% 140% at 85% 0%, #0D4A73 0%, #0B2942 50%, #061D31 100%)",
+            background: "#0B1A2B",
           }}
         >
           <div>

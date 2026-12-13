@@ -299,7 +299,7 @@ export default function OnboardingPage() {
   // ── Render ───────────────────────────────────────────────────────
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-ocean-900 to-ocean-700 flex flex-col items-center justify-center px-4 py-10">
+    <div className="min-h-screen bg-[#0B1A2B] flex flex-col items-center justify-center px-4 py-10">
       <div className="w-full max-w-md">
 
         {/* Persistent logo header on all steps */}
