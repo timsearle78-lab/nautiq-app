@@ -303,10 +303,7 @@ export default function OnboardingPage() {
 
         {/* Persistent logo header on all steps */}
         <div className="flex items-center gap-3 mb-8">
-          <div className="w-9 h-9 rounded-xl bg-ocean-500 flex items-center justify-center shadow-lg shadow-ocean-900/40">
-            <Anchor size={19} className="text-white" />
-          </div>
-          <span className="text-lg font-bold tracking-tight text-white">NautIQ</span>
+          <img src="/images/logo-dark.jpg" alt="NautIQ" style={{ height: 48, width: "auto" }} />
         </div>
 
         {/* ── Step 0: Welcome ─────────────────────────────────────── */}
