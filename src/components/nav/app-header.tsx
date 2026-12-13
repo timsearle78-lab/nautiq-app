@@ -26,7 +26,7 @@ export default async function AppHeader() {
           style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", alignItems: "center", paddingInline: "4px" }}
         >
           <ChatMenuTrigger />
-          <NautiqLogo size={28} dark variant="horizontal" />
+          <NautiqLogo size={36} dark variant="horizontal" />
           <span style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 8, paddingRight: 16, overflow: "hidden" }}>
             <span style={{ fontSize: 13, fontWeight: 600, color: "rgba(255,255,255,0.6)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
               {activeBoat.name}
@@ -43,7 +43,7 @@ export default async function AppHeader() {
           style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", alignItems: "center", paddingInline: "4px" }}
         >
           <ChatMenuTrigger />
-          <NautiqLogo size={28} dark variant="horizontal" />
+          <NautiqLogo size={36} dark variant="horizontal" />
           <span />
         </div>
       </header>
