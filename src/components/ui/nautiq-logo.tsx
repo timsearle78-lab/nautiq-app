@@ -1,66 +1,68 @@
 interface NautiqLogoProps {
   size?: number;
-  /** dark = on a navy/dark surface → white "Naut" text */
+  /** kept for API compat — logo always renders on navy bg regardless */
   dark?: boolean;
   /**
    * variant:
-   *  "horizontal" – icon + "NautIQ" text to the right (default)
+   *  "horizontal" – full logo with text (default)
    *  "square"     – same as horizontal (kept for compatibility)
-   *  "icon"       – compass icon only, no text
+   *  "icon"       – mark only, no text
    */
   variant?: "horizontal" | "square" | "icon";
   className?: string;
 }
 
-const FONT = "'Plus Jakarta Sans', system-ui, -apple-system, sans-serif";
+const NAVY = "#0B1A2B";
 
 export default function NautiqLogo({
   size = 20,
-  dark = false,
   variant = "horizontal",
   className = "",
 }: NautiqLogoProps) {
-  // logo-icon.png is a light-coloured compass — good on dark surfaces
-  // on light surfaces we invert it to navy via CSS filter
-  const iconFilter = dark ? "none" : "invert(1) sepia(1) saturate(2) hue-rotate(185deg) brightness(0.25)";
-  const nautColor = dark ? "#FFFFFF" : "#0B1A2B";
-  const iqColor = "#FFC730";
-  const fontSize = Math.round(size * 1.15);
-
   if (variant === "icon") {
+    // Mark only — always on navy circle
+    const pad = Math.round(size * 0.15);
     return (
-      <span className={`inline-flex items-center ${className}`}>
+      <span
+        className={`inline-flex items-center justify-center ${className}`}
+        style={{
+          background: NAVY,
+          borderRadius: "50%",
+          padding: pad,
+          width: size + pad * 2,
+          height: size + pad * 2,
+          flexShrink: 0,
+        }}
+      >
         <img
-          src="/images/logo-icon.png"
+          src="/images/logo-mark.png"
           alt="NautIQ"
-          style={{ height: size, width: size, display: "block", filter: iconFilter }}
+          style={{ height: size, width: size, display: "block" }}
         />
       </span>
     );
   }
 
+  // Horizontal / square — full logo image, always on navy background
+  // logo-h.png is ~800x450 (16:9 ish), so height drives width
+  const logoHeight = Math.round(size * 1.4);
+  const pad = Math.round(size * 0.3);
   return (
-    <span className={`inline-flex items-center ${className}`} style={{ gap: Math.round(size * 0.35) }}>
+    <span
+      className={`inline-flex items-center justify-center ${className}`}
+      style={{
+        background: NAVY,
+        borderRadius: Math.round(size * 0.25),
+        paddingInline: pad,
+        paddingBlock: Math.round(pad * 0.6),
+        flexShrink: 0,
+      }}
+    >
       <img
-        src="/images/logo-icon.png"
-        alt=""
-        aria-hidden="true"
-        style={{ height: size, width: size, display: "block", flexShrink: 0, filter: iconFilter }}
+        src="/images/logo-h.png"
+        alt="NautIQ"
+        style={{ height: logoHeight, width: "auto", display: "block" }}
       />
-      <span
-        style={{
-          fontFamily: FONT,
-          fontSize,
-          fontWeight: 800,
-          letterSpacing: "-0.03em",
-          lineHeight: 1,
-          display: "flex",
-          alignItems: "baseline",
-        }}
-      >
-        <span style={{ color: nautColor }}>Naut</span>
-        <span style={{ color: iqColor }}>IQ</span>
-      </span>
     </span>
   );
 }

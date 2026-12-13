@@ -107,14 +107,14 @@ export async function generateBoatPdf(): Promise<void> {
   doc.setFillColor(...rgb(NAVY));
   doc.rect(0, 0, pageW, headerH, "F");
 
-  // Brand logo — horizontal dark variant (white bg stripped; use JPEG for PDF compat)
+  // Brand logo — horizontal PNG (transparent, white+amber on navy header)
   try {
     const logoImg = new Image();
-    logoImg.src = "/images/logo-icon-src.jpg";
-    // Height = headerH - 6mm margins (3 each side)
-    const logoH = headerH - 6;
-    const logoW = logoH; // square icon
-    doc.addImage(logoImg, "JPEG", margin, 3, logoW, logoH);
+    logoImg.src = "/images/logo-h.png";
+    // Height = headerH - 8mm margins (4 each side)
+    const logoH = headerH - 8;
+    const logoW = logoH * (800 / 450); // maintain ~16:9 aspect of horizontal logo
+    doc.addImage(logoImg, "PNG", margin, 4, logoW, logoH);
   } catch {
     // fallback: plain text wordmark
     doc.setTextColor(255, 255, 255);

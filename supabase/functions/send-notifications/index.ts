@@ -112,7 +112,7 @@ function scoreColor(score: number) {
 
 const EMAIL_FONT = `@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');`;
 
-const LOGO_IMG = `<img src="https://app.nautiq.cloud/images/logo-icon-src.jpg" alt="NautIQ" style="height:48px;width:48px;display:block;border-radius:8px;" />`;
+const LOGO_IMG = `<img src="https://app.nautiq.cloud/images/logo-h.png" alt="NautIQ" style="height:40px;width:auto;display:block;margin:0 auto;" />`;
 
 const EMAIL_HEADER_STYLE = `background:#0F2335;padding:24px 32px;text-align:center;`;
 
