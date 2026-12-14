@@ -86,7 +86,7 @@ export default function LoginForm({ emailConfirmed = false }: { emailConfirmed?:
           }}
         >
           <div>
-            <NautiqLogo size={22} dark />
+            <NautiqLogo size={40} dark />
             <h1
               className="mt-5 leading-tight"
               style={{ fontSize: 22, fontWeight: 700, letterSpacing: "-0.02em", color: "#FFFFFF" }}
