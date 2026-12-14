@@ -16,6 +16,7 @@ export const CHANGELOG: Release[] = [
       "Payment success page now shows the NautIQ header in brand navy",
       "Faster navigation — all bottom-nav pages now prefetch so taps feel instant",
       "Further speed improvements — inventory and other pages now fetch data in parallel",
+      "All notification emails now use consistent branding — logo, fonts, colours and a clear heading with date and time in every email",
     ],
   },
   {
