@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Home, Wrench, Navigation, Package } from "lucide-react";
@@ -28,6 +28,14 @@ export default function BottomNav({ userEmail, userInitials, isAdmin, boats = []
   const router = useRouter();
   const isOnline = useOnlineStatus();
   const [profileOpen, setProfileOpen] = useState(false);
+
+  // Eagerly prefetch all nav routes so taps feel instant
+  useEffect(() => {
+    router.prefetch("/chat");
+    router.prefetch("/trips");
+    router.prefetch("/maintenance");
+    router.prefetch("/inventory");
+  }, [router]);
 
   const tabs = [
     {
@@ -116,6 +124,7 @@ export default function BottomNav({ userEmail, userInitials, isAdmin, boats = []
               <Link
                 key={href}
                 href={href}
+                prefetch={true}
                 className="relative flex flex-1 flex-col items-center justify-center gap-1 transition-opacity active:opacity-70"
               >
                 {sharedContent}

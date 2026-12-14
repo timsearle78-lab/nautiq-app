@@ -14,6 +14,7 @@ export const CHANGELOG: Release[] = [
       "Refreshed NautIQ branding — cleaner logo throughout the app with updated brand colours",
       "Spinning logo icon now shows while pages are loading",
       "Payment success page now shows the NautIQ header in brand navy",
+      "Faster navigation — all bottom-nav pages now prefetch so taps feel instant",
     ],
   },
   {
