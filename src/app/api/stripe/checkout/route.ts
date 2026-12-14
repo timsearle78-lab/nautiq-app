@@ -29,7 +29,12 @@ export async function POST(req: Request) {
     return Response.json({ error: "Price not found. Please contact support." }, { status: 500 });
   }
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://app.nautiq.cloud";
+  // Derive base URL from the incoming request so preview deployments redirect back
+  // to themselves, not to production.
+  const origin = new URL(req.url).origin;
+  const appUrl = origin.includes("localhost") || origin.includes("vercel.app")
+    ? origin
+    : (process.env.NEXT_PUBLIC_APP_URL ?? origin);
 
   const session = await stripe.checkout.sessions.create({
     mode: "subscription",

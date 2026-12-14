@@ -97,11 +97,11 @@ export default function SignupPage() {
         <div
           className="flex flex-col gap-4 px-6 py-8 md:p-10 text-white md:justify-between"
           style={{
-            background: "radial-gradient(120% 140% at 85% 0%, #0D4A73 0%, #0B2942 50%, #061D31 100%)",
+            background: "#0B1A2B",
           }}
         >
           <div>
-            <NautiqLogo size={22} dark />
+            <NautiqLogo size={60} dark />
             <h1
               className="mt-5 leading-tight"
               style={{ fontSize: 22, fontWeight: 700, letterSpacing: "-0.02em", color: "#FFFFFF" }}

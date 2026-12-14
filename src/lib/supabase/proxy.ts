@@ -69,7 +69,10 @@ export async function updateSession(request: NextRequest) {
 
   // Check subscription for authenticated users on protected routes
   const isBypass = SUBSCRIPTION_BYPASS.some((p) => pathname.startsWith(p));
-  if (user && isProtected && pathname !== "/subscribe" && !isBypass) {
+  const adminEmails = (process.env.ADMIN_EMAILS ?? "").split(",").map((e) => e.trim()).filter(Boolean);
+  const isAdmin = user ? adminEmails.includes(user.email ?? "") : false;
+
+  if (user && isProtected && pathname !== "/subscribe" && !isBypass && !isAdmin) {
     const { data: sub } = await supabase
       .from("subscriptions")
       .select("plan, trial_ends_at, current_period_ends_at")

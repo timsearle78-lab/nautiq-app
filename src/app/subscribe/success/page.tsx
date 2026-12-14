@@ -1,11 +1,65 @@
 import Link from "next/link";
 import NautiqLogo from "@/components/ui/nautiq-logo";
+import { createClient } from "@/lib/supabase/server";
+import { stripe } from "@/lib/stripe";
+import { redirect } from "next/navigation";
 
-export default function SubscribeSuccessPage() {
+async function fulfillCheckout(sessionId: string) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return;
+
+  try {
+    const session = await stripe.checkout.sessions.retrieve(sessionId, {
+      expand: ["subscription"],
+    });
+
+    if (session.payment_status !== "paid" || session.mode !== "subscription") return;
+    if (session.metadata?.user_id !== user.id) return;
+
+    const stripeSub = session.subscription as import("stripe").default.Subscription;
+    if (!stripeSub) return;
+
+    const item = stripeSub.items?.data?.[0];
+    const interval = item?.price?.recurring?.interval;
+    const plan = interval === "year" ? "active_annual" : "active_monthly";
+
+    const itemWithPeriod = item as (typeof item & { current_period_end?: number }) | undefined;
+    const periodEndTs = itemWithPeriod?.current_period_end
+      ?? (stripeSub as unknown as { current_period_end?: number }).current_period_end;
+    const periodEnd = periodEndTs
+      ? new Date(periodEndTs * 1000).toISOString()
+      : new Date().toISOString();
+
+    await supabase
+      .from("subscriptions")
+      .update({
+        plan,
+        stripe_customer_id: session.customer as string,
+        stripe_subscription_id: stripeSub.id,
+        current_period_ends_at: periodEnd,
+        trial_ends_at: null,
+      })
+      .eq("user_id", user.id);
+  } catch {
+    // Best-effort — webhook will handle it if this fails
+  }
+}
+
+export default async function SubscribeSuccessPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ session_id?: string }>;
+}) {
+  const { session_id } = await searchParams;
+  if (!session_id) redirect("/");
+
+  // Eagerly fulfil the subscription so the user doesn't have to wait for the webhook
+  await fulfillCheckout(session_id);
+
   return (
     <main className="min-h-screen flex flex-col items-center justify-center px-6" style={{ background: "#EEF1F5" }}>
       <div className="w-full max-w-sm text-center space-y-5">
-        {/* Logo */}
         <div className="flex justify-center">
           <NautiqLogo size={22} variant="square" />
         </div>

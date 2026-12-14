@@ -8,6 +8,9 @@ export default async function SubscribePage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
+  const adminEmails = (process.env.ADMIN_EMAILS ?? "").split(",").map((e) => e.trim()).filter(Boolean);
+  if (adminEmails.includes(user.email ?? "")) redirect("/");
+
   const { data: sub } = await supabase
     .from("subscriptions")
     .select("plan, trial_ends_at, current_period_ends_at, early_adopter")
