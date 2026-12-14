@@ -69,7 +69,7 @@ export default async function SubscribeSuccessPage({
     <main className="min-h-screen flex flex-col items-center justify-center px-6" style={{ background: "#EEF1F5" }}>
       <div className="w-full max-w-sm text-center space-y-5">
         <div className="flex justify-center">
-          <NautiqLogo size={22} variant="square" />
+          <NautiqLogo size={48} variant="icon" />
         </div>
 
         <div className="space-y-2">
