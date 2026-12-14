@@ -254,7 +254,7 @@ Expiry dates: You can record an expiry date on any inventory item (e.g. flares, 
 
 To edit an inventory item: Tap the pencil icon next to an item in the list, or tap the item name to open its detail page and edit all fields there.
 
-Photos: You can attach up to 3 photos to any inventory item — useful for showing the part, its location on the boat, or a label with the part number. On the item's edit page, scroll down to the Photos section. Tap "Upload" to select an image from your device, or tap "Camera" to take a new photo. Tap any thumbnail to view it full size. To remove a photo, hover over the thumbnail and tap the X, or open it full size and tap "Remove".`,
+Photos: You can attach up to 3 photos to any inventory item — useful for showing the part, its location on the boat, or a label with the part number. On the item's edit page, the photo upload section appears near the top, right below the Name field. Tap "Upload" to select an image from your device, or tap "Camera" to take a new photo. Tap any thumbnail to view it full size. To remove a photo, hover over the thumbnail and tap the X, or open it full size and tap "Remove".`,
   },
   {
     id: "best-practices",
