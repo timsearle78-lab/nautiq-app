@@ -304,7 +304,7 @@ export default function OnboardingPage() {
 
         {/* Persistent logo header on all steps */}
         <div className="flex items-center gap-3 mb-8">
-          <NautiqLogo size={20} dark variant="horizontal" />
+          <NautiqLogo size={40} dark variant="horizontal" />
         </div>
 
         {/* ── Step 0: Welcome ─────────────────────────────────────── */}
