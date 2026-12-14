@@ -63,6 +63,11 @@ export function EditInventoryItemForm({
             <input name="name" required defaultValue={item.name} className={inputCls} />
           </div>
 
+          <InventoryPhotoManager
+            itemId={item.id}
+            initialUrls={item.photo_urls ?? []}
+          />
+
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <label className="mb-1.5 block text-sm font-medium text-slate-700">Category</label>
@@ -182,11 +187,6 @@ export function EditInventoryItemForm({
             />
             <span className="text-sm text-slate-700">Primary fuel source (used for fuel gauge)</span>
           </label>
-
-          <InventoryPhotoManager
-            itemId={item.id}
-            initialUrls={item.photo_urls ?? []}
-          />
 
           {saveState.error && (
             <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{saveState.error}</div>
