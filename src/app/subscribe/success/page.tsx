@@ -1,21 +1,27 @@
 import Link from "next/link";
 import NautiqLogo from "@/components/ui/nautiq-logo";
 import { createClient } from "@/lib/supabase/server";
+import { createServiceClient } from "@/lib/supabase/service";
 import { stripe } from "@/lib/stripe";
 import { redirect } from "next/navigation";
 
 async function fulfillCheckout(sessionId: string) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return;
-
   try {
     const session = await stripe.checkout.sessions.retrieve(sessionId, {
       expand: ["subscription"],
     });
 
     if (session.payment_status !== "paid" || session.mode !== "subscription") return;
-    if (session.metadata?.user_id !== user.id) return;
+
+    // Use user_id from session metadata (set by us at checkout) — this works even
+    // when the browser session cookie doesn't carry over (e.g. preview deployments).
+    const userId = session.metadata?.user_id;
+    if (!userId) return;
+
+    // Fall back to verifying the authenticated user matches if we have a session
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user && user.id !== userId) return;
 
     const stripeSub = session.subscription as import("stripe").default.Subscription;
     if (!stripeSub) return;
@@ -31,7 +37,9 @@ async function fulfillCheckout(sessionId: string) {
       ? new Date(periodEndTs * 1000).toISOString()
       : new Date().toISOString();
 
-    await supabase
+    // Use service client so the update works regardless of auth cookie state
+    const serviceClient = createServiceClient();
+    await serviceClient
       .from("subscriptions")
       .update({
         plan,
@@ -40,7 +48,7 @@ async function fulfillCheckout(sessionId: string) {
         current_period_ends_at: periodEnd,
         trial_ends_at: null,
       })
-      .eq("user_id", user.id);
+      .eq("user_id", userId);
   } catch {
     // Best-effort — webhook will handle it if this fails
   }
