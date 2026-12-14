@@ -12,6 +12,7 @@ export const CHANGELOG: Release[] = [
     features: [
       "Boat photo now shows as a circle next to your boat name in the app header",
       "Refreshed NautIQ branding — cleaner logo throughout the app with updated brand colours",
+      "Spinning logo icon now shows while pages are loading",
     ],
   },
   {
