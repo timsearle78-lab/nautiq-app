@@ -82,15 +82,21 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
     userByBoat.set(b.id, b.user_id);
   }
 
-  const [tripRows, auditRows] = await Promise.all([
+  const [tripRows, auditRows, subRows] = await Promise.all([
     adminClient.from("trips").select("boat_id").limit(10000),
     adminClient.from("audit_events").select("user_id, created_at").order("created_at", { ascending: false }).limit(10000),
+    adminClient.from("subscriptions").select("user_id, plan"),
   ]);
 
   const tripCountByUser = new Map<string, number>();
   for (const t of (tripRows.data ?? []) as { boat_id: string }[]) {
     const uid = userByBoat.get(t.boat_id);
     if (uid) tripCountByUser.set(uid, (tripCountByUser.get(uid) ?? 0) + 1);
+  }
+
+  const planByUser = new Map<string, string>();
+  for (const s of (subRows.data ?? []) as { user_id: string; plan: string }[]) {
+    planByUser.set(s.user_id, s.plan);
   }
 
   // Take the most recent audit event per user (rows are already desc-ordered)
@@ -180,6 +186,9 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                     <span className="shrink-0 text-xs font-medium text-ocean-600 bg-ocean-50 border border-ocean-200 rounded-full px-1.5 py-0.5">Admin</span>
                   )}
                 </div>
+                {planByUser.has(u.id) && (
+                  <span className="inline-block text-xs font-mono text-slate-500 bg-slate-100 rounded px-1.5 py-0.5 mb-1">{planByUser.get(u.id)}</span>
+                )}
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400 mt-1">
                   <span>Joined {fmtDate(u.created_at)}</span>
                   <span>{boats} boat{boats !== 1 ? "s" : ""}</span>
@@ -225,6 +234,9 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                       <a href={`/admin/users/${u.id}`} className="hover:text-ocean-600 hover:underline transition">{u.email ?? "—"}</a>
                       {isAdmin && (
                         <span className="ml-2 text-xs font-medium text-ocean-600 bg-ocean-50 border border-ocean-200 rounded-full px-1.5 py-0.5">Admin</span>
+                      )}
+                      {planByUser.has(u.id) && (
+                        <div className="mt-0.5 text-xs font-mono text-slate-400">{planByUser.get(u.id)}</div>
                       )}
                     </td>
                     <td className="px-4 py-3 text-slate-600">
