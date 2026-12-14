@@ -36,7 +36,7 @@ function inactiveEmail(userEmail: string, daysSince: number): string {
 
         <!-- Header -->
         <tr>
-          <td style="background:#0B1A2B;padding:28px 32px;text-align:center;">
+          <td style="background:#0B2942;padding:28px 32px;text-align:center;">
             <img src="https://app.nautiq.cloud/images/logo-h.png" alt="NautIQ" style="height:80px;width:auto;display:block;margin:0 auto;" />
           </td>
         </tr>
@@ -57,7 +57,7 @@ function inactiveEmail(userEmail: string, daysSince: number): string {
             <!-- CTA -->
             <table cellpadding="0" cellspacing="0" style="margin:24px 0;">
               <tr>
-                <td style="background:#0B7EB8;border-radius:10px;">
+                <td style="background:linear-gradient(135deg,#15A0D6,#0B7EB8);border-radius:10px;">
                   <a href="https://app.nautiq.cloud" style="display:inline-block;padding:13px 28px;color:#ffffff;font-size:15px;font-weight:600;text-decoration:none;letter-spacing:-0.1px;">
                     Open NautIQ →
                   </a>

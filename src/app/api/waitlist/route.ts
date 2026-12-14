@@ -73,7 +73,7 @@ export async function POST(req: Request) {
 
   const confirmationHtml = `
     <div style="font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;">
-      <div style="background:#0B1A2B;padding:28px 32px;text-align:center;">
+      <div style="background:#0B2942;padding:28px 32px;text-align:center;">
         <img src="https://app.nautiq.cloud/images/logo-h.png" alt="NautIQ" style="height:80px;width:auto;display:block;margin:0 auto;" />
       </div>
       <div style="padding:32px 40px;">
