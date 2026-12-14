@@ -112,9 +112,9 @@ function scoreColor(score: number) {
 
 const EMAIL_FONT = `@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');`;
 
-const LOGO_IMG = `<img src="https://app.nautiq.cloud/images/logo-email-h.png" alt="NautIQ" style="height:80px;width:auto;display:block;margin:0 auto;" />`;
+const LOGO_IMG = `<img src="https://app.nautiq.cloud/images/logo-email-h.png" alt="NautIQ" style="height:56px;width:auto;display:block;margin:0 auto;" />`;
 
-const EMAIL_HEADER_STYLE = `background:#0B2942;padding:28px 32px;text-align:center;`;
+const EMAIL_HEADER_STYLE = `background:#0B2942;padding:24px 32px;text-align:center;`;
 
 const EMAIL_BODY_FONT = `font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;`;
 
@@ -160,7 +160,8 @@ function fuelBarHtml(fuelPct: number | null): string {
     </td></tr>`;
 }
 
-function buildHealthSummaryEmail(boatName: string, score: number, overdue: ComponentHealth[], dueSoon: ComponentHealth[], inventoryIssues: InventoryIssue[], fuelPct: number | null = null) {
+function buildHealthSummaryEmail(boatName: string, score: number, overdue: ComponentHealth[], dueSoon: ComponentHealth[], inventoryIssues: InventoryIssue[], fuelPct: number | null = null, sentAt?: Date) {
+  const sentStr = (sentAt ?? new Date()).toLocaleString("en-NZ", { timeZone: "Pacific/Auckland", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
   const totalIssues = overdue.length + dueSoon.length + inventoryIssues.length;
 
   const overdueRows = overdue.map((c, i) => `
@@ -209,7 +210,8 @@ function buildHealthSummaryEmail(boatName: string, score: number, overdue: Compo
     <!-- Header -->
     <tr><td style="${EMAIL_HEADER_STYLE}">
       ${LOGO_IMG}
-      <p style="color:rgba(159,186,206,0.85);font-size:13px;margin:8px 0 0;${EMAIL_BODY_FONT}">${boatName} — Boat Health Summary</p>
+      <p style="color:#FFFFFF;font-size:16px;font-weight:700;margin:14px 0 4px;${EMAIL_BODY_FONT}">${boatName} — Boat Health Summary</p>
+      <p style="color:rgba(159,186,206,0.75);font-size:12px;margin:0;${EMAIL_BODY_FONT}">${sentStr}</p>
     </td></tr>
 
     <!-- Intro -->
@@ -265,12 +267,14 @@ function buildHealthSummaryEmail(boatName: string, score: number, overdue: Compo
   return emailShell(body);
 }
 
-function buildAllClearEmail(boatName: string, score: number, okCount: number, fuelPct: number | null = null) {
+function buildAllClearEmail(boatName: string, score: number, okCount: number, fuelPct: number | null = null, sentAt?: Date) {
+  const sentStr = (sentAt ?? new Date()).toLocaleString("en-NZ", { timeZone: "Pacific/Auckland", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
   const body = `
     <!-- Header -->
     <tr><td style="${EMAIL_HEADER_STYLE}">
       ${LOGO_IMG}
-      <p style="color:rgba(159,186,206,0.85);font-size:13px;margin:8px 0 0;${EMAIL_BODY_FONT}">${boatName} — Boat Health Summary</p>
+      <p style="color:#FFFFFF;font-size:16px;font-weight:700;margin:14px 0 4px;${EMAIL_BODY_FONT}">${boatName} — Boat Health Summary</p>
+      <p style="color:rgba(159,186,206,0.75);font-size:12px;margin:0;${EMAIL_BODY_FONT}">${sentStr}</p>
     </td></tr>
 
     <!-- Score -->
@@ -303,12 +307,14 @@ function buildAllClearEmail(boatName: string, score: number, okCount: number, fu
   return emailShell(body);
 }
 
-function buildOverdueAlertEmail(boatName: string, component: ComponentHealth) {
+function buildOverdueAlertEmail(boatName: string, component: ComponentHealth, sentAt?: Date) {
+  const sentStr = (sentAt ?? new Date()).toLocaleString("en-NZ", { timeZone: "Pacific/Auckland", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
   const body = `
     <!-- Header -->
     <tr><td style="${EMAIL_HEADER_STYLE}">
       ${LOGO_IMG}
-      <p style="color:rgba(159,186,206,0.85);font-size:13px;margin:8px 0 0;${EMAIL_BODY_FONT}">${boatName}</p>
+      <p style="color:#FFFFFF;font-size:16px;font-weight:700;margin:14px 0 4px;${EMAIL_BODY_FONT}">${boatName} — Maintenance Overdue</p>
+      <p style="color:rgba(159,186,206,0.75);font-size:12px;margin:0;${EMAIL_BODY_FONT}">${sentStr}</p>
     </td></tr>
 
     <!-- Alert card -->
@@ -623,10 +629,10 @@ Deno.serve(async (req) => {
           let html: string;
           if (hasIssues) {
             subject = `NautIQ Update: ${boat.name} health report`;
-            html = buildHealthSummaryEmail(boat.name, healthScore, overdue, dueSoon, inventoryIssues, fuelPct);
+            html = buildHealthSummaryEmail(boat.name, healthScore, overdue, dueSoon, inventoryIssues, fuelPct, now);
           } else {
             subject = `NautIQ Update: ${boat.name} is all clear`;
-            html = buildAllClearEmail(boat.name, healthScore, ok.length, fuelPct);
+            html = buildAllClearEmail(boat.name, healthScore, ok.length, fuelPct, now);
           }
           await sendEmail(pref.email, subject, html);
 
@@ -659,7 +665,7 @@ Deno.serve(async (req) => {
           if (!force && lastNotified && (now.getTime() - lastNotified.getTime()) < sevenDaysMs) continue;
 
           const subject = `NautIQ Update: ${component.componentName} is overdue on ${boat.name}`;
-          const html = buildOverdueAlertEmail(boat.name, component);
+          const html = buildOverdueAlertEmail(boat.name, component, now);
           await sendEmail(pref.email, subject, html);
 
           // Upsert the notification record

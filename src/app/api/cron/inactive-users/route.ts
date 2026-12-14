@@ -24,6 +24,7 @@ const EMAIL_FONT = `@import url('https://fonts.googleapis.com/css2?family=Plus+J
 const EMAIL_BODY_FONT = `font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;`;
 
 function inactiveEmail(userEmail: string, daysSince: number): string {
+  const sentStr = new Date().toLocaleString("en-NZ", { timeZone: "Pacific/Auckland", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -39,8 +40,10 @@ function inactiveEmail(userEmail: string, daysSince: number): string {
 
         <!-- Header -->
         <tr>
-          <td style="background:#0B2942;padding:28px 32px;text-align:center;">
-            <img src="https://app.nautiq.cloud/images/logo-email-h.png" alt="NautIQ" style="height:80px;width:auto;display:block;margin:0 auto;" />
+          <td style="background:#0B2942;padding:24px 32px;text-align:center;">
+            <img src="https://app.nautiq.cloud/images/logo-email-h.png" alt="NautIQ" style="height:56px;width:auto;display:block;margin:0 auto;" />
+            <p style="color:#FFFFFF;font-size:16px;font-weight:700;margin:14px 0 4px;font-family:'Plus Jakarta Sans',system-ui,sans-serif;">NautIQ — We Miss You</p>
+            <p style="color:rgba(159,186,206,0.75);font-size:12px;margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;">${sentStr}</p>
           </td>
         </tr>
 
