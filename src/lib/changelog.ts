@@ -7,9 +7,10 @@ export type Release = {
 // Add new entries at the TOP. The first entry is always treated as the latest.
 export const CHANGELOG: Release[] = [
   {
-    date: "2026-12-13",
+    date: "2026-12-14",
     label: "December 2026 update",
     features: [
+      "Boat photo now shows as a circle next to your boat name in the app header",
       "Refreshed NautIQ branding — cleaner logo throughout the app with updated brand colours",
     ],
   },
