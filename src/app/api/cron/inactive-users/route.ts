@@ -40,7 +40,7 @@ function inactiveEmail(userEmail: string, daysSince: number): string {
         <!-- Header -->
         <tr>
           <td style="background:#0B2942;padding:28px 32px;text-align:center;">
-            <img src="https://app.nautiq.cloud/images/logo-dark-h.png" alt="NautIQ" style="height:80px;width:auto;display:block;margin:0 auto;" />
+            <img src="https://app.nautiq.cloud/images/logo-light-h.png" alt="NautIQ" style="height:80px;width:auto;display:block;margin:0 auto;" />
           </td>
         </tr>
 
