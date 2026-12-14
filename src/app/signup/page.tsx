@@ -97,7 +97,7 @@ export default function SignupPage() {
         <div
           className="flex flex-col gap-4 px-6 py-8 md:p-10 text-white md:justify-between"
           style={{
-            background: "#0B1A2B",
+            background: "#0B2942",
           }}
         >
           <div>
