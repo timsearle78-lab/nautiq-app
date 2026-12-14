@@ -15,6 +15,7 @@ export const CHANGELOG: Release[] = [
       "Spinning logo icon now shows while pages are loading",
       "Payment success page now shows the NautIQ header in brand navy",
       "Faster navigation — all bottom-nav pages now prefetch so taps feel instant",
+      "Further speed improvements — inventory and other pages now fetch data in parallel",
     ],
   },
   {

@@ -25,10 +25,11 @@ export default async function InventoryPage({ searchParams }: InventoryPageProps
   const statusFilter = params.status ?? "";
   const componentFilter = params.component ?? "";
 
-  const [user, boatsData, supabase] = await Promise.all([
+  const [user, boatsData, supabase, selectedBoatId] = await Promise.all([
     getUser(),
     getUserBoats(),
     createClient(),
+    getSelectedBoatId(),
   ]);
 
   if (!user) redirect("/login?next=/inventory");
@@ -49,8 +50,6 @@ export default async function InventoryPage({ searchParams }: InventoryPageProps
       </main>
     );
   }
-
-  const selectedBoatId = await getSelectedBoatId();
   const activeBoatId = (selectedBoatId && boats.some(b => b.id === selectedBoatId))
     ? selectedBoatId
     : boats[0].id;
