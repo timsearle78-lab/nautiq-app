@@ -105,10 +105,11 @@ export default async function MaintenancePage({
   const params = await searchParams;
   const selectedHorizon = parseHorizon(params.horizon);
 
-  const [user, boatsData, supabase] = await Promise.all([
+  const [user, boatsData, supabase, selectedBoatId] = await Promise.all([
     getUser(),
     getUserBoats(),
     createClient(),
+    getSelectedBoatId(),
   ]);
 
   if (!user) redirect("/login?next=/maintenance");
@@ -118,8 +119,6 @@ export default async function MaintenancePage({
   if (boats.length === 0) {
     redirect("/onboarding");
   }
-
-  const selectedBoatId = await getSelectedBoatId();
   const boat = boats.find((b) => b.id === selectedBoatId) ?? boats[0];
 
   const [allHealthRaw, { data: maintenanceSystemsData }, { data: watchItemsRaw }] = await Promise.all([
