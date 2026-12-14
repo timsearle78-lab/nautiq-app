@@ -18,7 +18,7 @@ export default function NautiqSpinner({
           animationDuration: "1s",
         }}
       >
-        <NautiqLogo size={Math.round(size * 0.5)} variant="icon" dark />
+        <NautiqLogo size={Math.round(size * 0.75)} variant="icon" dark />
       </div>
     </div>
   );
