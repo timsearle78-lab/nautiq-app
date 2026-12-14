@@ -28,6 +28,7 @@ export default function BottomNav({ userEmail, userInitials, isAdmin, boats = []
   const router = useRouter();
   const isOnline = useOnlineStatus();
   const [profileOpen, setProfileOpen] = useState(false);
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
 
   // Eagerly prefetch all nav routes so taps feel instant
   useEffect(() => {
@@ -36,6 +37,11 @@ export default function BottomNav({ userEmail, userInitials, isAdmin, boats = []
     router.prefetch("/maintenance");
     router.prefetch("/inventory");
   }, [router]);
+
+  // Clear pending state once pathname catches up
+  useEffect(() => {
+    if (pendingHref && pathname === pendingHref) setPendingHref(null);
+  }, [pathname, pendingHref]);
 
   const tabs = [
     {
@@ -68,7 +74,7 @@ export default function BottomNav({ userEmail, userInitials, isAdmin, boats = []
       >
         <div className="flex mx-auto w-full max-w-[1040px]" style={{ height: 60 }}>
           {tabs.map(({ href, label, renderIcon }) => {
-            const active = pathname === href || (href !== "/chat" && pathname.startsWith(href));
+            const active = pathname === href || pendingHref === href || (href !== "/chat" && pathname.startsWith(href));
             const isHome = href === "/chat";
             const sharedContent = (
               <>
@@ -101,6 +107,7 @@ export default function BottomNav({ userEmail, userInitials, isAdmin, boats = []
                     if (pathname === "/chat") {
                       window.dispatchEvent(new CustomEvent("nautiq:reset-chat"));
                     } else {
+                      setPendingHref("/chat");
                       router.push("/chat");
                     }
                   }}
@@ -125,6 +132,7 @@ export default function BottomNav({ userEmail, userInitials, isAdmin, boats = []
                 key={href}
                 href={href}
                 prefetch={true}
+                onClick={() => setPendingHref(href)}
                 className="relative flex flex-1 flex-col items-center justify-center gap-1 transition-opacity active:opacity-70"
               >
                 {sharedContent}
