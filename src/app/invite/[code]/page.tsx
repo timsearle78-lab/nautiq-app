@@ -86,7 +86,7 @@ export default function AcceptInvitePage() {
           }}
         >
           <div>
-            <NautiqLogo size={40} dark />
+            <NautiqLogo size={60} dark />
             <h1
               className="mt-5 leading-tight"
               style={{ fontSize: 22, fontWeight: 700, letterSpacing: "-0.02em", color: "#FFFFFF" }}
