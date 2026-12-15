@@ -5,6 +5,7 @@ import { Eye, Plus } from "lucide-react";
 import WatchItemCard, { type WatchItem } from "./watch-item-card";
 import AddWatchItemSheet from "./add-watch-item-sheet";
 import ResolveWatchItemSheet from "./resolve-watch-item-sheet";
+import EditWatchItemSheet from "./edit-watch-item-sheet";
 
 type ComponentOption = { id: string; name: string };
 type InventoryOption = { id: string; name: string; quantity: number; unit: string | null };
@@ -20,6 +21,7 @@ export default function WatchList({ boatId, initialItems, components, inventoryO
   const [items, setItems] = useState<WatchItem[]>(initialItems);
   const [showAdd, setShowAdd] = useState(false);
   const [resolveItem, setResolveItem] = useState<WatchItem | null>(null);
+  const [editItem, setEditItem] = useState<WatchItem | null>(null);
 
   function handleDeleted(id: string) {
     setItems((prev) => prev.filter((i) => i.id !== id));
@@ -33,6 +35,11 @@ export default function WatchList({ boatId, initialItems, components, inventoryO
 
   function handleResolved() {
     setResolveItem(null);
+    window.location.reload();
+  }
+
+  function handleEdited() {
+    setEditItem(null);
     window.location.reload();
   }
 
@@ -81,6 +88,7 @@ export default function WatchList({ boatId, initialItems, components, inventoryO
               onResolved={handleResolved}
               onDeleted={() => handleDeleted(item.id)}
               onMarkDone={(i) => setResolveItem(i)}
+              onEdit={(i) => setEditItem(i)}
             />
           ))}
         </div>
@@ -92,6 +100,15 @@ export default function WatchList({ boatId, initialItems, components, inventoryO
           components={components}
           onClose={() => setShowAdd(false)}
           onSaved={handleSaved}
+        />
+      )}
+
+      {editItem && (
+        <EditWatchItemSheet
+          item={editItem}
+          components={components}
+          onClose={() => setEditItem(null)}
+          onSaved={handleEdited}
         />
       )}
 

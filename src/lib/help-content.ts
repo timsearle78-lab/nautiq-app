@@ -156,6 +156,8 @@ When you're ready to deal with it:
 3. Add the date, work done, engine hours, and any notes.
 4. Tap "Mark done & log maintenance" — the watch item is resolved and a maintenance record is created.
 
+To edit a watch item (update its title, component, or notes), tap "Edit" on the card.
+
 To remove a watch item without logging maintenance, tap "Delete."`,
   },
   {

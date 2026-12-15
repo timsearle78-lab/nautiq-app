@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import Image from "next/image";
-import { Eye, CheckCircle, Trash2, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { Eye, CheckCircle, Trash2, ChevronLeft, ChevronRight, X, Pencil } from "lucide-react";
 import { deleteWatchItem } from "@/app/(app)/maintenance/watch-items/actions";
 
 type ComponentOption = { id: string; name: string };
@@ -26,6 +26,7 @@ interface Props {
   onResolved: () => void;
   onDeleted: () => void;
   onMarkDone: (item: WatchItem) => void;
+  onEdit: (item: WatchItem) => void;
 }
 
 function daysAgo(isoDate: string) {
@@ -35,7 +36,7 @@ function daysAgo(isoDate: string) {
   return `${d}d ago`;
 }
 
-export default function WatchItemCard({ item, boatId, onDeleted, onMarkDone }: Props) {
+export default function WatchItemCard({ item, boatId, onDeleted, onMarkDone, onEdit }: Props) {
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -108,6 +109,15 @@ export default function WatchItemCard({ item, boatId, onDeleted, onMarkDone }: P
           >
             <CheckCircle size={14} />
             Mark done
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onEdit(item)}
+            className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600 transition hover:bg-slate-50"
+          >
+            <Pencil size={14} />
+            Edit
           </button>
 
           {confirmDelete ? (

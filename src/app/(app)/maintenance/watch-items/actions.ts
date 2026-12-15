@@ -74,6 +74,33 @@ export async function deleteWatchItem(
   return { success: "Deleted" };
 }
 
+export async function updateWatchItem(
+  _prev: WatchItemState,
+  formData: FormData
+): Promise<WatchItemState> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "Not signed in" };
+
+  const id = String(formData.get("id") ?? "").trim();
+  const title = String(formData.get("title") ?? "").trim();
+  const notes = String(formData.get("notes") ?? "").trim() || null;
+  const componentId = String(formData.get("component_id") ?? "").trim() || null;
+
+  if (!title) return { error: "Title is required" };
+
+  const { error } = await supabase
+    .from("maintenance_watch_items")
+    .update({ title, notes, component_id: componentId })
+    .eq("id", id)
+    .eq("user_id", user.id);
+
+  if (error) return { error: error.message };
+
+  revalidatePath("/maintenance");
+  return { success: "Watch item updated", id };
+}
+
 // Logs a proper maintenance event AND resolves the watch item in one action
 export async function resolveWatchItem(
   prev: MaintenanceActionState,

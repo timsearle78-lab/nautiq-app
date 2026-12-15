@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Home, Wrench, Navigation, Package } from "lucide-react";
 import ProfileSheet from "./profile-sheet";
 import { useOnlineStatus } from "@/hooks/use-online-status";
+import NautiqSpinner from "@/components/ui/nautiq-spinner";
 
 interface Tab {
   href: string;
@@ -68,6 +69,7 @@ export default function BottomNav({ userEmail, userInitials, isAdmin, boats = []
 
   return (
     <>
+      {pendingHref && <NautiqSpinner overlay />}
       <nav
         className="fixed bottom-0 left-0 right-0 z-40 max-w-[1040px] mx-auto pb-[env(safe-area-inset-bottom)]"
         style={{ background: "var(--color-navy-700)", borderTop: "1px solid rgba(255,255,255,0.08)" }}
