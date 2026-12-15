@@ -1,5 +1,5 @@
 export default function NautiqSpinner({
-  size = 72,
+  size = 96,
   overlay = false,
 }: {
   size?: number;

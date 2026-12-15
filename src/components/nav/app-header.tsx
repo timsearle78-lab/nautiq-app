@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { getSelectedBoatId } from "@/lib/selected-boat";
 import ChatMenuTrigger from "./chat-menu-trigger";
+import NautiqLogo from "@/components/ui/nautiq-logo";
 
 export default async function AppHeader() {
   try {
@@ -22,9 +23,10 @@ export default async function AppHeader() {
       <header className="h-14 shrink-0 z-30" style={{ background: "var(--color-navy-700)" }}>
         <div
           className="h-full mx-auto w-full max-w-[1040px]"
-          style={{ display: "flex", alignItems: "center", justifyContent: "space-between", paddingInline: "4px" }}
+          style={{ display: "flex", alignItems: "center", justifyContent: "space-between", paddingInline: "4px", position: "relative" }}
         >
           <ChatMenuTrigger />
+          <NautiqLogo size={14} className="absolute left-1/2 -translate-x-1/2" />
           <span style={{ display: "flex", alignItems: "center", gap: 8, paddingRight: 16, overflow: "hidden" }}>
             <span style={{ fontSize: 13, fontWeight: 600, color: "rgba(255,255,255,0.6)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
               {activeBoat.name}

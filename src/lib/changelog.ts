@@ -12,6 +12,9 @@ export const CHANGELOG: Release[] = [
     features: [
       "Navigation loading spinner — a spinning icon now appears when navigating between main pages so you always know the app is working",
       "Watch list items are now editable — tap Edit on any watch item to update its title, component, or notes",
+      "Watch list item photos — you can now add, view and remove photos when editing a watch item",
+      "Smoother navigation — the page header and bottom bar no longer flicker when moving between pages",
+      "Active tab highlighting — the selected tab now updates immediately when you tap a navigation icon",
     ],
   },
   {
