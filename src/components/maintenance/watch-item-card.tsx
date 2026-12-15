@@ -78,7 +78,46 @@ export default function WatchItemCard({ item, boatId, onDeleted, onMarkDone, onE
               )}
             </div>
           </div>
-          <span className="text-xs text-slate-400 flex-shrink-0 mt-0.5">{daysAgo(item.created_at)}</span>
+          <div className="flex items-center gap-0.5 shrink-0">
+            <span className="text-xs text-slate-400 mr-1">{daysAgo(item.created_at)}</span>
+            <button
+              type="button"
+              onClick={() => onEdit(item)}
+              className="shrink-0 rounded-lg p-1.5 text-slate-300 transition hover:bg-ocean-50 hover:text-ocean-600"
+              aria-label="Edit watch item"
+            >
+              <Pencil size={14} />
+            </button>
+            {confirmDelete ? (
+              <form action={deleteAction} className="flex items-center gap-1.5">
+                <input type="hidden" name="id" value={item.id} />
+                <span className="text-xs text-slate-500">Delete?</span>
+                <button
+                  type="submit"
+                  disabled={deletesPending}
+                  className="rounded-lg bg-red-600 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-red-700 disabled:opacity-60"
+                >
+                  {deletesPending ? "…" : "Yes"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmDelete(false)}
+                  className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
+                >
+                  No
+                </button>
+              </form>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(true)}
+                className="shrink-0 rounded-lg p-1.5 text-slate-300 transition hover:bg-red-50 hover:text-red-500"
+                aria-label="Delete watch item"
+              >
+                <Trash2 size={14} />
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Photos */}
@@ -110,44 +149,6 @@ export default function WatchItemCard({ item, boatId, onDeleted, onMarkDone, onE
             <CheckCircle size={14} />
             Mark done
           </button>
-
-          <button
-            type="button"
-            onClick={() => onEdit(item)}
-            className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600 transition hover:bg-slate-50"
-          >
-            <Pencil size={14} />
-            Edit
-          </button>
-
-          {confirmDelete ? (
-            <form action={deleteAction} className="flex items-center gap-2">
-              <input type="hidden" name="id" value={item.id} />
-              <button
-                type="submit"
-                disabled={deletesPending}
-                className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-100 disabled:opacity-50"
-              >
-                {deletesPending ? "Deleting…" : "Confirm delete"}
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirmDelete(false)}
-                className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600 transition hover:bg-slate-50"
-              >
-                Cancel
-              </button>
-            </form>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setConfirmDelete(true)}
-              className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600 transition hover:bg-slate-50"
-            >
-              <Trash2 size={14} />
-              Delete
-            </button>
-          )}
         </div>
       </div>
 
