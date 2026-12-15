@@ -7,6 +7,13 @@ export type Release = {
 // Add new entries at the TOP. The first entry is always treated as the latest.
 export const CHANGELOG: Release[] = [
   {
+    date: "2026-12-15",
+    label: "December 2026 update",
+    features: [
+      "Log races from NautIQ-Race — after a race, tap 'Send to NautIQ' in the race app to save it as a trip with crew, distance, result and a sketch of your track",
+    ],
+  },
+  {
     date: "2026-12-14",
     label: "December 2026 update",
     features: [
