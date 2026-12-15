@@ -165,6 +165,7 @@ export default function BottomNav({ userEmail, userInitials, isAdmin, boats = []
           boats={boats}
           selectedBoatId={selectedBoatId}
           onClose={() => setProfileOpen(false)}
+          onNavigate={(href) => { setPendingHref(href); router.push(href); }}
         />
       )}
     </>

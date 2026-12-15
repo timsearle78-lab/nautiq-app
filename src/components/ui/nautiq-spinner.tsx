@@ -1,12 +1,11 @@
 export default function NautiqSpinner({
-  size = 48,
+  size = 72,
   overlay = false,
 }: {
   size?: number;
   overlay?: boolean;
 }) {
-  const thickness = Math.max(3, Math.round(size * 0.07));
-  const iconSize = Math.round(size * 0.68);
+  const thickness = Math.max(4, Math.round(size * 0.07));
 
   const spinner = (
     <div style={{ position: "relative", width: size, height: size }}>
@@ -34,26 +33,20 @@ export default function NautiqSpinner({
           animationIterationCount: "infinite",
         }}
       />
-      {/* Logo icon — mix-blend-mode:multiply removes the white background */}
+      {/* App icon — clipped to circle, matches splash screen */}
       <div
         style={{
           position: "absolute",
-          inset: 0,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          isolation: "isolate",
+          inset: thickness + 2,
+          borderRadius: "50%",
+          overflow: "hidden",
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/images/logo-icon-dark.png"
+          src="/icon-512.png"
           alt=""
-          style={{
-            width: iconSize,
-            height: iconSize,
-            mixBlendMode: "multiply",
-          }}
+          style={{ width: "100%", height: "100%", objectFit: "cover" }}
         />
       </div>
     </div>

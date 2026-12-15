@@ -18,9 +18,14 @@ interface ProfileSheetProps {
   boats?: { id: string; name: string }[];
   selectedBoatId?: string;
   onClose: () => void;
+  onNavigate?: (href: string) => void;
 }
 
-export default function ProfileSheet({ email, initials, isAdmin, boats = [], selectedBoatId = "", onClose }: ProfileSheetProps) {
+export default function ProfileSheet({ email, initials, isAdmin, boats = [], selectedBoatId = "", onClose, onNavigate }: ProfileSheetProps) {
+  function navTo(href: string) {
+    onClose();
+    if (onNavigate) onNavigate(href);
+  }
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [switchingBoatId, setSwitchingBoatId] = useState<string | null>(null);
@@ -160,14 +165,13 @@ export default function ProfileSheet({ email, initials, isAdmin, boats = [], sel
 
             <div className="px-5 pt-4 pb-6 space-y-3">
               {isAdmin && (
-                <Link
-                  href="/admin"
-                  onClick={onClose}
+                <button
+                  onClick={() => navTo("/admin")}
                   className="w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-ocean-200 bg-ocean-50 text-ocean-700 font-medium text-sm hover:bg-ocean-100 transition-colors"
                 >
                   <LayoutDashboard size={18} className="text-ocean-500" />
                   Admin dashboard
-                </Link>
+                </button>
               )}
               <BoatReportButton />
               <button
@@ -184,30 +188,27 @@ export default function ProfileSheet({ email, initials, isAdmin, boats = [], sel
                 <MessageSquare size={18} className="text-slate-400" />
                 Share feedback
               </button>
-              <Link
-                href="/help"
-                onClick={onClose}
+              <button
+                onClick={() => navTo("/help")}
                 className="w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-slate-200 bg-white text-slate-700 font-medium text-sm hover:bg-slate-50 transition-colors"
               >
                 <HelpCircle size={18} className="text-slate-400" />
                 Help & Support
-              </Link>
-              <Link
-                href="/legal/privacy"
-                onClick={onClose}
+              </button>
+              <button
+                onClick={() => navTo("/legal/privacy")}
                 className="w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-slate-200 bg-white text-slate-700 font-medium text-sm hover:bg-slate-50 transition-colors"
               >
                 <Shield size={18} className="text-slate-400" />
                 Privacy & Terms
-              </Link>
-              <Link
-                href="/settings"
-                onClick={onClose}
+              </button>
+              <button
+                onClick={() => navTo("/settings")}
                 className="w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-slate-200 bg-white text-slate-700 font-medium text-sm hover:bg-slate-50 transition-colors"
               >
                 <Settings size={18} className="text-slate-400" />
                 Settings
-              </Link>
+              </button>
               <button
                 onClick={handleSignOut}
                 disabled={loading}
