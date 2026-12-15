@@ -76,7 +76,9 @@ export default function BottomNav({ userEmail, userInitials, isAdmin, boats = []
       >
         <div className="flex mx-auto w-full max-w-[1040px]" style={{ height: 60 }}>
           {tabs.map(({ href, label, renderIcon }) => {
-            const active = pathname === href || pendingHref === href || (href !== "/chat" && pathname.startsWith(href));
+            const active = pendingHref
+              ? pendingHref === href
+              : pathname === href || (href !== "/chat" && pathname.startsWith(href));
             const isHome = href === "/chat";
             const sharedContent = (
               <>
