@@ -671,12 +671,10 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
               <Link
                 href="/maintenance?tab=watch"
                 className="rounded-[18px] px-4 py-4 block active:opacity-80"
-                style={watchItemCount > 0
-                  ? { background: "var(--color-amber-500, #F59E0B)", border: "1.5px solid var(--color-amber-600, #D97706)" }
-                  : { background: "#FFFFFF", border: "1.5px solid #DBE3EA" }}
+                style={{ background: "#FFFFFF", border: "1.5px solid #DBE3EA" }}
               >
-                <div className="font-bold tabular-nums" style={{ fontSize: 32, lineHeight: 1, color: watchItemCount > 0 ? "#FFFFFF" : "var(--color-navy-700)", fontVariantNumeric: "tabular-nums" }}>{animWatchItems}</div>
-                <div className="text-xs font-bold uppercase tracking-wide mt-2" style={{ color: watchItemCount > 0 ? "rgba(255,255,255,0.8)" : "var(--color-navy-mute)", letterSpacing: "0.08em" }}>WATCH LIST</div>
+                <div className="font-bold tabular-nums" style={{ fontSize: 32, lineHeight: 1, color: "var(--color-navy-700)", fontVariantNumeric: "tabular-nums" }}>{animWatchItems}</div>
+                <div className="text-xs font-bold uppercase tracking-wide mt-2" style={{ color: "var(--color-navy-mute)", letterSpacing: "0.08em" }}>WATCH LIST</div>
               </Link>
             </div>
 
