@@ -137,6 +137,8 @@ Maintenance gap suggestions: When you open the Home screen, NautIQ checks your c
     title: "Using the Watch List",
     content: `The Watch List is on the Maintenance page. It's for tracking anything that needs attention but isn't a full maintenance job yet — wear and tear, something to keep an eye on, a reminder to sort something later.
 
+The Home screen dashboard shows a Watch List tile with your current open item count. Tap it to jump straight to the Watch List in Maintenance. The tile turns amber when you have open items.
+
 To add a watch item:
 1. Go to the Maintenance page and tap "Add" in the Watch List section, OR
 2. Tap "Watch item" in the Quick Actions menu (☰ icon, top left), OR

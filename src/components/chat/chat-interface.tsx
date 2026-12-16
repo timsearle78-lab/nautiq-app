@@ -45,6 +45,7 @@ type UrgentItem = {
 interface ChatInterfaceProps {
   boat: Boat;
   engineHours: number;
+  watchItemCount: number;
   healthScore: number;
   overdueCount: number;
   dueSoonCount: number;
@@ -269,7 +270,7 @@ function HealthBanner({ healthScore, overdueCount, dueSoonCount, okCount, urgent
   );
 }
 
-export default function ChatInterface({ boat, engineHours, healthScore, overdueCount, dueSoonCount, okCount, urgentItems, components, inventoryItems, missingSuggestions, pendingDrafts: initialDrafts, pendingTripDrafts: initialTripDrafts, initialPurchaseDrafts, hideGreeting, hideWhatsNew, hasTrips, hasInventory, hasFuelSource, hasFuelSetup, lastActivityDate, fuelPct }: ChatInterfaceProps) {
+export default function ChatInterface({ boat, engineHours, watchItemCount, healthScore, overdueCount, dueSoonCount, okCount, urgentItems, components, inventoryItems, missingSuggestions, pendingDrafts: initialDrafts, pendingTripDrafts: initialTripDrafts, initialPurchaseDrafts, hideGreeting, hideWhatsNew, hasTrips, hasInventory, hasFuelSource, hasFuelSetup, lastActivityDate, fuelPct }: ChatInterfaceProps) {
   const [input, setInput] = useState("");
   const [showTripSheet, setShowTripSheet] = useState(false);
   const [showWatchItemSheet, setShowWatchItemSheet] = useState(false);
@@ -306,6 +307,7 @@ export default function ChatInterface({ boat, engineHours, healthScore, overdueC
   const animDueSoon = useCountUp(dueSoonCount);
   const animInventory = useCountUp(lowCriticalCount > 0 ? lowCriticalCount : lowStockCount > 0 ? lowStockCount : okCount);
   const animEngineHours = useCountUp(engineHours, 1);
+  const animWatchItems = useCountUp(watchItemCount);
   const animHealthScore = useCountUp(healthScore);
 
   const { messages, setMessages, sendMessage, status, error } = useChat({
@@ -665,14 +667,16 @@ export default function ChatInterface({ boat, engineHours, healthScore, overdueC
                   <div className="text-xs font-bold uppercase tracking-wide mt-2" style={{ color: "rgba(255,255,255,0.7)", letterSpacing: "0.08em" }}>HEALTHY</div>
                 </Link>
               )}
-              {/* Engine hours */}
+              {/* Watch list items */}
               <Link
-                href="/trips"
+                href="/maintenance?tab=watch"
                 className="rounded-[18px] px-4 py-4 block active:opacity-80"
-                style={{ background: "#FFFFFF", border: "1.5px solid #DBE3EA" }}
+                style={watchItemCount > 0
+                  ? { background: "var(--color-amber-500, #F59E0B)", border: "1.5px solid var(--color-amber-600, #D97706)" }
+                  : { background: "#FFFFFF", border: "1.5px solid #DBE3EA" }}
               >
-                <div className="font-bold tabular-nums" style={{ fontSize: 32, lineHeight: 1, color: "var(--color-navy-700)", fontVariantNumeric: "tabular-nums" }}>{animEngineHours}</div>
-                <div className="text-xs font-bold uppercase tracking-wide mt-2" style={{ color: "var(--color-navy-mute)", letterSpacing: "0.08em" }}>ENGINE HRS</div>
+                <div className="font-bold tabular-nums" style={{ fontSize: 32, lineHeight: 1, color: watchItemCount > 0 ? "#FFFFFF" : "var(--color-navy-700)", fontVariantNumeric: "tabular-nums" }}>{animWatchItems}</div>
+                <div className="text-xs font-bold uppercase tracking-wide mt-2" style={{ color: watchItemCount > 0 ? "rgba(255,255,255,0.8)" : "var(--color-navy-mute)", letterSpacing: "0.08em" }}>WATCH LIST</div>
               </Link>
             </div>
 

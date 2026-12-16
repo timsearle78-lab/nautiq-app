@@ -42,7 +42,7 @@ export default async function ChatPage() {
 
   if (!boat) redirect("/onboarding");
 
-  const [engineHoursRes, health, componentsRes, inventoryRes, tripsCountRes, pendingDrafts, pendingTripDrafts, pendingPurchaseDrafts, userSettingsRes, lastTripRes, lastCheckinRes, boatDetailsRes, fuelItemRes] = await Promise.all([
+  const [engineHoursRes, health, componentsRes, inventoryRes, tripsCountRes, pendingDrafts, pendingTripDrafts, pendingPurchaseDrafts, userSettingsRes, lastTripRes, lastCheckinRes, boatDetailsRes, fuelItemRes, watchItemsRes] = await Promise.all([
     supabase.rpc("get_boat_engine_hours", { p_boat_id: boat.id }),
     getBoatHealth(boat.id),
     supabase.from("components").select("id, name").eq("boat_id", boat.id).order("name"),
@@ -56,6 +56,7 @@ export default async function ChatPage() {
     supabase.from("boat_checkins").select("checked_at").eq("boat_id", boat.id).order("checked_at", { ascending: false }).limit(1),
     supabase.from("boats").select("fuel_tank_litres, fuel_consumption_lph").eq("id", boat.id).single(),
     supabase.from("inventory_items").select("quantity").eq("boat_id", boat.id).eq("is_fuel_source", true).limit(1).maybeSingle(),
+    supabase.from("maintenance_watch_items").select("id", { count: "exact", head: true }).eq("boat_id", boat.id).is("resolved_at", null),
   ]);
 
   const components = (componentsRes.data ?? []) as { id: string; name: string }[];
@@ -78,6 +79,7 @@ export default async function ChatPage() {
   const hideGreeting = userSettings?.hide_greeting ?? false;
   const hideWhatsNew = userSettings?.hide_whats_new ?? false;
 
+  const watchItemCount = watchItemsRes.count ?? 0;
   const hasFuelSource = fuelItemRes.data != null;
   const fuelTankLitres = (boatDetailsRes.data?.fuel_tank_litres as number | null) ?? null;
   const fuelConsumptionLph = (boatDetailsRes.data?.fuel_consumption_lph as number | null) ?? null;
@@ -107,6 +109,7 @@ export default async function ChatPage() {
     <ChatInterface
       boat={boat}
       engineHours={engineHours}
+      watchItemCount={watchItemCount}
       healthScore={healthScore}
       overdueCount={overdueCount}
       dueSoonCount={dueSoonCount}
