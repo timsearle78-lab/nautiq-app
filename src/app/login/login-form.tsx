@@ -38,7 +38,8 @@ export default function LoginForm({ emailConfirmed = false }: { emailConfirmed?:
       });
       setStatus("Signed in successfully.");
       const next = searchParams.get("next");
-      window.location.href = next && next.startsWith("/") ? next : "/chat";
+      // Keep the #fragment: NautIQ-Race sends its race there (/trips/import-race#r=…).
+      window.location.href = next && next.startsWith("/") && !next.startsWith("//") ? next + window.location.hash : "/chat";
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Failed to sign in.");
     } finally {

@@ -17,6 +17,7 @@ export const CHANGELOG: Release[] = [
       "Watch list item photos — you can now add, view and remove photos when editing a watch item",
       "Smoother navigation — the page header and bottom bar no longer flicker when moving between pages",
       "Active tab highlighting — the selected tab now updates immediately when you tap a navigation icon",
+      "Log races from NautIQ-Race — after a race, tap NAUTIQ in the race app to save it as a trip with crew, distance, result and a sketch of your track",
     ],
   },
   {

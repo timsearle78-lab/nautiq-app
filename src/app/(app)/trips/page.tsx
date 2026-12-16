@@ -8,6 +8,8 @@ import { EngineHoursChart } from "@/components/trips/engine-hours-chart";
 import { DeleteTripButton } from "@/components/trips/delete-trip-button";
 import { EditTripButton } from "@/components/trips/edit-trip-button";
 import { TripPhotos } from "@/components/trips/trip-photos";
+import { TrackSketch } from "@/components/trips/track-sketch";
+import { fmtRaceDuration } from "@/lib/race-import";
 
 
 export const dynamic = "force-dynamic";
@@ -21,6 +23,10 @@ type TripRow = {
   notes: string | null;
   source: string | null;
   photo_urls: string[] | null;
+  crew: string[] | null;
+  distance_nm: number | null;
+  track: [number, number][] | null;
+  race: { club?: string; course?: string | null; elapsed_s?: number; corrected_s?: number | null } | null;
 };
 
 function startOf(unit: "week" | "month" | "year"): Date {
@@ -81,6 +87,7 @@ function sourceLabel(source: string | null) {
   if (source === "ai_quick_log") return "AI";
   if (source === "manual") return "Manual";
   if (source === "email") return "Email";
+  if (source === "nautiq_race") return "Race";
   return null;
 }
 
@@ -126,7 +133,7 @@ export default async function TripsPage() {
   if (boat) {
     const { data } = await supabase
       .from("trips")
-      .select("id, started_at, ended_at, engine_hours_delta, fuel_added_litres, notes, source, photo_urls")
+      .select("id, started_at, ended_at, engine_hours_delta, fuel_added_litres, notes, source, photo_urls, crew, distance_nm, track, race")
       .eq("boat_id", boat.id)
       .order("started_at", { ascending: false, nullsFirst: false })
       .limit(500);
@@ -251,7 +258,20 @@ export default async function TripsPage() {
                           {trip.fuel_added_litres != null && (
                             <span>{trip.fuel_added_litres}L fuel used</span>
                           )}
+                          {trip.distance_nm != null && <span>{Number(trip.distance_nm).toFixed(1)} nm</span>}
+                          {trip.race?.elapsed_s != null && (
+                            <span>
+                              {[trip.race.club, trip.race.course].filter(Boolean).join(" ")} {fmtRaceDuration(trip.race.elapsed_s)}
+                              {trip.race.corrected_s != null ? ` (corr. ${fmtRaceDuration(trip.race.corrected_s)})` : ""}
+                            </span>
+                          )}
                         </div>
+                        {trip.crew && trip.crew.length > 0 && (
+                          <div className="mt-0.5" style={{ fontSize: 12, color: "var(--color-navy-mute)" }}>Crew: {trip.crew.join(", ")}</div>
+                        )}
+                        {trip.track && trip.track.length > 1 && (
+                          <div className="mt-2"><TrackSketch track={trip.track} height={84} /></div>
+                        )}
                         {trip.notes && (
                           <div className="mt-1 line-clamp-2" style={{ fontSize: 12, color: "var(--color-navy-mute)" }}>{trip.notes}</div>
                         )}
