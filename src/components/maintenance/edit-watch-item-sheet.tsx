@@ -140,6 +140,23 @@ export default function EditWatchItemSheet({ item, components, onClose, onSaved 
           )}
 
           <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">Target period (optional)</label>
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { value: "this_week", label: "This week" },
+                { value: "this_month", label: "This month" },
+                { value: "soon", label: "Soon" },
+                { value: "future", label: "Future" },
+              ].map(({ value, label }) => (
+                <label key={value} className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2.5 cursor-pointer has-[:checked]:border-ocean-400 has-[:checked]:bg-ocean-50 transition">
+                  <input type="radio" name="target_period" value={value} defaultChecked={item.target_period === value} className="accent-ocean-500" />
+                  <span className="text-sm font-medium text-slate-700">{label}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          <div>
             <label className="block text-sm font-medium text-slate-700 mb-1.5">Notes (optional)</label>
             <textarea
               name="notes"

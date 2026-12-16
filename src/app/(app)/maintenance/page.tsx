@@ -126,7 +126,7 @@ export default async function MaintenancePage({
     supabase.from("systems").select("id,name").eq("boat_id", boat.id).order("name"),
     supabase
       .from("maintenance_watch_items")
-      .select("id,title,notes,photo_urls,component_id,components(name),created_at")
+      .select("id,title,notes,photo_urls,component_id,components(name),created_at,target_period")
       .eq("boat_id", boat.id)
       .is("resolved_at", null)
       .order("created_at", { ascending: false }),
@@ -143,6 +143,7 @@ export default async function MaintenancePage({
     component_id: r.component_id ?? null,
     component_name: r.components?.name ?? null,
     created_at: r.created_at,
+    target_period: r.target_period ?? null,
   }));
 
   const allHealth = (allHealthRaw.components as HealthRow[]).filter((r) => !r.component_id.startsWith("__")).sort((a, b) => {

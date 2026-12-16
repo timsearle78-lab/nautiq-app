@@ -16,6 +16,14 @@ export type WatchItem = {
   component_id: string | null;
   component_name: string | null;
   created_at: string;
+  target_period: string | null;
+};
+
+const TARGET_PERIOD_LABELS: Record<string, { label: string; color: string; bg: string }> = {
+  this_week: { label: "This week", color: "#B45309", bg: "#FEF3C7" },
+  this_month: { label: "This month", color: "#0369A1", bg: "#E0F2FE" },
+  soon: { label: "Soon", color: "#6D28D9", bg: "#EDE9FE" },
+  future: { label: "Future", color: "#374151", bg: "#F3F4F6" },
 };
 
 interface Props {
@@ -72,6 +80,17 @@ export default function WatchItemCard({ item, boatId, onDeleted, onMarkDone, onE
               <p className="font-semibold text-slate-900 leading-snug" style={{ fontSize: 15 }}>{item.title}</p>
               {item.component_name && (
                 <p className="text-xs text-slate-500 mt-0.5">{item.component_name}</p>
+              )}
+              {item.target_period && TARGET_PERIOD_LABELS[item.target_period] && (
+                <span
+                  className="inline-block mt-1.5 rounded-full px-2 py-0.5 text-xs font-semibold"
+                  style={{
+                    color: TARGET_PERIOD_LABELS[item.target_period].color,
+                    background: TARGET_PERIOD_LABELS[item.target_period].bg,
+                  }}
+                >
+                  {TARGET_PERIOD_LABELS[item.target_period].label}
+                </span>
               )}
               {item.notes && (
                 <p className="text-sm text-slate-600 mt-1 leading-relaxed">{item.notes}</p>

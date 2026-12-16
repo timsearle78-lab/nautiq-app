@@ -47,6 +47,7 @@ export default function AddWatchItemSheet({ boatId, components, onClose, onSaved
             title: String(fd.get("title") ?? ""),
             notes: String(fd.get("notes") ?? "") || null,
             component_id: String(fd.get("component_id") ?? "") || null,
+            target_period: String(fd.get("target_period") ?? "") || null,
           },
         });
         refreshPendingCount();
@@ -132,6 +133,23 @@ export default function AddWatchItemSheet({ boatId, components, onClose, onSaved
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
             </select>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">Target period (optional)</label>
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { value: "this_week", label: "This week" },
+                { value: "this_month", label: "This month" },
+                { value: "soon", label: "Soon" },
+                { value: "future", label: "Future" },
+              ].map(({ value, label }) => (
+                <label key={value} className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2.5 cursor-pointer has-[:checked]:border-ocean-400 has-[:checked]:bg-ocean-50 transition">
+                  <input type="radio" name="target_period" value={value} className="accent-ocean-500" />
+                  <span className="text-sm font-medium text-slate-700">{label}</span>
+                </label>
+              ))}
+            </div>
           </div>
 
           <div>

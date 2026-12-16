@@ -10,6 +10,7 @@ export const CHANGELOG: Release[] = [
     date: "2026-12-16",
     label: "December 2026 update",
     features: [
+      "Watch list target periods — set a priority when adding or editing a watch item: This week, This month, Soon, or Future, shown as a badge on each card",
       "Watch List tile on home dashboard — the new Watch List tile shows your open watch item count and links directly to the watch list in Maintenance",
       "Navigation loading spinner — a spinning icon now appears when navigating between main pages so you always know the app is working",
       "Watch list items are now editable — tap Edit on any watch item to update its title, component, or notes",
