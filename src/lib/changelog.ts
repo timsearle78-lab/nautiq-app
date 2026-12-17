@@ -10,6 +10,7 @@ export const CHANGELOG: Release[] = [
     date: "2026-12-17",
     label: "December 2026 update",
     features: [
+      "Watch list sorted by target — items for This week come first, then This month, Soon and Future, with untargeted items last",
       "See your words as you speak — when you use the microphone in the AI chat or in notes boxes, the text appears as it's heard so you can check what's been captured. In chat it sends when you stop talking",
       "Auto-save when editing — changes to inventory items, components, watch list items, boat details and notification settings now save by themselves a moment after you stop typing, with a small \"Saved\" note. Tap Done to save straight away and close",
       "Add watch list items from chat — say things like \"add a watch list item to replace the woolies on the mainsail soon\" and the assistant drafts a watch list item for you to check and add. Maintenance records are only drafted for work you've already done",

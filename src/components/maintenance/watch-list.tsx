@@ -17,6 +17,15 @@ interface Props {
   inventoryOptions: InventoryOption[];
 }
 
+// Most urgent target first; items with no target last. Newest first within each target.
+const TARGET_ORDER: Record<string, number> = { this_week: 0, this_month: 1, soon: 2, future: 3 };
+function byTarget(a: WatchItem, b: WatchItem) {
+  const ta = TARGET_ORDER[a.target_period ?? ""] ?? 4;
+  const tb = TARGET_ORDER[b.target_period ?? ""] ?? 4;
+  if (ta !== tb) return ta - tb;
+  return (b.created_at ?? "").localeCompare(a.created_at ?? "");
+}
+
 export default function WatchList({ boatId, initialItems, components, inventoryOptions }: Props) {
   const [items, setItems] = useState<WatchItem[]>(initialItems);
   const [showAdd, setShowAdd] = useState(false);
@@ -78,7 +87,7 @@ export default function WatchList({ boatId, initialItems, components, inventoryO
         </button>
       ) : (
         <div className="space-y-3">
-          {items.map((item) => (
+          {[...items].sort(byTarget).map((item) => (
             <WatchItemCard
               key={item.id}
               item={item}
