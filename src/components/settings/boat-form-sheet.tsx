@@ -69,10 +69,12 @@ export function BoatFormSheet(props: Props) {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 border border-slate-200 bg-white transition hover:bg-slate-50 hover:border-slate-300"
+          className="tap-target rounded-xl text-slate-400 transition hover:bg-ocean-50 hover:text-ocean-600 active:bg-ocean-50"
+          aria-label={`Edit ${props.mode === "edit" ? props.boatName : "boat"}`}
+          title={`Edit ${props.mode === "edit" ? props.boatName : "boat"}`}
+          data-swipe-action="edit"
         >
-          <Pencil size={13} />
-          Edit
+          <Pencil size={18} />
         </button>
       ) : (
         <button

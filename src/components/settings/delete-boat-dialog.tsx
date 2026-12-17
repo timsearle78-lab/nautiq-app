@@ -36,8 +36,9 @@ export function DeleteBoatDialog({ boatId, boatName }: Props) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="tap-target rounded-xl border border-red-200 bg-red-50 text-red-500 transition hover:bg-red-100 hover:border-red-300"
+        className="tap-target rounded-xl text-slate-400 transition hover:bg-red-50 hover:text-red-500 active:bg-red-50"
         aria-label="Delete boat"
+        data-swipe-action="delete"
       >
         <Trash2 size={18} />
       </button>

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import SwipeRow from "@/components/ui/swipe-row";
+import { EditRowButton } from "@/components/ui/row-actions";
 import { redirect } from "next/navigation";
 import { unstable_noStore as noStore } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
@@ -325,7 +327,8 @@ export default async function MaintenancePage({
         ) : (
           <div className="mt-4 grid gap-3">
             {timelinePreview.map((row) => (
-              <div key={row.component_id} className="card p-4">
+              <SwipeRow key={row.component_id} canDelete={false} className="rounded-[18px]">
+              <div className="card p-4">
                 <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                   <div>
                     <Link href={`/components/${row.component_id}`} style={{ fontSize: 15, fontWeight: 800, color: "var(--color-navy-700)" }} className="hover:opacity-70 transition-opacity">{row.component_name}</Link>
@@ -334,11 +337,14 @@ export default async function MaintenancePage({
                     </div>
                   </div>
 
+                  <div className="flex items-center justify-between gap-2">
                   <div
                     className="inline-flex rounded-full px-3 py-1"
                     style={{ ...timelineStatusStyle(row.status), fontSize: 11, fontWeight: 800, letterSpacing: "0.06em", textTransform: "uppercase" as const }}
                   >
                     {timelineStatusLabel(row.status)}
+                  </div>
+                  <EditRowButton href={`/components/${row.component_id}`} label={`Edit ${row.component_name}`} />
                   </div>
                 </div>
 
@@ -399,6 +405,7 @@ export default async function MaintenancePage({
                   })()}
                 </div>
               </div>
+              </SwipeRow>
             ))}
           </div>
         )}

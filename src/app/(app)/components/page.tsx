@@ -9,6 +9,9 @@ import { AddComponentSheet } from "@/components/components/add-component-sheet";
 import { type StatusFilter, normalizeStatus } from "@/lib/component-status";
 import { SortableTh, sortHref } from "@/components/ui/sortable-th";
 import { formatHours } from "@/lib/format-hours";
+import SwipeRow from "@/components/ui/swipe-row";
+import { EditRowButton, DeleteRowButton } from "@/components/ui/row-actions";
+import { deleteComponent } from "@/app/(app)/components/[id]/actions";
 
 export const dynamic = "force-dynamic";
 
@@ -280,8 +283,8 @@ export default async function ComponentsPage({
             {/* Mobile: card list */}
             <div className="mt-4 space-y-3 lg:hidden">
               {filteredRows.map((row) => (
+                <SwipeRow key={row.component_id} className="rounded-xl">
                 <div
-                  key={row.component_id}
                   className={`rounded-xl border p-4 ${
                     normalizeStatus(row.status) === "overdue"
                       ? "border-red-200 bg-red-50"
@@ -311,7 +314,8 @@ export default async function ComponentsPage({
                       {statusLabel(row.status)}
                     </span>
                   </div>
-                  <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
+                  <div className="mt-3 flex items-end justify-between gap-2">
+                  <div className="grid grid-cols-2 gap-2 text-sm flex-1">
                     <div>
                       <span className="text-slate-500">Hrs since service</span>
                       <div className="font-medium text-slate-800">
@@ -325,7 +329,13 @@ export default async function ComponentsPage({
                       </div>
                     </div>
                   </div>
+                  <div className="flex items-center gap-2 -mb-2 -mr-2">
+                    <EditRowButton href={`/components/${row.component_id}`} label={`Edit ${row.component_name}`} />
+                    <DeleteRowButton label={`Delete ${row.component_name}`} action={deleteComponent} fields={{ id: row.component_id }} />
+                  </div>
+                  </div>
                 </div>
+                </SwipeRow>
               ))}
             </div>
 
@@ -350,6 +360,7 @@ export default async function ComponentsPage({
                     {sh("hrs_since", "Hrs since")}
                     {sh("hrs_until", "Hrs until due")}
                     {sh("months_until", "Months until due")}
+                    <th className={thCls}><span className="sr-only">Actions</span></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -371,6 +382,12 @@ export default async function ComponentsPage({
                       </td>
                       <td className="py-3 pr-4 text-slate-600">
                         {row.months_until_due != null ? row.months_until_due : "—"}
+                      </td>
+                      <td className="py-1 text-right">
+                        <div className="flex items-center justify-end gap-2">
+                          <EditRowButton href={`/components/${row.component_id}`} label={`Edit ${row.component_name}`} />
+                          <DeleteRowButton label={`Delete ${row.component_name}`} action={deleteComponent} fields={{ id: row.component_id }} />
+                        </div>
                       </td>
                     </tr>
                   ))}

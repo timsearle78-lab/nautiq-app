@@ -5,7 +5,9 @@ import { StockAdjustForm } from "@/components/inventory/stock-adjust-form";
 import type { InventoryItemRow } from "@/lib/inventory/queries";
 import Link from "next/link";
 import SwipeRow from "@/components/ui/swipe-row";
-import { Pencil, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
+import { EditRowButton, DeleteRowButton } from "@/components/ui/row-actions";
+import { deleteInventoryItem } from "@/app/(app)/inventory/[id]/actions";
 
 function getStatus(item: InventoryItemRow) {
   if (item.is_critical && Number(item.quantity) <= 0) {
@@ -45,7 +47,7 @@ function InventoryRow({ boatId, item }: { boatId: string; item: InventoryItemRow
   const expiryBadge = getExpiryBadge(item.expiry_date);
   const lastCheckedBadge = getLastCheckedBadge(item.last_checked, item.is_critical);
   return (
-    <SwipeRow canDelete={false}>
+    <SwipeRow>
     <div
       className={`px-4 py-4 ${status.edge}`}
       style={{ minHeight: 56 }}
@@ -79,15 +81,12 @@ function InventoryRow({ boatId, item }: { boatId: string; item: InventoryItemRow
             <span style={{ fontSize: 15, fontWeight: 800, color: "var(--color-navy-700)" }}>
               {item.quantity}{item.unit ? ` ${item.unit}` : ""}
             </span>
-            <Link
-              href={`/inventory/${item.id}`}
-              style={{ color: "var(--color-navy-mute)" }}
-              className="tap-target rounded-xl hover:bg-slate-100 active:bg-slate-100 transition-colors"
-              aria-label="Edit item"
-              data-swipe-action="edit"
-            >
-              <Pencil size={18} />
-            </Link>
+            <EditRowButton href={`/inventory/${item.id}`} label={`Edit ${item.name}`} />
+            <DeleteRowButton
+              label={`Delete ${item.name}`}
+              action={deleteInventoryItem}
+              fields={{ id: item.id, boat_id: boatId }}
+            />
           </div>
           <span className={status.badgeCls}>{status.label}</span>
           {expiryBadge && (

@@ -29,6 +29,7 @@ export default function SwipeRow({
   const rowRef = useRef<HTMLDivElement>(null);
   const start = useRef<{ x: number; y: number; id: number } | null>(null);
   const axis = useRef<"x" | "y" | null>(null);
+  const justSwiped = useRef(false);
   const [dx, setDx] = useState(0);
   const [dragging, setDragging] = useState(false);
 
@@ -69,6 +70,9 @@ export default function SwipeRow({
 
   function onPointerUp() {
     if (axis.current === "x") {
+      // Swallow the click that follows a drag so links under the finger don't fire
+      justSwiped.current = true;
+      setTimeout(() => { justSwiped.current = false; }, 0);
       const action = dx <= -THRESHOLD ? "delete" : dx >= THRESHOLD ? "edit" : null;
       if (action) {
         const target = rowRef.current?.querySelector<HTMLElement>(`[data-swipe-action="${action}"]`);
@@ -112,6 +116,12 @@ export default function SwipeRow({
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={reset}
+        onClickCapture={(e) => {
+          if (justSwiped.current && !(e.target as HTMLElement).closest("[data-swipe-action]")) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }}
         className="relative bg-white"
         style={{
           touchAction: "pan-y",

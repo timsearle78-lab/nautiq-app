@@ -3,6 +3,7 @@ import { unstable_noStore as noStore } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { BoatFormSheet } from "@/components/settings/boat-form-sheet";
 import { DeleteBoatDialog } from "@/components/settings/delete-boat-dialog";
+import SwipeRow from "@/components/ui/swipe-row";
 import { NotificationPreferencesForm } from "@/components/settings/notification-preferences-form";
 import { ResetPasswordButton } from "@/components/settings/reset-password-button";
 import { DeleteAccountDialog } from "@/components/settings/delete-account-dialog";
@@ -116,7 +117,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           const isOwner = boat.user_id === user.id;
           return (
             <div key={boat.id} className={i > 0 ? "border-t border-slate-100" : ""}>
-              <div className="px-4 py-3 flex items-center gap-3">
+              <SwipeRow canEdit={isOwner} canDelete={isOwner}>
+              <div className="px-4 py-2 flex items-center gap-3" style={{ minHeight: 60 }}>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold text-slate-800 truncate">{boat.name}</p>
                   <p className="text-xs text-slate-400 mt-0.5">{boat.type ?? "No type set"}{!isOwner && " · Co-owner"}</p>
@@ -147,6 +149,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
                   {isOwner && <DeleteBoatDialog boatId={boat.id} boatName={boat.name} />}
                 </div>
               </div>
+              </SwipeRow>
             </div>
           );
         })}
