@@ -141,6 +141,7 @@ export default async function InventoryPage({ searchParams }: InventoryPageProps
           activeStatus={statusFilter}
           componentId={componentFilter}
           components={components}
+          shownCount={filteredItems.length}
         />
 
         <InventoryTable boatId={activeBoatId} items={filteredItems} />

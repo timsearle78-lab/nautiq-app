@@ -1,6 +1,15 @@
 "use client";
 
 import { useRouter, usePathname } from "next/navigation";
+import FilterResetBar from "@/components/ui/filter-reset-bar";
+
+const STATUS_LABELS: Record<string, string> = {
+  missing: "missing",
+  low: "low stock",
+  ok: "stocked",
+  expiring: "expiring",
+  critical: "critical low",
+};
 
 export function InventoryStatTiles({
   totalCount,
@@ -11,6 +20,7 @@ export function InventoryStatTiles({
   activeStatus,
   componentId,
   components,
+  shownCount,
 }: {
   totalCount: number;
   lowStockCount: number;
@@ -20,6 +30,7 @@ export function InventoryStatTiles({
   activeStatus: string;
   componentId: string;
   components: { id: string; name: string }[];
+  shownCount?: number;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -104,16 +115,20 @@ export function InventoryStatTiles({
       <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
         {tiles.map((tile) => {
           const isActive = activeStatus === tile.filterValue;
+          const dimmed = !!activeStatus && !isActive;
           return (
             <button
               key={tile.filterValue}
               type="button"
               onClick={() => handleTileClick(tile.filterValue)}
+              aria-pressed={isActive}
               className="rounded-[18px] p-4 flex flex-col gap-1 text-left transition-all"
               style={{
                 background: isActive ? tile.activeBg : tile.bg,
                 border: `1.5px solid ${isActive ? tile.activeBorder : tile.border}`,
                 cursor: "pointer",
+                opacity: dimmed ? 0.45 : 1,
+                boxShadow: isActive && tile.filterValue ? "0 0 0 3px var(--color-navy-700)" : undefined,
               }}
             >
               <div
@@ -142,6 +157,13 @@ export function InventoryStatTiles({
           );
         })}
       </div>
+
+      {activeStatus && (
+        <FilterResetBar
+          label={`Showing ${shownCount ?? ""} ${STATUS_LABELS[activeStatus] ?? activeStatus} item${shownCount === 1 ? "" : "s"}`.replace(/\s+/g, " ")}
+          resetHref={pathname}
+        />
+      )}
 
       {components.length > 0 && (
         <div className="flex items-center gap-2">

@@ -10,6 +10,7 @@ import { type StatusFilter, normalizeStatus } from "@/lib/component-status";
 import { SortableTh, sortHref } from "@/components/ui/sortable-th";
 import { formatHours } from "@/lib/format-hours";
 import SwipeRow from "@/components/ui/swipe-row";
+import FilterResetBar from "@/components/ui/filter-reset-bar";
 import { EditRowButton, DeleteRowButton } from "@/components/ui/row-actions";
 import { deleteComponent } from "@/app/(app)/components/[id]/actions";
 
@@ -207,6 +208,13 @@ export default async function ComponentsPage({
       </section>
 
       <div className="px-4 space-y-5">
+
+      {(selectedStatus !== "all" || selectedSystem) && (
+        <FilterResetBar
+          label={["Showing", filteredRows.length, statusLinks.find((t) => t.key === selectedStatus)?.label.toLowerCase(), filteredRows.length === 1 ? "component" : "components", selectedSystem ? `in ${selectedSystem}` : ""].filter((v) => v !== "" && v != null && v !== "all").join(" ")}
+          resetHref="/components"
+        />
+      )}
 
       <section className="flex flex-wrap gap-2">
         {statusLinks.map((tab) => {
