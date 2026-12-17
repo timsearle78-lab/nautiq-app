@@ -224,7 +224,7 @@ export default function EditWatchItemSheet({ item, components, onClose, onSaved 
             className="w-full rounded-xl py-3.5 text-base font-semibold text-white transition disabled:opacity-50"
             style={{ background: "#0B7EB8" }}
           >
-            {uploadPct !== null ? (uploadPct < 100 ? `Uploading… ${uploadPct}%` : "Uploading…") : closing ? "Saving…" : "Done"}
+            {uploadPct !== null ? (uploadPct < 100 ? `Uploading… ${uploadPct}%` : "Uploading…") : autoSave.status === "saving" ? "Saving…" : "Done"}
           </button>
           <p className="text-center text-xs text-slate-400">Changes save automatically</p>
         </form>

@@ -177,7 +177,7 @@ export function EditComponentForm({
               }}
               className="flex min-h-11 items-center gap-1.5 rounded-xl btn-primary px-6 text-sm font-semibold text-white transition disabled:opacity-60"
             >
-              {leaving ? "Saving…" : "Done"}
+              {autoSave.status === "saving" ? "Saving…" : "Done"}
             </button>
             <span className="text-xs text-slate-400">Changes save automatically</span>
           </div>

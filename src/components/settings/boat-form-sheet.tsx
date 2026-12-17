@@ -249,7 +249,7 @@ export function BoatFormSheet(props: Props) {
                       disabled={closing}
                       className="min-h-11 w-full rounded-xl btn-primary px-4 py-2.5 text-sm font-medium text-white transition disabled:opacity-60"
                     >
-                      {closing ? "Saving…" : "Done"}
+                      {autoSave.status === "saving" ? "Saving…" : "Done"}
                     </button>
                     <p className="text-center text-xs text-slate-400">Changes save automatically</p>
                   </div>
