@@ -11,7 +11,7 @@ export const CHANGELOG: Release[] = [
     label: "December 2026 update",
     features: [
       "Easier tapping — edit, delete and confirm buttons in lists are bigger with more space between them, so they're easier to hit on a phone",
-      "Hours shown as hours and minutes — engine hours, trip times and hours since service now read like 14h 54m instead of long decimals, across the app, reports and alert emails",
+      "Hours shown as days, hours and minutes — engine hours, trip times and hours since service now read like 14h 54m or 1d 6h 30m instead of long decimals, across the app, reports and alert emails",
       "Inventory search — type in the search box above your inventory list to filter items instantly by name, category, location, part number or component",
       "Inventory sections — critical items are now grouped under a Critical heading, with everything else under General",
       "Swipe to edit or delete — on your phone, swipe a row right to edit it or left to delete it (always with a confirmation). Works on trips, watch list, inventory, components, the maintenance timeline, your boats, systems and co-owners",
