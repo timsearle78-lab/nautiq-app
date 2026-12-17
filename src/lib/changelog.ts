@@ -10,6 +10,7 @@ export const CHANGELOG: Release[] = [
     date: "2026-12-17",
     label: "December 2026 update",
     features: [
+      "Auto-save when editing — changes to inventory items, components, watch list items, boat details and notification settings now save by themselves a moment after you stop typing, with a small \"Saved\" note. Tap Done to save straight away and close",
       "Add watch list items from chat — say things like \"add a watch list item to replace the woolies on the mainsail soon\" and the assistant drafts a watch list item for you to check and add. Maintenance records are only drafted for work you've already done",
       "Voice input fixed — the microphone button in the AI chat works again, and Start Trip can capture your GPS location. If the microphone is blocked you'll now see a message explaining how to allow it",
       "Easier tapping — edit, delete and confirm buttons in lists are bigger with more space between them, so they're easier to hit on a phone",

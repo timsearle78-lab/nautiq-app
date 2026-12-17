@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useActionState } from "react";
+import React, { useActionState, useRef, startTransition } from "react";
 import { updateNotificationPreferences, triggerNotificationsNow } from "@/app/(app)/settings/actions";
-import SaveSuccessBanner from "@/components/ui/save-success-banner";
-import { Bell, Send } from "lucide-react";
+import { useAutoSave } from "@/hooks/use-auto-save";
+import AutoSaveStatus from "@/components/ui/auto-save-status";
+import { Send } from "lucide-react";
 
 type Prefs = {
   email: string;
@@ -18,7 +19,8 @@ const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", 
 const inputCls = "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-ocean-500 focus:ring-2 focus:ring-ocean-100";
 
 export function NotificationPreferencesForm({ prefs, userEmail }: { prefs: Prefs | null; userEmail: string }) {
-  const [state, action, pending] = useActionState(updateNotificationPreferences, {});
+  const formRef = useRef<HTMLFormElement>(null);
+  const autoSave = useAutoSave(formRef, updateNotificationPreferences);
   const [checkState, checkAction, checkPending] = useActionState(triggerNotificationsNow, {});
 
   const defaults: Prefs = prefs ?? {
@@ -33,7 +35,7 @@ export function NotificationPreferencesForm({ prefs, userEmail }: { prefs: Prefs
 
   return (
     <div className="space-y-5">
-      <form key={state.savedAt} action={action} className="space-y-5">
+      <form ref={formRef} className="space-y-5">
         <div>
           <label className="mb-1.5 block text-sm font-medium text-slate-700">Notification email</label>
           <input
@@ -98,24 +100,32 @@ export function NotificationPreferencesForm({ prefs, userEmail }: { prefs: Prefs
           </label>
         </div>
 
-        {state.error && (
-          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{state.error}</div>
-        )}
-        {state.success && <SaveSuccessBanner message={state.success} />}
-
-        <button
-          type="submit"
-          disabled={pending}
-          className="flex items-center gap-1.5 rounded-xl btn-primary px-4 py-2.5 text-sm font-semibold text-white transition disabled:opacity-60"
-        >
-          <Bell size={14} />
-          {pending ? "Saving…" : "Save preferences"}
-        </button>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={async () => {
+              const ok = await autoSave.flush();
+              if (!ok) formRef.current?.reportValidity();
+            }}
+            disabled={autoSave.status === "saving"}
+            className="flex min-h-11 items-center gap-1.5 rounded-xl btn-primary px-6 text-sm font-semibold text-white transition disabled:opacity-60"
+          >
+            Done
+          </button>
+          <AutoSaveStatus status={autoSave.status} error={autoSave.error} onRetry={autoSave.retry} />
+          {autoSave.status === "idle" && <span className="text-xs text-slate-400">Changes save automatically</span>}
+        </div>
       </form>
 
-      <form action={checkAction} className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <button
-          type="submit"
+          type="button"
+          onClick={async () => {
+            // Save any pending changes first so the test uses them
+            const ok = await autoSave.flush();
+            if (!ok) { formRef.current?.reportValidity(); return; }
+            startTransition(() => checkAction());
+          }}
           disabled={checkPending}
           className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
         >
@@ -128,7 +138,7 @@ export function NotificationPreferencesForm({ prefs, userEmail }: { prefs: Prefs
         {checkState.success && (
           <span className="text-sm text-green-600">{checkState.success}</span>
         )}
-      </form>
+      </div>
     </div>
   );
 }
