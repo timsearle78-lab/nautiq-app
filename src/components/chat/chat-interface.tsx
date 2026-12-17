@@ -407,12 +407,39 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
 
     const recognition = new SpeechRecognition();
     recognition.lang = navigator.language || "en-NZ";
-    recognition.interimResults = false;
+    // Show the words in the message box as they are heard, then send when you stop talking
+    recognition.interimResults = true;
     recognition.maxAlternatives = 1;
+    const prefix = input.trim();
+    let sent = false;
+
+    function resizeBox() {
+      requestAnimationFrame(() => {
+        const el = textareaRef.current;
+        if (!el) return;
+        el.style.height = "auto";
+        el.style.height = el.scrollHeight + "px";
+      });
+    }
 
     recognition.onresult = (e) => {
-      const transcript = e.results[0]?.[0]?.transcript?.trim();
-      if (transcript) sendMessage({ text: transcript });
+      if (sent) return;
+      let heard = "";
+      let allFinal = true;
+      for (let i = 0; i < e.results.length; i++) {
+        heard += e.results[i][0]?.transcript ?? "";
+        if (!e.results[i].isFinal) allFinal = false;
+      }
+      const text = [prefix, heard.trim()].filter(Boolean).join(" ");
+      if (allFinal && heard.trim()) {
+        sent = true;
+        sendMessage({ text });
+        setInput("");
+        if (textareaRef.current) textareaRef.current.style.height = "auto";
+      } else {
+        setInput(text);
+        resizeBox();
+      }
     };
     recognition.onerror = (e) => {
       console.error("Speech recognition error", e.error);
@@ -890,7 +917,7 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
             onChange={handleTextareaChange}
             onKeyDown={handleKeyDown}
             disabled={!isOnline}
-            placeholder={isOnline ? "Ask me anything…" : "AI assistant unavailable offline"}
+            placeholder={!isOnline ? "AI assistant unavailable offline" : isRecording ? "Listening…" : "Ask me anything…"}
             className="flex-1 resize-none rounded-2xl px-4 py-2.5 text-sm focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
             style={{
               minHeight: "40px",
