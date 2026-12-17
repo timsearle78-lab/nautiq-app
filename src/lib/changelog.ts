@@ -10,6 +10,7 @@ export const CHANGELOG: Release[] = [
     date: "2026-12-17",
     label: "December 2026 update",
     features: [
+      "Voice input fixed — the microphone button in the AI chat works again, and Start Trip can capture your GPS location. If the microphone is blocked you'll now see a message explaining how to allow it",
       "Easier tapping — edit, delete and confirm buttons in lists are bigger with more space between them, so they're easier to hit on a phone",
       "Hours shown as days, hours and minutes — engine hours, trip times and hours since service now read like 14h 54m or 1d 6h 30m instead of long decimals, across the app, reports and alert emails",
       "Tap a status tile to focus — on Maintenance and Inventory, tapping a tile like Overdue or Low shows just those items; tap Show all (or the tile again) to reset",

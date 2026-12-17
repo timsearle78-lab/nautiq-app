@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Mic } from "lucide-react";
+import { speechErrorMessage } from "@/lib/speech-errors";
 
 interface VoiceTextareaProps {
   value: string;
@@ -40,7 +41,11 @@ export default function VoiceTextarea({
       const transcript = e.results[0]?.[0]?.transcript?.trim() ?? "";
       if (transcript) onChange(value ? `${value} ${transcript}` : transcript);
     };
-    r.onerror = () => setIsRecording(false);
+    r.onerror = (e) => {
+      setIsRecording(false);
+      const msg = speechErrorMessage(e.error);
+      if (msg) alert(msg);
+    };
     r.onend = () => setIsRecording(false);
     r.start();
     recognitionRef.current = r;

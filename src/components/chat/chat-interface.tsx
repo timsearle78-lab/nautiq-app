@@ -28,6 +28,7 @@ import type { MaintenanceDraft } from "@/lib/maintenance-drafts";
 import type { TripDraftFromEmail } from "@/lib/trip-drafts";
 import type { InventoryPurchaseDraft } from "@/lib/inventory-purchase-drafts";
 import { formatHours } from "@/lib/format-hours";
+import { speechErrorMessage } from "@/lib/speech-errors";
 
 interface Boat {
   id: string;
@@ -415,6 +416,9 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
     };
     recognition.onerror = (e) => {
       console.error("Speech recognition error", e.error);
+      setIsRecording(false);
+      const msg = speechErrorMessage(e.error);
+      if (msg) alert(msg);
     };
     recognition.onend = () => {
       setIsRecording(false);
