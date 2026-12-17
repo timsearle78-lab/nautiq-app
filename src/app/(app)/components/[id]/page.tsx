@@ -19,6 +19,7 @@ import LogMaintenanceButton from "@/components/components/log-maintenance-button
 import { DeleteMaintenanceEventButton } from "@/components/components/delete-maintenance-event-button";
 import { EditMaintenanceButton } from "@/components/components/edit-maintenance-button";
 import { SortableTh, sortHref } from "@/components/ui/sortable-th";
+import { formatHours } from "@/lib/format-hours";
 
 type ComponentPageProps = {
   params: Promise<{ id: string }>;
@@ -174,7 +175,7 @@ export default async function ComponentPage({ params, searchParams }: ComponentP
         <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-4">
           <div className="text-sm text-slate-500">Hours since service</div>
           <div className="mt-2 text-2xl font-semibold text-slate-800">
-            {health.hoursSinceService ?? "—"}
+            {formatHours(health.hoursSinceService)}
           </div>
         </div>
 
@@ -323,7 +324,7 @@ export default async function ComponentPage({ params, searchParams }: ComponentP
                           </div>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-slate-600 hidden sm:table-cell">{row.engine_hours_at_service ?? "—"}</td>
+                      <td className="px-4 py-3 text-slate-600 hidden sm:table-cell">{formatHours(row.engine_hours_at_service)}</td>
                       <td className="px-4 py-3 text-slate-600 hidden sm:table-cell">{row.vendor ?? "—"}</td>
                       <td className="px-4 py-3 text-right font-medium text-slate-700 hidden sm:table-cell">
                         {row.cost != null ? `$${Number(row.cost).toFixed(2)}` : "—"}

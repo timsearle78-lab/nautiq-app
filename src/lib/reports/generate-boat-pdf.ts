@@ -1,5 +1,6 @@
 // Client-side only — uses jspdf + jspdf-autotable
 import { formatDate } from "@/lib/format-date";
+import { formatHours } from "@/lib/format-hours";
 
 // ── V2 palette ────────────────────────────────────────────────────────────────
 const NAVY   = "#0B2942";
@@ -144,7 +145,7 @@ export async function generateBoatPdf(): Promise<void> {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
   doc.setTextColor(...rgb(MUTED));
-  const subtitle = [data.boat.type, `${Math.round(data.engineHours)} engine hours`]
+  const subtitle = [data.boat.type, `${formatHours(data.engineHours)} engine hours`]
     .filter(Boolean).join("  ·  ");
   doc.text(subtitle, margin, y);
   y += 10;
@@ -224,13 +225,13 @@ export async function generateBoatPdf(): Promise<void> {
     autoTable(doc, {
       startY: y,
       margin: { left: margin, right: margin },
-      head: [["Component", "System", "Status", "Predicted Due", "Hrs Until Due"]],
+      head: [["Component", "System", "Status", "Predicted Due", "Engine Time Until Due"]],
       body: data.health.map(h => [
         h.component_name,
         h.system_name ?? "—",
         statusLabel(h.status),
         formatDate(h.predicted_due_date),
-        h.hours_until_due != null ? Math.round(h.hours_until_due).toString() : "—",
+        formatHours(h.hours_until_due),
       ]),
       styles: tableStyle,
       headStyles: tableHead,
@@ -296,12 +297,12 @@ export async function generateBoatPdf(): Promise<void> {
     autoTable(doc, {
       startY: y,
       margin: { left: margin, right: margin },
-      head: [["Date", "Engine hrs", "Fuel (L)", "Notes"]],
+      head: [["Date", "Engine time", "Fuel (L)", "Notes"]],
       body: data.recentTrips.map(t => [
         t.started_at
           ? new Date(t.started_at).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })
           : "—",
-        t.engine_hours_delta != null ? t.engine_hours_delta.toFixed(1) : "—",
+        formatHours(t.engine_hours_delta),
         t.fuel_added_litres  != null ? t.fuel_added_litres.toFixed(0)  : "—",
         t.notes ?? "",
       ]),
@@ -318,14 +319,14 @@ export async function generateBoatPdf(): Promise<void> {
     autoTable(doc, {
       startY: y,
       margin: { left: margin, right: margin },
-      head: [["Date", "Component", "Work Done", "Engine hrs", "Vendor"]],
+      head: [["Date", "Component", "Work Done", "Engine meter", "Vendor"]],
       body: data.maintenanceHistory.map(m => [
         m.performed_at
           ? new Date(m.performed_at).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })
           : "—",
         m.components?.name ?? "—",
         m.work_done ?? "—",
-        m.engine_hours_at_service != null ? m.engine_hours_at_service.toFixed(1) : "—",
+        formatHours(m.engine_hours_at_service),
         m.vendor ?? "—",
       ]),
       styles: tableStyle,

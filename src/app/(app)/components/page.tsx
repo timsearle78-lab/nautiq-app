@@ -8,6 +8,7 @@ import { getBoatHealth } from "@/lib/components/health";
 import { AddComponentSheet } from "@/components/components/add-component-sheet";
 import { type StatusFilter, normalizeStatus } from "@/lib/component-status";
 import { SortableTh, sortHref } from "@/components/ui/sortable-th";
+import { formatHours } from "@/lib/format-hours";
 
 export const dynamic = "force-dynamic";
 
@@ -314,13 +315,13 @@ export default async function ComponentsPage({
                     <div>
                       <span className="text-slate-500">Hrs since service</span>
                       <div className="font-medium text-slate-800">
-                        {row.hours_since_service != null ? Math.round(row.hours_since_service) : "—"}
+                        {formatHours(row.hours_since_service)}
                       </div>
                     </div>
                     <div>
                       <span className="text-slate-500">Hrs until due</span>
                       <div className="font-medium text-slate-800">
-                        {row.hours_until_due != null ? Math.round(row.hours_until_due) : "—"}
+                        {formatHours(row.hours_until_due)}
                       </div>
                     </div>
                   </div>
@@ -363,10 +364,10 @@ export default async function ComponentsPage({
                       <td className={`py-3 pr-4 font-medium ${statusColor(row.status)}`}>{statusLabel(row.status)}</td>
                       <td className="py-3 pr-4 text-slate-600">{Math.round(Number(row.risk_score ?? 0))}</td>
                       <td className="py-3 pr-4 text-slate-600">
-                        {row.hours_since_service != null ? Math.round(row.hours_since_service) : "—"}
+                        {formatHours(row.hours_since_service)}
                       </td>
                       <td className="py-3 pr-4 text-slate-600">
-                        {row.hours_until_due != null ? Math.round(row.hours_until_due) : "—"}
+                        {formatHours(row.hours_until_due)}
                       </td>
                       <td className="py-3 pr-4 text-slate-600">
                         {row.months_until_due != null ? row.months_until_due : "—"}

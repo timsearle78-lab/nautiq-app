@@ -13,6 +13,7 @@ import { todayLocal } from "@/lib/format-date";
 import { useOnlineStatus } from "@/hooks/use-online-status";
 import { enqueue } from "@/lib/offline-queue";
 import { useOfflineSync } from "@/components/providers/offline-sync-provider";
+import { formatHours } from "@/lib/format-hours";
 
 interface LogTripSheetProps {
   boatId: string;
@@ -171,7 +172,7 @@ export default function LogTripSheet({
     if (engineHoursMode === "meter") {
       const reading = parseFloat(meterReading);
       if (!meterReading || isNaN(reading) || reading <= 0) { setError("Enter your current engine meter reading"); return; }
-      if (prevMeterTotal != null && reading <= prevMeterTotal) { setError(`Engine meter reading must be greater than your previous total (${prevMeterTotal}h)`); return; }
+      if (prevMeterTotal != null && reading <= prevMeterTotal) { setError(`Engine meter reading must be greater than your previous total (${formatHours(prevMeterTotal)})`); return; }
       hours = meterDelta ?? 0;
     } else {
       hours = parseFloat(engineHours);
@@ -351,7 +352,7 @@ export default function LogTripSheet({
               <div>
                 {prevMeterTotal != null && (
                   <p className="mb-1.5 text-xs text-slate-500">
-                    Previous reading: <span className="font-semibold text-slate-700">{prevMeterTotal}h</span>
+                    Previous reading: <span className="font-semibold text-slate-700">{formatHours(prevMeterTotal)}</span>
                   </p>
                 )}
                 <input
@@ -366,12 +367,12 @@ export default function LogTripSheet({
                 />
                 {meterDelta != null && meterDelta > 0 && (
                   <p className="mt-1.5 text-xs text-ocean-700">
-                    Hours on this trip: <span className="font-semibold">{meterDelta}h</span>
-                    {prevMeterTotal != null && <span className="text-slate-500"> ({prevMeterTotal}h → {parseFloat(meterReading)}h)</span>}
+                    Hours on this trip: <span className="font-semibold">{formatHours(meterDelta)}</span>
+                    {prevMeterTotal != null && <span className="text-slate-500"> ({formatHours(prevMeterTotal)} → {formatHours(meterReading)})</span>}
                   </p>
                 )}
                 {meterDelta != null && meterDelta <= 0 && meterReading && (
-                  <p className="mt-1.5 text-xs text-red-600">Reading must be higher than your previous total ({prevMeterTotal}h)</p>
+                  <p className="mt-1.5 text-xs text-red-600">Reading must be higher than your previous total ({formatHours(prevMeterTotal)})</p>
                 )}
               </div>
             )}

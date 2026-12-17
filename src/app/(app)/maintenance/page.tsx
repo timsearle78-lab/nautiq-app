@@ -10,6 +10,7 @@ import { formatDate } from "@/lib/format-date";
 import { type StatusFilter, normalizeStatus } from "@/lib/component-status";
 import WatchList from "@/components/maintenance/watch-list";
 import type { WatchItem } from "@/components/maintenance/watch-item-card";
+import { formatHours } from "@/lib/format-hours";
 
 export const dynamic = "force-dynamic";
 
@@ -356,7 +357,7 @@ export default async function MaintenancePage({
                       Hrs since service
                     </div>
                     <div className="mt-1" style={{ fontSize: 14, fontWeight: 800, color: "var(--color-navy-700)" }}>
-                      {row.hours_since_service != null ? Math.round(row.hours_since_service) : "—"}
+                      {formatHours(row.hours_since_service)}
                     </div>
                   </div>
 
@@ -365,7 +366,7 @@ export default async function MaintenancePage({
                       Hrs until due
                     </div>
                     <div className="mt-1" style={{ fontSize: 14, fontWeight: 800, color: "var(--color-navy-700)" }}>
-                      {row.hours_until_due != null ? Math.round(row.hours_until_due) : "—"}
+                      {formatHours(row.hours_until_due)}
                     </div>
                   </div>
                 </div>

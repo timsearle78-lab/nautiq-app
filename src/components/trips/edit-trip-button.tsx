@@ -6,6 +6,7 @@ import { Pencil, X, Fuel, Camera, ImagePlus, Trash2, ChevronLeft, ChevronRight }
 import { updateTrip } from "@/app/(app)/trips/actions";
 import { uploadWithProgress } from "@/lib/upload-with-progress";
 import { UploadProgressBar } from "@/components/ui/upload-progress-bar";
+import { formatHours } from "@/lib/format-hours";
 
 const inputCls =
   "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-ocean-500 focus:ring-2 focus:ring-ocean-100";
@@ -228,12 +229,12 @@ export function EditTripButton({ tripId, boatId, startedAt, endedAt, engineHours
                           }
                         }}
                         onBlur={(e) => { const v = parseFloat(e.target.value); if (!isNaN(v)) setMeterReading(String(Math.round(v * 10) / 10)); }}
-                        placeholder={prevMeterTotal != null ? `Prev: ${prevMeterTotal}h` : "Current reading"}
+                        placeholder={prevMeterTotal != null ? `Prev: ${formatHours(prevMeterTotal)}` : "Current reading"}
                         className={inputCls}
                       />
                       <input type="hidden" name="engine_hours_delta" value={engineHoursVal} />
                       {engineHoursVal && parseFloat(engineHoursVal) > 0 && (
-                        <p className="mt-1 text-xs text-ocean-700">Trip hours: <span className="font-semibold">{engineHoursVal}h</span></p>
+                        <p className="mt-1 text-xs text-ocean-700">Trip hours: <span className="font-semibold">{formatHours(engineHoursVal)}</span></p>
                       )}
                     </>
                   )}

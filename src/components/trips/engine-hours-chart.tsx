@@ -1,4 +1,5 @@
 "use client";
+import { formatHours } from "@/lib/format-hours";
 
 const BAR_MAX_PX = 120;
 
@@ -22,7 +23,7 @@ export function EngineHoursChart({ bars }: { bars: MonthBar[] }) {
               {/* Hover label */}
               {bar.hours > 0 && (
                 <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 text-[9px] font-medium text-slate-600 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-                  {bar.hours % 1 === 0 ? bar.hours : bar.hours.toFixed(1)}h
+                  {formatHours(bar.hours)}
                 </span>
               )}
               <div

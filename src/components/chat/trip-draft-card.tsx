@@ -5,6 +5,7 @@ import { Anchor, X } from "lucide-react";
 import type { TripDraft } from "@/lib/ai/generateTripDraft";
 import LogTripSheet from "@/components/chat/log-trip-sheet";
 import { formatDate } from "@/lib/format-date";
+import { formatHours } from "@/lib/format-hours";
 
 interface TripDraftCardProps {
   draft: TripDraft;
@@ -55,7 +56,7 @@ export default function TripDraftCard({ draft, boatId, onSaved, onDismiss }: Tri
                     <div className="text-xs text-ocean-600">{formatDate(draft.started_at)}</div>
                   )}
                   {draft.engine_hours_delta != null && (
-                    <div className="text-xs text-slate-400">{draft.engine_hours_delta}h engine</div>
+                    <div className="text-xs text-slate-400">{formatHours(draft.engine_hours_delta)} engine</div>
                   )}
                   {draft.fuel_added_litres != null && (
                     <div className="text-xs text-slate-400">{draft.fuel_added_litres}L fuel</div>

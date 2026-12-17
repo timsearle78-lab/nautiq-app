@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { formatHours } from "@/lib/format-hours";
 
 type Props = {
   onHoursDetected: (hours: number) => void;
@@ -89,7 +90,7 @@ export default function EnginePanelUpload({ onHoursDetected }: Props) {
 
       {detected !== null && (
         <p className="text-sm text-green-700">
-          Detected engine hours: {detected}
+          Detected engine hours: {formatHours(detected)}
         </p>
       )}
 

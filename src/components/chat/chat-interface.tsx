@@ -27,6 +27,7 @@ import type { SuggestedComponent } from "@/lib/component-suggestions";
 import type { MaintenanceDraft } from "@/lib/maintenance-drafts";
 import type { TripDraftFromEmail } from "@/lib/trip-drafts";
 import type { InventoryPurchaseDraft } from "@/lib/inventory-purchase-drafts";
+import { formatHours } from "@/lib/format-hours";
 
 interface Boat {
   id: string;
@@ -160,7 +161,7 @@ function NavyHero({ boat, healthScore, overdueCount, engineHours, lastActivityDa
                 className="rounded-full px-2.5 py-1"
                 style={{ fontSize: 11, fontWeight: 700, background: "rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.7)" }}
               >
-                {engineHours.toFixed(1)}h engine
+                {formatHours(engineHours)} engine
               </span>
             )}
             {daysSinceActivity != null && (

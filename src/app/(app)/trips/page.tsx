@@ -11,6 +11,7 @@ import { TripPhotos } from "@/components/trips/trip-photos";
 import { TrackSketch } from "@/components/trips/track-sketch";
 import SwipeRow from "@/components/ui/swipe-row";
 import { fmtRaceDuration } from "@/lib/race-import";
+import { formatHours } from "@/lib/format-hours";
 
 
 export const dynamic = "force-dynamic";
@@ -65,9 +66,7 @@ function countTrips(trips: TripRow[], since: Date) {
 }
 
 function fmtHours(h: number) {
-  if (h === 0) return "0h";
-  if (h < 1) return `${Math.round(h * 60)}m`;
-  return `${h.toFixed(1)}h`;
+  return formatHours(h);
 }
 
 function fmtDate(iso: string | null) {
@@ -255,7 +254,7 @@ export default async function TripsPage() {
                             </span>
                           )}
                           {trip.engine_hours_delta != null && (
-                            <span>{trip.engine_hours_delta}h engine</span>
+                            <span>{formatHours(trip.engine_hours_delta)} engine</span>
                           )}
                           {trip.fuel_added_litres != null && (
                             <span>{trip.fuel_added_litres}L fuel used</span>

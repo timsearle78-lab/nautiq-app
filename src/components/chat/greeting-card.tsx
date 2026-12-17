@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { formatHours } from "@/lib/format-hours";
 
 interface GreetingCardProps {
   boatId: string;
@@ -110,7 +111,7 @@ export default function GreetingCard({ boatId, hidden }: GreetingCardProps) {
 
             {data.engineHours > 0 && (
               <span className="inline-flex items-center rounded-full px-2.5 py-0.5" style={{ fontSize: 12, fontWeight: 600, ...chipStyle("neutral") }}>
-                {data.engineHours}h engine
+                {formatHours(data.engineHours)} engine
               </span>
             )}
 

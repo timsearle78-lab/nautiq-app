@@ -104,6 +104,19 @@ function formatDate(iso: string | null) {
   return new Date(iso).toLocaleDateString("en-NZ", { day: "numeric", month: "short", year: "numeric" });
 }
 
+// Decimal hours → "14h 54m" (mirrors src/lib/format-hours.ts)
+function formatHours(hours: number | null): string {
+  if (hours == null || !Number.isFinite(hours)) return "—";
+  const sign = hours < 0 ? "-" : "";
+  const total = Math.round(Math.abs(hours) * 60);
+  const h = Math.floor(total / 60);
+  const m = total % 60;
+  if (h === 0 && m === 0) return "0h";
+  if (h === 0) return `${sign}${m}m`;
+  const hStr = h.toLocaleString("en-NZ");
+  return m === 0 ? `${sign}${hStr}h` : `${sign}${hStr}h ${m}m`;
+}
+
 function scoreColor(score: number) {
   if (score >= 80) return "#1D9B55";
   if (score >= 60) return "#C8841A";
@@ -336,7 +349,7 @@ function buildOverdueAlertEmail(boatName: string, component: ComponentHealth, se
         </tr>
         <tr>
           <td style="padding:12px 16px;font-size:28px;font-weight:800;color:#DC2626;${EMAIL_BODY_FONT}">${component.daysSinceService}</td>
-          ${component.hoursSinceService != null ? `<td style="padding:12px 16px;font-size:28px;font-weight:800;color:#DC2626;border-left:1px solid #E0E6EC;${EMAIL_BODY_FONT}">${component.hoursSinceService.toFixed(1)}</td>` : ""}
+          ${component.hoursSinceService != null ? `<td style="padding:12px 16px;font-size:28px;font-weight:800;color:#DC2626;border-left:1px solid #E0E6EC;${EMAIL_BODY_FONT}">${formatHours(component.hoursSinceService)}</td>` : ""}
         </tr>
       </table>
     </td></tr>` : ""}

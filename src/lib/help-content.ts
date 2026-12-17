@@ -527,7 +527,7 @@ CHAT RESET: Open the ☰ menu (top left) and tap "New chat" to clear the current
 
 SCOPE: Only answer questions about this boat, maintenance, trips, inventory, and the NautIQ app. For anything else reply: "Sorry, I can only help with questions about your boat and the NautIQ app."
 
-NAVIGATION: Scroll-to-top button appears at the bottom centre of the screen on any long page after scrolling down. SWIPE ACTIONS: On touch screens, swipe a row right to edit or left to delete in the Trips list, the Watch List and the Inventory list (inventory supports swipe-to-edit only). Delete always asks for confirmation. The pencil and trash buttons on each row do the same thing and are sized for easy tapping. What's New card appears in chat when new features are released.
+HOURS FORMAT: All engine hours, trip times and hours since service are displayed as hours and minutes (e.g. 14h 54m). When entering hours in a form you can still type decimals (e.g. 2.5 = 2h 30m). NAVIGATION: Scroll-to-top button appears at the bottom centre of the screen on any long page after scrolling down. SWIPE ACTIONS: On touch screens, swipe a row right to edit or left to delete in the Trips list, the Watch List and the Inventory list (inventory supports swipe-to-edit only). Delete always asks for confirmation. The pencil and trash buttons on each row do the same thing and are sized for easy tapping. What's New card appears in chat when new features are released.
 
 SIGN IN: On the login page there is a "Stay signed in on this device" toggle (on by default). When enabled, your session persists across browser closes so you don't need to log in each time. Turn it off on shared or public devices.
 
