@@ -408,7 +408,9 @@ What's New: When NautIQ releases new features, a notification card appears at th
 
 Page loading: When the app is loading a new page or saving a record, a spinning NautIQ logo will appear in the centre of the screen so you know it's working.
 
-Bottom navigation: The five tabs at the bottom of the screen take you to Home, Trips, Maintain, Inventory, and Profile. The Profile tab gives access to settings, the boat report, and this help guide.`,
+Bottom navigation: The five tabs at the bottom of the screen take you to Home, Trips, Maintain, Inventory, and Profile. The Profile tab gives access to settings, the boat report, and this help guide.
+
+Swipe to edit or delete: On a phone, swipe a trip, watch list item or inventory item to the right to edit it, or to the left to delete it. Delete still asks you to confirm. The edit and delete buttons on each row work too, on phones and computers.`,
   },
   {
     id: "checkins",
@@ -523,7 +525,7 @@ CHAT RESET: Open the ☰ menu (top left) and tap "New chat" to clear the current
 
 SCOPE: Only answer questions about this boat, maintenance, trips, inventory, and the NautIQ app. For anything else reply: "Sorry, I can only help with questions about your boat and the NautIQ app."
 
-NAVIGATION: Scroll-to-top button appears at the bottom centre of the screen on any long page after scrolling down. What's New card appears in chat when new features are released.
+NAVIGATION: Scroll-to-top button appears at the bottom centre of the screen on any long page after scrolling down. SWIPE ACTIONS: On touch screens, swipe a row right to edit or left to delete in the Trips list, the Watch List and the Inventory list (inventory supports swipe-to-edit only). Delete always asks for confirmation. The pencil and trash buttons on each row do the same thing and are sized for easy tapping. What's New card appears in chat when new features are released.
 
 SIGN IN: On the login page there is a "Stay signed in on this device" toggle (on by default). When enabled, your session persists across browser closes so you don't need to log in each time. Turn it off on shared or public devices.
 

@@ -1,6 +1,7 @@
 import { StockAdjustForm } from "@/components/inventory/stock-adjust-form";
 import type { InventoryItemRow } from "@/lib/inventory/queries";
 import Link from "next/link";
+import SwipeRow from "@/components/ui/swipe-row";
 import { Pencil } from "lucide-react";
 
 function getStatus(item: InventoryItemRow) {
@@ -60,8 +61,8 @@ export function InventoryTable({
             const expiryBadge = getExpiryBadge(item.expiry_date);
             const lastCheckedBadge = getLastCheckedBadge(item.last_checked, item.is_critical);
             return (
+              <SwipeRow key={item.id} canDelete={false}>
               <div
-                key={item.id}
                 className={`px-4 py-4 ${status.edge}`}
                 style={{ minHeight: 56 }}
               >
@@ -90,17 +91,18 @@ export function InventoryTable({
                     )}
                   </div>
                   <div className="flex-shrink-0 flex flex-col items-end gap-1.5">
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-2">
                       <span style={{ fontSize: 15, fontWeight: 800, color: "var(--color-navy-700)" }}>
                         {item.quantity}{item.unit ? ` ${item.unit}` : ""}
                       </span>
                       <Link
                         href={`/inventory/${item.id}`}
                         style={{ color: "var(--color-navy-mute)" }}
-                        className="rounded-lg p-1 hover:opacity-70 transition-opacity"
+                        className="tap-target rounded-xl hover:bg-slate-100 active:bg-slate-100 transition-colors"
                         aria-label="Edit item"
+                        data-swipe-action="edit"
                       >
-                        <Pencil size={13} />
+                        <Pencil size={18} />
                       </Link>
                     </div>
                     <span className={status.badgeCls}>{status.label}</span>
@@ -114,6 +116,7 @@ export function InventoryTable({
                 </div>
                 <StockAdjustForm boatId={boatId} inventoryItemId={item.id} />
               </div>
+              </SwipeRow>
             );
           })}
         </div>

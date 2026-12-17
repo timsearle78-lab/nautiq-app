@@ -216,10 +216,10 @@ export function BulkAddInventorySheet({
                   <button
                     type="button"
                     onClick={() => removeRow(row.id)}
-                    className="text-slate-300 hover:text-red-400 transition-colors"
+                    className="tap-target rounded-xl text-slate-400 hover:bg-red-50 hover:text-red-500 active:bg-red-50 transition-colors"
                     aria-label="Remove row"
                   >
-                    <Trash2 size={14} />
+                    <Trash2 size={18} />
                   </button>
                 </td>
               </tr>

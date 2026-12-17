@@ -52,10 +52,10 @@ export function EditMaintenanceButton({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="shrink-0 rounded-lg p-1.5 text-slate-300 transition hover:bg-ocean-50 hover:text-ocean-600"
+        className="tap-target rounded-xl text-slate-400 transition hover:bg-ocean-50 hover:text-ocean-600 active:bg-ocean-50"
         aria-label="Edit maintenance record"
       >
-        <Pencil size={14} />
+        <Pencil size={18} />
       </button>
 
       {open && (

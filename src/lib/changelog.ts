@@ -7,6 +7,14 @@ export type Release = {
 // Add new entries at the TOP. The first entry is always treated as the latest.
 export const CHANGELOG: Release[] = [
   {
+    date: "2026-12-17",
+    label: "December 2026 update",
+    features: [
+      "Easier tapping — edit, delete and confirm buttons in lists are bigger with more space between them, so they're easier to hit on a phone",
+      "Swipe to edit or delete — on your phone, swipe a trip or watch list item right to edit or left to delete (with confirmation); swipe an inventory item right to edit it",
+    ],
+  },
+  {
     date: "2026-12-16",
     label: "December 2026 update",
     features: [

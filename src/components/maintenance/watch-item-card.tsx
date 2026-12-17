@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import Image from "next/image";
 import { Eye, CheckCircle, Trash2, ChevronLeft, ChevronRight, X, Pencil } from "lucide-react";
+import SwipeRow from "@/components/ui/swipe-row";
 import { deleteWatchItem } from "@/app/(app)/maintenance/watch-items/actions";
 
 type ComponentOption = { id: string; name: string };
@@ -71,6 +72,7 @@ export default function WatchItemCard({ item, boatId, onDeleted, onMarkDone, onE
 
   return (
     <>
+      <SwipeRow className="rounded-[18px]">
       <div className="rounded-[18px] overflow-hidden" style={{ background: "#FFFFFF", border: "1.5px solid #DBE3EA" }}>
         {/* Header */}
         <div className="px-4 pt-4 pb-3 flex items-start justify-between gap-3">
@@ -97,31 +99,32 @@ export default function WatchItemCard({ item, boatId, onDeleted, onMarkDone, onE
               )}
             </div>
           </div>
-          <div className="flex items-center gap-0.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <span className="text-xs text-slate-400 mr-1">{daysAgo(item.created_at)}</span>
             <button
               type="button"
               onClick={() => onEdit(item)}
-              className="shrink-0 rounded-lg p-1.5 text-slate-300 transition hover:bg-ocean-50 hover:text-ocean-600"
+              className="tap-target rounded-xl text-slate-400 transition hover:bg-ocean-50 hover:text-ocean-600 active:bg-ocean-50"
               aria-label="Edit watch item"
+              data-swipe-action="edit"
             >
-              <Pencil size={14} />
+              <Pencil size={18} />
             </button>
             {confirmDelete ? (
-              <form action={deleteAction} className="flex items-center gap-1.5">
+              <form action={deleteAction} className="flex items-center gap-2">
                 <input type="hidden" name="id" value={item.id} />
                 <span className="text-xs text-slate-500">Delete?</span>
                 <button
                   type="submit"
                   disabled={deletesPending}
-                  className="rounded-lg bg-red-600 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-red-700 disabled:opacity-60"
+                  className="tap-confirm rounded-xl bg-red-600 font-semibold text-white transition hover:bg-red-700 disabled:opacity-60"
                 >
                   {deletesPending ? "…" : "Yes"}
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(false)}
-                  className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
+                  className="tap-confirm rounded-xl border border-slate-200 font-medium text-slate-600 transition hover:bg-slate-50"
                 >
                   No
                 </button>
@@ -130,10 +133,11 @@ export default function WatchItemCard({ item, boatId, onDeleted, onMarkDone, onE
               <button
                 type="button"
                 onClick={() => setConfirmDelete(true)}
-                className="shrink-0 rounded-lg p-1.5 text-slate-300 transition hover:bg-red-50 hover:text-red-500"
+                className="tap-target rounded-xl text-slate-400 transition hover:bg-red-50 hover:text-red-500 active:bg-red-50"
                 aria-label="Delete watch item"
+                data-swipe-action="delete"
               >
-                <Trash2 size={14} />
+                <Trash2 size={18} />
               </button>
             )}
           </div>
@@ -170,6 +174,7 @@ export default function WatchItemCard({ item, boatId, onDeleted, onMarkDone, onE
           </button>
         </div>
       </div>
+      </SwipeRow>
 
       {/* Lightbox */}
       {lightboxIdx !== null && (

@@ -329,7 +329,7 @@ export default async function ComponentPage({ params, searchParams }: ComponentP
                         {row.cost != null ? `$${Number(row.cost).toFixed(2)}` : "—"}
                       </td>
                       <td className="px-4 py-3 text-right">
-                        <div className="flex items-center justify-end gap-0.5">
+                        <div className="flex items-center justify-end gap-2">
                           <EditMaintenanceButton
                             eventId={row.id}
                             componentId={component.id}

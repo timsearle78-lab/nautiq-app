@@ -38,12 +38,12 @@ function DeleteSystemForm({ systemId }: { systemId: string }) {
 
   if (confirm) {
     return (
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center gap-2">
         <span className="text-xs font-semibold text-red-600">Delete?</span>
         <button
           type="button"
           onClick={() => setConfirm(false)}
-          className="rounded-xl border border-slate-200 bg-white px-2.5 py-0.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"
+          className="tap-confirm rounded-xl border border-slate-200 bg-white font-semibold text-slate-600 transition hover:bg-slate-50"
         >
           Cancel
         </button>
@@ -52,7 +52,7 @@ function DeleteSystemForm({ systemId }: { systemId: string }) {
           <button
             type="submit"
             disabled={pending}
-            className="rounded-xl bg-red-600 px-2.5 py-0.5 text-xs font-semibold text-white transition hover:bg-red-700 disabled:opacity-60"
+            className="tap-confirm rounded-xl bg-red-600 font-semibold text-white transition hover:bg-red-700 disabled:opacity-60"
           >
             {pending ? "…" : "Yes, delete"}
           </button>
@@ -65,10 +65,10 @@ function DeleteSystemForm({ systemId }: { systemId: string }) {
     <button
       type="button"
       onClick={() => setConfirm(true)}
-      className="p-1.5 rounded-xl text-slate-400 transition hover:bg-red-50 hover:text-red-500"
+      className="tap-target rounded-xl text-slate-400 transition hover:bg-red-50 hover:text-red-500 active:bg-red-50"
       title="Delete system"
     >
-      <Trash2 size={15} />
+      <Trash2 size={18} />
     </button>
   );
 }

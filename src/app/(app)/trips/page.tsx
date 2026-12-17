@@ -9,6 +9,7 @@ import { DeleteTripButton } from "@/components/trips/delete-trip-button";
 import { EditTripButton } from "@/components/trips/edit-trip-button";
 import { TripPhotos } from "@/components/trips/trip-photos";
 import { TrackSketch } from "@/components/trips/track-sketch";
+import SwipeRow from "@/components/ui/swipe-row";
 import { fmtRaceDuration } from "@/lib/race-import";
 
 
@@ -239,8 +240,9 @@ export default async function TripsPage() {
                 const endTime = fmtTime(trip.ended_at);
                 const src = sourceLabel(trip.source);
                 return (
-                  <li key={trip.id} className="px-4 py-3">
-                    <div className="flex items-start justify-between gap-2">
+                  <li key={trip.id}>
+                    <SwipeRow canEdit={!!boat}>
+                    <div className="px-4 py-3 flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <div style={{ fontSize: 14, fontWeight: 800, color: "var(--color-navy-700)" }}>
                           {fmtDate(trip.started_at)}
@@ -279,7 +281,7 @@ export default async function TripsPage() {
                           <TripPhotos urls={trip.photo_urls} />
                         )}
                       </div>
-                      <div className="flex items-center gap-1 shrink-0">
+                      <div className="flex items-center gap-2 shrink-0">
                         {src && (
                           <span className="rounded-full px-2 py-0.5" style={{ fontSize: 11, fontWeight: 700, background: "var(--color-cyan-50)", color: "var(--color-ocean-600)" }}>
                             {src}
@@ -298,6 +300,7 @@ export default async function TripsPage() {
                         <DeleteTripButton tripId={trip.id} />
                       </div>
                     </div>
+                    </SwipeRow>
                   </li>
                 );
               })}

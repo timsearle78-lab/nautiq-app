@@ -143,10 +143,11 @@ export function EditTripButton({ tripId, boatId, startedAt, endedAt, engineHours
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="shrink-0 rounded-lg p-1.5 text-slate-300 transition hover:bg-ocean-50 hover:text-ocean-600"
+        className="tap-target rounded-xl text-slate-400 transition hover:bg-ocean-50 hover:text-ocean-600 active:bg-ocean-50"
         aria-label="Edit trip"
+        data-swipe-action="edit"
       >
-        <Pencil size={14} />
+        <Pencil size={18} />
       </button>
 
       {open && (
@@ -304,9 +305,9 @@ export function EditTripButton({ tripId, boatId, startedAt, endedAt, engineHours
                         <button
                           type="button"
                           onClick={() => handlePhotoDelete(url)}
-                          className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-white shadow"
+                          className="tap-badge absolute -top-2 -right-2 flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-white shadow"
                         >
-                          <Trash2 size={10} />
+                          <Trash2 size={12} />
                         </button>
                       </div>
                     ))}
