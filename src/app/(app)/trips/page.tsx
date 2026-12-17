@@ -26,6 +26,7 @@ type TripRow = {
   source: string | null;
   photo_urls: string[] | null;
   crew: string[] | null;
+  pob: number | null;
   distance_nm: number | null;
   track: [number, number][] | null;
   race: { club?: string; course?: string | null; elapsed_s?: number; corrected_s?: number | null } | null;
@@ -133,7 +134,7 @@ export default async function TripsPage() {
   if (boat) {
     const { data } = await supabase
       .from("trips")
-      .select("id, started_at, ended_at, engine_hours_delta, fuel_added_litres, notes, source, photo_urls, crew, distance_nm, track, race")
+      .select("id, started_at, ended_at, engine_hours_delta, fuel_added_litres, notes, source, photo_urls, crew, pob, distance_nm, track, race")
       .eq("boat_id", boat.id)
       .order("started_at", { ascending: false, nullsFirst: false })
       .limit(500);
@@ -267,8 +268,13 @@ export default async function TripsPage() {
                             </span>
                           )}
                         </div>
-                        {trip.crew && trip.crew.length > 0 && (
-                          <div className="mt-0.5" style={{ fontSize: 12, color: "var(--color-navy-mute)" }}>Crew: {trip.crew.join(", ")}</div>
+                        {((trip.crew && trip.crew.length > 0) || trip.pob != null) && (
+                          <div className="mt-0.5" style={{ fontSize: 12, color: "var(--color-navy-mute)" }}>
+                            {[
+                              trip.pob != null ? `POB ${trip.pob}` : null,
+                              trip.crew && trip.crew.length > 0 ? `Crew: ${trip.crew.join(", ")}` : null,
+                            ].filter(Boolean).join(" · ")}
+                          </div>
                         )}
                         {trip.track && trip.track.length > 1 && (
                           <div className="mt-2"><TrackSketch track={trip.track} height={84} /></div>
@@ -295,6 +301,8 @@ export default async function TripsPage() {
                           fuelAddedLitres={trip.fuel_added_litres}
                           notes={trip.notes}
                           photoUrls={trip.photo_urls ?? []}
+                          crew={trip.crew}
+                          pob={trip.pob}
                         />}
                         <DeleteTripButton tripId={trip.id} />
                       </div>

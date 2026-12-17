@@ -7,6 +7,7 @@ import { updateTrip } from "@/app/(app)/trips/actions";
 import { uploadWithProgress } from "@/lib/upload-with-progress";
 import { UploadProgressBar } from "@/components/ui/upload-progress-bar";
 import { formatHours } from "@/lib/format-hours";
+import { CrewPicker } from "./crew-picker";
 
 const inputCls =
   "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-ocean-500 focus:ring-2 focus:ring-ocean-100";
@@ -38,12 +39,16 @@ interface Props {
   fuelAddedLitres: number | null;
   notes: string | null;
   photoUrls?: string[];
+  crew?: string[] | null;
+  pob?: number | null;
 }
 
 type FuelPreview = { rate: number; fuelItem: { name: string; quantity: number; unit: string | null } | null } | null;
 
-export function EditTripButton({ tripId, boatId, startedAt, endedAt, engineHoursDelta, fuelAddedLitres, notes, photoUrls = [] }: Props) {
+export function EditTripButton({ tripId, boatId, startedAt, endedAt, engineHoursDelta, fuelAddedLitres, notes, photoUrls = [], crew = [], pob = null }: Props) {
   const [open, setOpen] = useState(false);
+  const [crewVal, setCrewVal] = useState<string[]>(crew ?? []);
+  const [pobVal, setPobVal] = useState(pob != null ? String(pob) : "");
   const [engineHoursMode, setEngineHoursMode] = useState<"delta" | "meter">("delta");
   const [engineHoursVal, setEngineHoursVal] = useState(engineHoursDelta?.toString() ?? "");
   const [meterReading, setMeterReading] = useState("");
@@ -281,6 +286,8 @@ export function EditTripButton({ tripId, boatId, startedAt, endedAt, engineHours
                   </div>
                 );
               })()}
+
+              <CrewPicker boatId={boatId} crew={crewVal} onCrewChange={setCrewVal} pob={pobVal} onPobChange={setPobVal} formNames />
 
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1.5">Notes</label>

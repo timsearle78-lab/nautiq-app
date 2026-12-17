@@ -7,6 +7,7 @@ import { UploadProgressBar } from "@/components/ui/upload-progress-bar";
 import type { GpsCoords } from "@/hooks/use-trip-timer";
 import NautiqLogo from "@/components/ui/nautiq-logo";
 import VoiceTextarea from "@/components/ui/voice-textarea";
+import { CrewPicker } from "@/components/trips/crew-picker";
 import SaveSuccessSheet from "@/components/ui/save-success-sheet";
 import NautiqSpinner from "@/components/ui/nautiq-spinner";
 import { todayLocal } from "@/lib/format-date";
@@ -96,6 +97,8 @@ export default function LogTripSheet({
   const [fuelLitres, setFuelLitres] = useState(prefillFuelLitres?.toString() ?? "");
   const [fuelAutoCalc, setFuelAutoCalc] = useState(!prefillFuelLitres);
   const [notes, setNotes] = useState(prefillNotes ?? "");
+  const [crew, setCrew] = useState<string[]>([]);
+  const [pob, setPob] = useState("");
   const [photos, setPhotos] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
@@ -190,6 +193,8 @@ export default function LogTripSheet({
           fuel_added_litres: fuelLitres ? parseFloat(fuelLitres) : null,
           notes: notes || null,
           source: prefillSource ?? "manual",
+          crew: crew.join("\n"),
+          pob: pob || null,
         },
       });
       refreshPendingCount();
@@ -213,6 +218,8 @@ export default function LogTripSheet({
           fuel_added_litres: fuelLitres ? parseFloat(fuelLitres) : null,
           notes: notes || null,
           source: prefillSource ?? "manual",
+          crew,
+          pob: pob || null,
           start_latitude: prefillStartCoords?.latitude ?? null,
           start_longitude: prefillStartCoords?.longitude ?? null,
           end_latitude: prefillEndCoords?.latitude ?? null,
@@ -434,6 +441,8 @@ export default function LogTripSheet({
               );
             })()}
           </div>
+
+          <CrewPicker boatId={boatId} crew={crew} onCrewChange={setCrew} pob={pob} onPobChange={setPob} />
 
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1.5">Notes</label>

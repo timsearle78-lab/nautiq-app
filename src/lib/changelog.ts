@@ -10,6 +10,7 @@ export const CHANGELOG: Release[] = [
     date: "2026-12-17",
     label: "December 2026 update",
     features: [
+      "Crew and POB on trips — when logging or editing a trip, tap names of people who've sailed with you before or type a first name to add someone new (they'll be offered next time). Add a POB (people on board) count too; it fills in as crew + you unless you change it",
       "Watch list sorted by target — items for This week come first, then This month, Soon and Future, with untargeted items last",
       "See your words as you speak — when you use the microphone in the AI chat or in notes boxes, the text appears as it's heard so you can check what's been captured. In chat it sends when you stop talking",
       "Auto-save when editing — changes to inventory items, components, watch list items, boat details and notification settings now save by themselves a moment after you stop typing, with a small \"Saved\" note. Tap Done to save straight away and close",

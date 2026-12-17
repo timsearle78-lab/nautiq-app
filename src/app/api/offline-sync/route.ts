@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import type { OfflineQueueItem } from "@/lib/offline-queue";
 import { parseOptionalNumber, parseRequiredNumber } from "@/lib/parse-form-data";
+import { cleanCrew, parsePob } from "@/lib/crew";
 
 export async function POST(req: Request) {
   const supabase = await createClient();
@@ -71,6 +72,8 @@ export async function POST(req: Request) {
           fuel_added_litres: p.fuel_added_litres != null ? parseOptionalNumber(String(p.fuel_added_litres)) : null,
           notes: p.notes ? String(p.notes) : null,
           source: p.source ? String(p.source) : "manual",
+          crew: cleanCrew(p.crew),
+          pob: parsePob(p.pob),
         });
         results.push({ id: item.id, ok: !error, error: error?.message });
 
