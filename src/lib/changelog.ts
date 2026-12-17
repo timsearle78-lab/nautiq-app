@@ -11,6 +11,8 @@ export const CHANGELOG: Release[] = [
     label: "December 2026 update",
     features: [
       "Easier tapping — edit, delete and confirm buttons in lists are bigger with more space between them, so they're easier to hit on a phone",
+      "Inventory search — type in the search box above your inventory list to filter items instantly by name, category, location, part number or component",
+      "Inventory sections — critical items are now grouped under a Critical heading, with everything else under General",
       "Swipe to edit or delete — on your phone, swipe a trip or watch list item right to edit or left to delete (with confirmation); swipe an inventory item right to edit it",
     ],
   },
