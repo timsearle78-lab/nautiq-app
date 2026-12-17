@@ -7,6 +7,13 @@ export type Release = {
 // Add new entries at the TOP. The first entry is always treated as the latest.
 export const CHANGELOG: Release[] = [
   {
+    date: "2026-12-18",
+    label: "December 2026 update",
+    features: [
+      "Import inventory from files — on the Inventory page tap Import, add your inventory spreadsheet (Excel or CSV), documents that came with the boat (PDF or Word) or photos of a list, and the AI finds each item. Check and edit the list, untick anything you don't want, then import them all at once. Items you already have are flagged",
+    ],
+  },
+  {
     date: "2026-12-17",
     label: "December 2026 update",
     features: [

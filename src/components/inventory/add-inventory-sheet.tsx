@@ -2,7 +2,8 @@
 
 import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { X, Package, Layers } from "lucide-react";
+import Link from "next/link";
+import { X, Package, Layers, FileUp } from "lucide-react";
 import { AddInventoryItemForm } from "./add-inventory-item-form";
 import { BulkAddInventorySheet } from "./bulk-add-inventory-sheet";
 
@@ -72,7 +73,7 @@ export function AddInventorySheet({
               </div>
 
               {/* Mode toggle */}
-              <div className="px-4 pt-3 pb-0">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-1 px-4 pt-3 pb-0">
                 <button
                   type="button"
                   onClick={() => setMode("bulk")}
@@ -81,6 +82,14 @@ export function AddInventorySheet({
                   <Layers size={14} />
                   Switch to bulk add
                 </button>
+                <Link
+                  href="/inventory/import"
+                  onClick={handleClose}
+                  className="flex min-h-9 items-center gap-1.5 text-sm font-medium text-ocean-600 hover:text-ocean-700 transition-colors"
+                >
+                  <FileUp size={14} />
+                  Import from a spreadsheet or document
+                </Link>
               </div>
 
               <div className="px-4 py-4 pb-8">

@@ -125,7 +125,14 @@ export default async function InventoryPage({ searchParams }: InventoryPageProps
               Parts, equipment, consumables, and safety gear on board.
             </p>
           </div>
-          <div className="flex-shrink-0">
+          <div className="flex flex-shrink-0 items-center gap-2">
+            <Link
+              href="/inventory/import"
+              className="flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold transition"
+              style={{ color: "#FFFFFF", border: "1.5px solid rgba(255,255,255,0.3)" }}
+            >
+              Import
+            </Link>
             <AddInventorySheet boatId={activeBoatId} components={components} categories={existingCategories} />
           </div>
         </div>
