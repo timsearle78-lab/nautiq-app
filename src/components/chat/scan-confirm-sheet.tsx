@@ -128,10 +128,12 @@ export default function ScanConfirmSheet({ boatId, scanResult, components, onClo
                     value={qty}
                     onChange={e => setQty(e.target.value)}
                     required
-                    className={`${inputCls} flex-1`}
+                    inputMode="decimal"
+                    className={`${inputCls} min-w-0 flex-1 text-base`}
                   />
                   <select
-                    className="select-field"
+                    className="select-field shrink-0"
+                    style={{ width: "7.5rem" }}
                     value={unit}
                     onChange={e => setUnit(e.target.value)}
                   >
@@ -207,11 +209,13 @@ export default function ScanConfirmSheet({ boatId, scanResult, components, onClo
                     value={qty}
                     onChange={e => setQty(e.target.value)}
                     required
-                    className={`${inputCls} flex-1`}
+                    inputMode="decimal"
+                    className={`${inputCls} min-w-0 flex-1 text-base`}
                   />
                   <select
                     name="unit"
-                    className="select-field"
+                    className="select-field shrink-0"
+                    style={{ width: "7.5rem" }}
                     value={unit}
                     onChange={e => setUnit(e.target.value)}
                   >
