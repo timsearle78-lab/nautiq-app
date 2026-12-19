@@ -436,10 +436,32 @@ function getInventoryIssues(
 // Main handler
 // ---------------------------------------------------------------------------
 
+async function isServiceRoleRequest(req: Request): Promise<boolean> {
+  const header = req.headers.get("Authorization") ?? "";
+  const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
+  if (!token) return false;
+  if (token === SUPABASE_SERVICE_ROLE_KEY) return true;
+  // The key may be in another format (legacy JWT vs secret key). Only a
+  // service-role key can list auth users, so use that as the check.
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/admin/users?per_page=1`, {
+      headers: { apikey: token, Authorization: `Bearer ${token}` },
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
 Deno.serve(async (req) => {
   // Allow both scheduled invocations (POST from pg_cron) and manual triggers
   if (req.method !== "POST" && req.method !== "GET") {
     return new Response("Method not allowed", { status: 405 });
+  }
+
+  // Only the scheduled job and the app's server (both send the service-role key) may call this.
+  if (!(await isServiceRoleRequest(req))) {
+    return new Response("Unauthorized", { status: 401 });
   }
 
   // Parse optional body params for targeted test sends

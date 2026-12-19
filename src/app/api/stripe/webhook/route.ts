@@ -1,5 +1,5 @@
 import { stripe } from "@/lib/stripe";
-import { createClient } from "@/lib/supabase/server";
+import { createServiceClient } from "@/lib/supabase/service";
 import type Stripe from "stripe";
 
 export const runtime = "nodejs";
@@ -30,7 +30,7 @@ export async function POST(req: Request) {
     return new Response(`Webhook error: ${err instanceof Error ? err.message : "unknown"}`, { status: 400 });
   }
 
-  const supabase = await createClient();
+  const supabase = createServiceClient();
 
   switch (event.type) {
     case "checkout.session.completed": {
