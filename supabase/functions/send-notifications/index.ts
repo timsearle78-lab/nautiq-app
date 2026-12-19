@@ -505,6 +505,11 @@ Deno.serve(async (req) => {
     const sent: string[] = [];
 
     try {
+      // Always send to the sign-in address, never the editable settings copy
+      const { data: authUser } = await supabase.auth.admin.getUserById(pref.user_id);
+      const toEmail = authUser?.user?.email;
+      if (!toEmail) continue;
+
       // Load boats for this user (owned + co-owned via boat_members)
       const { data: ownedBoats } = await supabase
         .from("boats")
@@ -671,7 +676,7 @@ Deno.serve(async (req) => {
             subject = `NautIQ Update: ${boat.name} is all clear`;
             html = buildAllClearEmail(boat.name, healthScore, ok.length, fuelPct, now);
           }
-          await sendEmail(pref.email, subject, html);
+          await sendEmail(toEmail, subject, html);
 
           await supabase
             .from("user_settings")
@@ -703,7 +708,7 @@ Deno.serve(async (req) => {
 
           const subject = `NautIQ Update: ${component.componentName} is overdue on ${boat.name}`;
           const html = buildOverdueAlertEmail(boat.name, component, now);
-          await sendEmail(pref.email, subject, html);
+          await sendEmail(toEmail, subject, html);
 
           // Upsert the notification record
           await supabase

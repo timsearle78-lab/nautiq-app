@@ -39,14 +39,13 @@ export function NotificationPreferencesForm({ prefs, userEmail }: { prefs: Prefs
         <div>
           <label className="mb-1.5 block text-sm font-medium text-slate-700">Notification email</label>
           <input
-            name="email"
             type="email"
-            required
-            defaultValue={defaults.email}
-            className={inputCls}
-            placeholder="you@example.com"
+            value={userEmail}
+            readOnly
+            aria-readonly="true"
+            className={`${inputCls} opacity-70`}
           />
-          <p className="mt-1 text-xs text-slate-400">Defaults to your account email. Change this to send notifications to a different address.</p>
+          <p className="mt-1 text-xs text-slate-400">Notifications go to the email you sign in with.</p>
         </div>
 
         <div>

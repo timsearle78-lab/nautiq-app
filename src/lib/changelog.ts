@@ -11,6 +11,7 @@ export const CHANGELOG: Release[] = [
     label: "December 2026 update",
     features: [
       "Bigger logo — the NautIQ logo at the top of the app is now larger and easier to see",
+      "Notification emails now always go to the email you sign in with, so they can't be redirected to someone else's inbox",
       "Security update — tighter protection for your boats, photos, inventory and invite links, plus the latest app framework fixes. Nothing changes in how you use NautIQ",
     ],
   },

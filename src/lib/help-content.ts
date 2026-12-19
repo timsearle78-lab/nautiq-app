@@ -197,7 +197,7 @@ Each component has a service interval (time-based and/or engine-hour-based). Nau
     title: "How to set up email notifications",
     content: `NautIQ can send you email alerts about your boat's maintenance status. Configure these in Profile → Settings → Notifications.
 
-Notification email: by default, alerts go to your account email. Enter a different address here if you want notifications sent elsewhere.
+Notification email: alerts always go to the email you sign in with. To use a different address, change your account email.
 
 Boat health summary: choose how often you receive a health digest email.
 - Daily (when issues exist): sent each day you have overdue or due-soon components, or inventory problems.
@@ -525,7 +525,7 @@ INVENTORY & MAINTENANCE BEST PRACTICES: Use a SEPARATE inventory item for each p
 
 BOAT REPORT / PDF: Say "download a boat report" or "send me a PDF summary" to generate and download a full PDF of health, maintenance schedule, inventory, and recent trips. Also available from Profile tab → "Download Boat Report."
 
-NOTIFICATIONS: Configure in Profile → Settings → Notifications. Options: (1) Notification email — defaults to your login email; enter another address to redirect alerts. (2) Boat health summary — Off / Daily / Weekly; emails only sent while issues exist. Weekly mode shows a day-of-week picker. (3) Overdue maintenance alerts — checkbox; sends an email when a component goes overdue, at most once per component per 7 days. (4) Unsubscribe from all emails — tick this to stop all NautIQ emails immediately; untick to re-subscribe at any time. Tap "Save preferences" to save. Use "Check now" to trigger an immediate check (sends emails if issues found).
+NOTIFICATIONS: Configure in Profile → Settings → Notifications. Options: (1) Notification email — always the login email (shown read-only); it can't be redirected to another address. (2) Boat health summary — Off / Daily / Weekly; emails only sent while issues exist. Weekly mode shows a day-of-week picker. (3) Overdue maintenance alerts — checkbox; sends an email when a component goes overdue, at most once per component per 7 days. (4) Unsubscribe from all emails — tick this to stop all NautIQ emails immediately; untick to re-subscribe at any time. Tap "Save preferences" to save. Use "Check now" to trigger an immediate check (sends emails if issues found).
 
 HEALTH SCORE: 0–100. Drops as components go overdue, inventory items run low, or items expire. Shown on the Home screen and in the header. Tap the score to open the Boat Health page — it explains exactly why the score is what it is, lists overdue maintenance, due-soon items, and inventory issues, and gives a specific recommendation for each item to restore the score to 100. The Home screen shows four tiles: "Maint. overdue" (red), "Due soon" (amber), an inventory tile ("Critical low" in red or "Spares low" in amber when stock is low, else "Healthy" in green), and "Engine hrs". A "Needs attention" list below the gauge shows individual overdue/due-soon maintenance items and low-stock inventory items; tap any row to go to that component or inventory item.
 
