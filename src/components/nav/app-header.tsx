@@ -26,7 +26,7 @@ export default async function AppHeader() {
           style={{ display: "flex", alignItems: "center", justifyContent: "space-between", paddingInline: "4px", position: "relative" }}
         >
           <ChatMenuTrigger />
-          <NautiqLogo size={26} className="absolute left-1/2 -translate-x-1/2" />
+          <NautiqLogo size={40} tight className="absolute left-1/2 -translate-x-1/2" />
           <span style={{ display: "flex", alignItems: "center", paddingRight: 16, overflow: "hidden" }}>
             <span style={{ fontSize: 13, fontWeight: 600, color: "rgba(255,255,255,0.6)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
               {activeBoat.name}

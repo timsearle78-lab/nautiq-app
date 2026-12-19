@@ -10,6 +10,7 @@ export const CHANGELOG: Release[] = [
     date: "2026-12-19",
     label: "December 2026 update",
     features: [
+      "Bigger logo — the NautIQ logo at the top of the app is now larger and easier to see",
       "Security update — tighter protection for your boats, photos, inventory and invite links, plus the latest app framework fixes. Nothing changes in how you use NautIQ",
     ],
   },
