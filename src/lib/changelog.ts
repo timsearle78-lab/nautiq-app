@@ -13,6 +13,7 @@ export const CHANGELOG: Release[] = [
       "Bigger logo — the NautIQ logo at the top of the app is now larger and easier to see",
       "Notification emails now always go to the email you sign in with, so they can't be redirected to someone else's inbox",
       "Security update — tighter protection for your boats, photos, inventory and invite links, plus the latest app framework fixes. Nothing changes in how you use NautIQ",
+      "Faster pages — NautIQ now runs right next to your boat data, so pages open noticeably quicker",
     ],
   },
   {

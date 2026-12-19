@@ -23,7 +23,7 @@ export default function NautiqLogo({
     return (
       <span className={`inline-flex items-center justify-center ${className}`}>
         <img
-          src="/images/logo-mark.png"
+          src="/images/logo-mark-ui.png"
           alt="NautIQ"
           style={{ height: size, width: size, display: "block" }}
         />
@@ -35,7 +35,7 @@ export default function NautiqLogo({
     return (
       <span className={`inline-flex items-center ${className}`}>
         <img
-          src="/images/logo-h-tight.png"
+          src="/images/logo-h-tight-sm.png"
           alt="NautIQ"
           style={{ height: size, width: "auto", display: "block" }}
         />
@@ -48,7 +48,7 @@ export default function NautiqLogo({
   return (
     <span className={`inline-flex items-center ${className}`}>
       <img
-        src="/images/logo-h.png"
+        src="/images/logo-h-sm.png"
         alt="NautIQ"
         style={{ height: logoHeight, width: "auto", display: "block" }}
       />

@@ -18,9 +18,22 @@ export default async function AppLayout({
   children: React.ReactNode;
 }) {
   const supabase = await createClient();
-  const [user, allBoatsData] = await Promise.all([
+  // Start every independent lookup at once so the page waits for one round trip, not several.
+  const subscriptionPromise = getUser().then(async (u) => {
+    if (!u) return { data: null };
+    const { data } = await supabase
+      .from("subscriptions")
+      .select("plan, trial_ends_at")
+      .eq("user_id", u.id)
+      .maybeSingle();
+    return { data: data as { plan: string; trial_ends_at: string | null } | null };
+  });
+  const [user, allBoatsData, selectedBoatId, { data: subData }, cookieStore] = await Promise.all([
     getUser(),
     getUserBoats(),
+    getSelectedBoatId(),
+    subscriptionPromise,
+    cookies(),
   ]);
 
   if (!user) redirect("/login");
@@ -33,7 +46,6 @@ export default async function AppLayout({
   // "boats" for the nav switcher = only owned boats (so BottomNav/switcher still works)
   const boats = allBoats.filter((b) => b.user_id === user.id);
 
-  const selectedBoatId = await getSelectedBoatId();
   const boatId =
     allBoats.find((b) => b.id === selectedBoatId)?.id ?? allBoats[0].id;
 
@@ -42,14 +54,7 @@ export default async function AppLayout({
   const adminEmails = (process.env.ADMIN_EMAILS ?? "").split(",").map((e) => e.trim()).filter(Boolean); // empty if env var not set — no fallback
   const isAdmin = adminEmails.includes(email);
 
-  const { data: subData } = await supabase
-    .from("subscriptions")
-    .select("plan, trial_ends_at")
-    .eq("user_id", user.id)
-    .maybeSingle();
-
   // Read impersonation cookie server-side
-  const cookieStore = await cookies();
   let impersonationInfo: { adminEmail: string; adminId: string; targetEmail: string; targetId: string } | null = null;
   try {
     const raw = cookieStore.get("__nautiq_impersonating")?.value;
