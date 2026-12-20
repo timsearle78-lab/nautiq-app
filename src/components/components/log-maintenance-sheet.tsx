@@ -127,7 +127,7 @@ export default function LogMaintenanceSheet({
     <>
       {isBusy && <NautiqSpinner overlay />}
       <div className="fixed inset-0 z-40 bg-black/30" onClick={onClose} />
-      <div className="fixed bottom-16 left-0 right-0 z-50 rounded-t-2xl bg-white shadow-xl animate-in slide-in-from-bottom duration-200 max-h-[calc(100dvh-4rem)] overflow-y-auto">
+      <div className="fixed bottom-16 left-1/2 -translate-x-1/2 w-full max-w-[1040px] z-50 rounded-t-2xl bg-white shadow-xl animate-in slide-in-from-bottom duration-200 max-h-[calc(100dvh-4rem)] overflow-y-auto">
         <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 sticky top-0 bg-white">
           <div className="flex items-center gap-2">
             <Wrench size={16} className="text-ocean-600" />
@@ -252,9 +252,9 @@ export default function LogMaintenanceSheet({
                     <button
                       type="button"
                       onClick={() => removePhoto(i)}
-                      className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-white shadow"
+                      className="tap-badge absolute -top-2 -right-2 flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-white shadow"
                     >
-                      <Trash2 size={10} />
+                      <Trash2 size={12} />
                     </button>
                   </div>
                 ))}

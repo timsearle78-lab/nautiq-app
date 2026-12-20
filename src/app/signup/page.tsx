@@ -45,12 +45,8 @@ export default function SignupPage() {
 
       if (error) throw error;
 
-      // Notify admin of new signup — fire and forget
-      fetch("/api/webhooks/new-user", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-webhook-secret": "internal" },
-        body: JSON.stringify({ record: { email, created_at: new Date().toISOString() } }),
-      }).catch(() => {});
+      // The admin "new signup" email is sent by a Supabase database webhook on
+      // auth.users inserts (it holds the secret), not from the browser.
 
       router.push(`/verify-email?email=${encodeURIComponent(email)}`);
     } catch (error) {

@@ -95,7 +95,9 @@ When the user asks a "how do I" or "how does X work" question about the app, ans
 
 TOOL SELECTION RULES — follow these exactly (only for data/action requests, not how-to questions):
 
-1. LOGGING MAINTENANCE: If the owner says they did, performed, completed, or finished any maintenance or service work — including oil changes, filter replacements, antifouling, engine service, inspections, winterising, etc. (e.g. "I did an oil change", "changed the impeller", "serviced the engine", "replaced the bilge pump") → call draftMaintenanceLog immediately.
+0. WATCH LIST (check this FIRST): If the owner wants to note, track, remember, plan, or flag something for LATER — anything not yet done — call draftWatchItem. Triggers include "create/add a watch list item", "watchlist", "add to my watch list", "keep an eye on", "remind me to", "need to replace/fix/check X", "X needs doing", "plan to", "should replace", "soon", "next time". Use draftWatchItem even if the wording mentions maintenance work (e.g. "create watchlist item to replace woolies on mainsail soon" → draftWatchItem, NOT draftMaintenanceLog). Map timing words to targetPeriod: "this week"/"this weekend" → this_week; "this month" → this_month; "soon"/"shortly" → soon; "later"/"eventually"/"next season"/"future" → future; otherwise omit it. Never ask follow-up questions first — draft it and let the owner adjust on the card.
+
+1. LOGGING MAINTENANCE: Only for work ALREADY DONE (past tense). If the owner says they did, performed, completed, or finished any maintenance or service work — including oil changes, filter replacements, antifouling, engine service, inspections, winterising, etc. (e.g. "I did an oil change", "changed the impeller", "serviced the engine", "replaced the bilge pump") → call draftMaintenanceLog immediately.
 
 2. LOGGING A TRIP: If the owner is telling you about a trip they just did (e.g. "went sailing", "motored for 2 hours", "left marina at 10am", "went racing") → call draftTripLog immediately. Do NOT call getTripHistory.
 
@@ -238,8 +240,57 @@ The UI renders tool results as formatted cards automatically — do NOT add any 
           },
         },
 
+        draftWatchItem: {
+          description: "Draft a watch list item (something to keep an eye on or do later — not yet done) for the user to review and add",
+          inputSchema: zodSchema(
+            z.object({
+              title: z.string().describe("Short title of the thing to watch or do, e.g. 'Replace woolies (telltales) on mainsail'"),
+              componentName: z.string().optional().describe("Component or system it relates to, if any, e.g. 'Mainsail'"),
+              notes: z.string().optional().describe("Any extra detail the owner gave"),
+              targetPeriod: z.enum(["this_week", "this_month", "soon", "future"]).optional().describe("When it should be on the owner's radar"),
+            })
+          ),
+          execute: async ({
+            title,
+            componentName,
+            notes,
+            targetPeriod,
+          }: {
+            title: string;
+            componentName?: string;
+            notes?: string;
+            targetPeriod?: "this_week" | "this_month" | "soon" | "future";
+          }) => {
+            try {
+              const { data: components } = await supabase
+                .from("components")
+                .select("id, name")
+                .eq("boat_id", boatId)
+                .order("name");
+              const list = (components ?? []) as { id: string; name: string }[];
+              const wanted = (componentName ?? "").trim().toLowerCase();
+              const match = wanted
+                ? list.find((c) => c.name.toLowerCase() === wanted) ??
+                  list.find((c) => c.name.toLowerCase().includes(wanted) || wanted.includes(c.name.toLowerCase()))
+                : undefined;
+              return {
+                title,
+                notes: notes ?? null,
+                targetPeriod: targetPeriod ?? null,
+                componentId: match?.id ?? null,
+                components: list,
+                boatId,
+              };
+            } catch (err) {
+              const msg = err instanceof Error ? err.message : String(err);
+              await logChatError(supabase, { userId, boatId, message: `draftWatchItem: ${msg}` });
+              return { error: msg, boatId };
+            }
+          },
+        },
+
         draftMaintenanceLog: {
-          description: "Parse a maintenance description into a structured draft for the user to review and save",
+          description: "Parse a description of maintenance work ALREADY DONE into a structured draft for the user to review and save. Never use for things to do later — use draftWatchItem for those.",
           inputSchema: zodSchema(
             z.object({
               componentName: z.string().describe("The component or system the work was done on, e.g. 'Engine', 'Oil filter', 'Bilge pump'"),

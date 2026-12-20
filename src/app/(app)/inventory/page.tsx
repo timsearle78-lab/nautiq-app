@@ -25,10 +25,11 @@ export default async function InventoryPage({ searchParams }: InventoryPageProps
   const statusFilter = params.status ?? "";
   const componentFilter = params.component ?? "";
 
-  const [user, boatsData, supabase] = await Promise.all([
+  const [user, boatsData, supabase, selectedBoatId] = await Promise.all([
     getUser(),
     getUserBoats(),
     createClient(),
+    getSelectedBoatId(),
   ]);
 
   if (!user) redirect("/login?next=/inventory");
@@ -49,8 +50,6 @@ export default async function InventoryPage({ searchParams }: InventoryPageProps
       </main>
     );
   }
-
-  const selectedBoatId = await getSelectedBoatId();
   const activeBoatId = (selectedBoatId && boats.some(b => b.id === selectedBoatId))
     ? selectedBoatId
     : boats[0].id;
@@ -126,7 +125,14 @@ export default async function InventoryPage({ searchParams }: InventoryPageProps
               Parts, equipment, consumables, and safety gear on board.
             </p>
           </div>
-          <div className="flex-shrink-0">
+          <div className="flex flex-shrink-0 items-center gap-2">
+            <Link
+              href="/inventory/import"
+              className="flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold transition"
+              style={{ color: "#FFFFFF", border: "1.5px solid rgba(255,255,255,0.3)" }}
+            >
+              Import
+            </Link>
             <AddInventorySheet boatId={activeBoatId} components={components} categories={existingCategories} />
           </div>
         </div>
@@ -142,6 +148,7 @@ export default async function InventoryPage({ searchParams }: InventoryPageProps
           activeStatus={statusFilter}
           componentId={componentFilter}
           components={components}
+          shownCount={filteredItems.length}
         />
 
         <InventoryTable boatId={activeBoatId} items={filteredItems} />

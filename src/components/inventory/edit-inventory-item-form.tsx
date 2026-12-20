@@ -1,8 +1,10 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useAutoSave } from "@/hooks/use-auto-save";
+import AutoSaveStatus from "@/components/ui/auto-save-status";
 import { updateInventoryItem, deleteInventoryItem } from "@/app/(app)/inventory/[id]/actions";
-import SaveSuccessBanner from "@/components/ui/save-success-banner";
 import { InventoryPhotoManager } from "@/components/inventory/inventory-photo-manager";
 import { Package, AlertTriangle } from "lucide-react";
 
@@ -40,7 +42,10 @@ export function EditInventoryItemForm({
   components: ComponentOption[];
   categories?: string[];
 }) {
-  const [saveState, saveAction, savePending] = useActionState(updateInventoryItem, {});
+  const router = useRouter();
+  const formRef = useRef<HTMLFormElement>(null);
+  const autoSave = useAutoSave(formRef, updateInventoryItem);
+  const [leaving, setLeaving] = useState(false);
   const [deleteState, deleteAction, deletePending] = useActionState(deleteInventoryItem, {});
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -51,10 +56,11 @@ export function EditInventoryItemForm({
           <div className="flex items-center gap-2">
             <Package size={16} className="text-ocean-600" />
             <h2 className="text-base font-semibold text-slate-800">Item details</h2>
+            <AutoSaveStatus className="ml-auto" status={autoSave.status} error={autoSave.error} onRetry={autoSave.retry} />
           </div>
         </div>
 
-        <form action={saveAction} className="px-4 py-4 space-y-4">
+        <form ref={formRef} className="px-4 py-4 space-y-4">
           <input type="hidden" name="id" value={item.id} />
           <input type="hidden" name="boat_id" value={item.boat_id} />
 
@@ -62,6 +68,11 @@ export function EditInventoryItemForm({
             <label className="mb-1.5 block text-sm font-medium text-slate-700">Name</label>
             <input name="name" required defaultValue={item.name} className={inputCls} />
           </div>
+
+          <InventoryPhotoManager
+            itemId={item.id}
+            initialUrls={item.photo_urls ?? []}
+          />
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
@@ -183,23 +194,23 @@ export function EditInventoryItemForm({
             <span className="text-sm text-slate-700">Primary fuel source (used for fuel gauge)</span>
           </label>
 
-          <InventoryPhotoManager
-            itemId={item.id}
-            initialUrls={item.photo_urls ?? []}
-          />
-
-          {saveState.error && (
-            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{saveState.error}</div>
-          )}
-          {saveState.success && <SaveSuccessBanner message={saveState.success} />}
-
-          <button
-            type="submit"
-            disabled={savePending}
-            className="flex items-center gap-1.5 rounded-xl btn-primary px-4 py-2.5 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {savePending ? "Saving…" : "Save changes"}
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              disabled={leaving}
+              onClick={async () => {
+                setLeaving(true);
+                const ok = await autoSave.flush();
+                if (!ok) { formRef.current?.reportValidity(); setLeaving(false); return; }
+                router.push("/inventory");
+                router.refresh();
+              }}
+              className="flex min-h-11 items-center gap-1.5 rounded-xl btn-primary px-6 text-sm font-semibold text-white transition disabled:opacity-60"
+            >
+              {autoSave.status === "saving" ? "Saving…" : "Done"}
+            </button>
+            <span className="text-xs text-slate-400">Changes save automatically</span>
+          </div>
         </form>
       </section>
 

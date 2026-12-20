@@ -2,7 +2,8 @@
 
 import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { X, Package, Layers } from "lucide-react";
+import Link from "next/link";
+import { X, Package, Layers, FileUp } from "lucide-react";
 import { AddInventoryItemForm } from "./add-inventory-item-form";
 import { BulkAddInventorySheet } from "./bulk-add-inventory-sheet";
 
@@ -56,7 +57,7 @@ export function AddInventorySheet({
             />
           ) : (
             /* Single-item sheet */
-            <div className="fixed bottom-16 left-0 right-0 z-50 rounded-t-2xl bg-white shadow-xl animate-in slide-in-from-bottom duration-200 max-h-[calc(100dvh-4rem)] overflow-y-auto">
+            <div className="fixed bottom-16 left-1/2 -translate-x-1/2 w-full max-w-[1040px] z-50 rounded-t-2xl bg-white shadow-xl animate-in slide-in-from-bottom duration-200 max-h-[calc(100dvh-4rem)] overflow-y-auto">
               {/* Sheet header */}
               <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 sticky top-0 bg-white">
                 <div className="flex items-center gap-2">
@@ -72,7 +73,7 @@ export function AddInventorySheet({
               </div>
 
               {/* Mode toggle */}
-              <div className="px-4 pt-3 pb-0">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-1 px-4 pt-3 pb-0">
                 <button
                   type="button"
                   onClick={() => setMode("bulk")}
@@ -81,6 +82,14 @@ export function AddInventorySheet({
                   <Layers size={14} />
                   Switch to bulk add
                 </button>
+                <Link
+                  href="/inventory/import"
+                  onClick={handleClose}
+                  className="flex min-h-9 items-center gap-1.5 text-sm font-medium text-ocean-600 hover:text-ocean-700 transition-colors"
+                >
+                  <FileUp size={14} />
+                  Import from a spreadsheet or document
+                </Link>
               </div>
 
               <div className="px-4 py-4 pb-8">

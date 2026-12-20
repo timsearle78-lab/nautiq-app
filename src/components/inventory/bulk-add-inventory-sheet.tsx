@@ -99,7 +99,7 @@ export function BulkAddInventorySheet({
   const filledCount = rows.filter((r) => r.name.trim()).length;
 
   return (
-    <div className="fixed bottom-16 left-0 right-0 z-50 rounded-t-2xl bg-white shadow-xl animate-in slide-in-from-bottom duration-200 max-h-[calc(100dvh-4rem)] flex flex-col">
+    <div className="fixed bottom-16 left-1/2 -translate-x-1/2 w-full max-w-[1040px] z-50 rounded-t-2xl bg-white shadow-xl animate-in slide-in-from-bottom duration-200 max-h-[calc(100dvh-4rem)] flex flex-col">
       {/* Header */}
       <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 flex-shrink-0">
         <div className="flex items-center gap-2">
@@ -216,10 +216,10 @@ export function BulkAddInventorySheet({
                   <button
                     type="button"
                     onClick={() => removeRow(row.id)}
-                    className="text-slate-300 hover:text-red-400 transition-colors"
+                    className="tap-target rounded-xl text-slate-400 hover:bg-red-50 hover:text-red-500 active:bg-red-50 transition-colors"
                     aria-label="Remove row"
                   >
-                    <Trash2 size={14} />
+                    <Trash2 size={18} />
                   </button>
                 </td>
               </tr>

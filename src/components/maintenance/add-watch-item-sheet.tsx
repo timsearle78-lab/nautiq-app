@@ -47,6 +47,7 @@ export default function AddWatchItemSheet({ boatId, components, onClose, onSaved
             title: String(fd.get("title") ?? ""),
             notes: String(fd.get("notes") ?? "") || null,
             component_id: String(fd.get("component_id") ?? "") || null,
+            target_period: String(fd.get("target_period") ?? "") || null,
           },
         });
         refreshPendingCount();
@@ -96,7 +97,7 @@ export default function AddWatchItemSheet({ boatId, components, onClose, onSaved
     <>
       {isBusy && <NautiqSpinner overlay />}
       <div className="fixed inset-0 z-40 bg-black/30" onClick={onClose} />
-      <div className="fixed bottom-16 left-0 right-0 z-50 rounded-t-2xl bg-white shadow-xl animate-in slide-in-from-bottom duration-200 max-h-[calc(100dvh-4rem)] overflow-y-auto">
+      <div className="fixed bottom-16 left-1/2 -translate-x-1/2 w-full max-w-[1040px] z-50 rounded-t-2xl bg-white shadow-xl animate-in slide-in-from-bottom duration-200 max-h-[calc(100dvh-4rem)] overflow-y-auto">
         <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 sticky top-0 bg-white z-10">
           <div className="flex items-center gap-2">
             <Eye size={16} className="text-amber-500" />
@@ -135,6 +136,23 @@ export default function AddWatchItemSheet({ boatId, components, onClose, onSaved
           </div>
 
           <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">Target period (optional)</label>
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { value: "this_week", label: "This week" },
+                { value: "this_month", label: "This month" },
+                { value: "soon", label: "Soon" },
+                { value: "future", label: "Future" },
+              ].map(({ value, label }) => (
+                <label key={value} className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2.5 cursor-pointer has-[:checked]:border-ocean-400 has-[:checked]:bg-ocean-50 transition">
+                  <input type="radio" name="target_period" value={value} className="accent-ocean-500" />
+                  <span className="text-sm font-medium text-slate-700">{label}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          <div>
             <label className="block text-sm font-medium text-slate-700 mb-1.5">Notes (optional)</label>
             <VoiceTextarea
               value={notes}
@@ -158,9 +176,9 @@ export default function AddWatchItemSheet({ boatId, components, onClose, onSaved
                     <button
                       type="button"
                       onClick={() => removePhoto(i)}
-                      className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-white shadow"
+                      className="tap-badge absolute -top-2 -right-2 flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-white shadow"
                     >
-                      <Trash2 size={10} />
+                      <Trash2 size={12} />
                     </button>
                   </div>
                 ))}

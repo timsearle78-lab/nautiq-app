@@ -14,7 +14,10 @@ export default function ScrollToTop() {
     scrollElRef.current = el;
 
     function onScroll() {
-      setVisible((el?.scrollTop ?? 0) > 200);
+      if (!el) return;
+      // Hide near the bottom so the button never covers the last row's controls
+      const nearBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 160;
+      setVisible(el.scrollTop > 200 && !nearBottom);
     }
 
     el.addEventListener("scroll", onScroll, { passive: true });

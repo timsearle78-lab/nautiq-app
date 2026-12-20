@@ -105,8 +105,9 @@ export async function updateNotificationPreferences(_prev: ActionState, formData
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { error: "Not authenticated" };
 
-  const email = (formData.get("email") as string)?.trim();
-  if (!email) return { error: "Email is required" };
+  // Notifications always go to the sign-in address, so nobody can point them at someone else's inbox
+  const email = user.email;
+  if (!email) return { error: "Your account has no email address" };
 
   const health_summary = (formData.get("health_summary") as string) || "none";
   const health_summary_day = parseInt(formData.get("health_summary_day") as string ?? "1", 10);

@@ -10,6 +10,7 @@ import { AlertTriangle, CheckCircle, Clock, HelpCircle, Package, ShieldAlert } f
 import { HealthGauge } from "@/components/ui/health-gauge";
 import { formatDate } from "@/lib/format-date";
 import { normalizeStatus } from "@/lib/component-status";
+import { formatHours } from "@/lib/format-hours";
 
 type BoatRow = { id: string; name: string; type: string | null; fuel_tank_litres: number | null };
 
@@ -177,7 +178,7 @@ export default async function HealthPage() {
         <div className="flex items-center justify-between gap-3">
           <div>
             <h1 style={{ fontSize: 28, fontWeight: 800, color: "#FFFFFF", lineHeight: 1.1 }}>Boat Health</h1>
-            <p style={{ fontSize: 13, color: "rgba(255,255,255,0.5)", marginTop: 4 }}>{boat.name} · {engineHours}h engine hours</p>
+            <p style={{ fontSize: 13, color: "rgba(255,255,255,0.5)", marginTop: 4 }}>{boat.name} · {formatHours(engineHours)} engine hours</p>
           </div>
         </div>
       </div>
@@ -220,8 +221,8 @@ export default async function HealthPage() {
               <div style={{ fontSize: 11, color: ok.length > 0 ? "rgba(255,255,255,0.7)" : "var(--color-navy-mute)", marginTop: 2 }}>Healthy</div>
             </div>
             <div className="rounded-[14px] px-3 py-3 text-center" style={{ background: "var(--color-ocean-600)", border: "1.5px solid #0B7EB8" }}>
-              <div style={{ fontSize: 24, fontWeight: 800, color: "#FFFFFF" }}>{engineHours}</div>
-              <div style={{ fontSize: 11, color: "rgba(255,255,255,0.7)", marginTop: 2 }}>Engine hrs</div>
+              <div style={{ fontSize: 24, fontWeight: 800, color: "#FFFFFF" }}>{formatHours(engineHours)}</div>
+              <div style={{ fontSize: 11, color: "rgba(255,255,255,0.7)", marginTop: 2 }}>Engine hours</div>
             </div>
           </div>
         </div>

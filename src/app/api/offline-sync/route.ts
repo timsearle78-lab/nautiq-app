@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import type { OfflineQueueItem } from "@/lib/offline-queue";
 import { parseOptionalNumber, parseRequiredNumber } from "@/lib/parse-form-data";
+import { cleanCrew, parsePob } from "@/lib/crew";
 
 export async function POST(req: Request) {
   const supabase = await createClient();
@@ -27,7 +28,7 @@ export async function POST(req: Request) {
 
       } else if (item.type === "inventory-item") {
         const p = item.payload;
-        const { error } = await supabase.from("inventory_items").insert({
+        const { data: created, error } = await supabase.from("inventory_items").insert({
           user_id: user.id,
           boat_id: String(p.boat_id),
           name: String(p.name),
@@ -43,7 +44,20 @@ export async function POST(req: Request) {
           is_critical: Boolean(p.is_critical),
           is_fuel_source: false,
           component_id: p.component_id ? String(p.component_id) : null,
-        });
+        }).select("id").single();
+        const qty = parseRequiredNumber(String(p.quantity ?? 0));
+        const cost = p.cost != null ? parseOptionalNumber(String(p.cost)) : null;
+        if (!error && created && (qty > 0 || cost != null)) {
+          await supabase.from("inventory_transactions").insert({
+            inventory_item_id: created.id,
+            transaction_type: "add",
+            quantity_delta: qty,
+            notes: "Initial stock",
+            cost,
+            user_id: user.id,
+            boat_id: String(p.boat_id),
+          });
+        }
         results.push({ id: item.id, ok: !error, error: error?.message });
 
       } else if (item.type === "maintenance") {
@@ -71,6 +85,8 @@ export async function POST(req: Request) {
           fuel_added_litres: p.fuel_added_litres != null ? parseOptionalNumber(String(p.fuel_added_litres)) : null,
           notes: p.notes ? String(p.notes) : null,
           source: p.source ? String(p.source) : "manual",
+          crew: cleanCrew(p.crew),
+          pob: parsePob(p.pob),
         });
         results.push({ id: item.id, ok: !error, error: error?.message });
 

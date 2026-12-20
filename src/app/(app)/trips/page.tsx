@@ -9,7 +9,9 @@ import { DeleteTripButton } from "@/components/trips/delete-trip-button";
 import { EditTripButton } from "@/components/trips/edit-trip-button";
 import { TripPhotos } from "@/components/trips/trip-photos";
 import { TrackSketch } from "@/components/trips/track-sketch";
+import SwipeRow from "@/components/ui/swipe-row";
 import { fmtRaceDuration } from "@/lib/race-import";
+import { formatHours } from "@/lib/format-hours";
 
 
 export const dynamic = "force-dynamic";
@@ -24,6 +26,7 @@ type TripRow = {
   source: string | null;
   photo_urls: string[] | null;
   crew: string[] | null;
+  pob: number | null;
   distance_nm: number | null;
   track: [number, number][] | null;
   race: { club?: string; course?: string | null; elapsed_s?: number; corrected_s?: number | null } | null;
@@ -64,9 +67,7 @@ function countTrips(trips: TripRow[], since: Date) {
 }
 
 function fmtHours(h: number) {
-  if (h === 0) return "0h";
-  if (h < 1) return `${Math.round(h * 60)}m`;
-  return `${h.toFixed(1)}h`;
+  return formatHours(h);
 }
 
 function fmtDate(iso: string | null) {
@@ -133,7 +134,7 @@ export default async function TripsPage() {
   if (boat) {
     const { data } = await supabase
       .from("trips")
-      .select("id, started_at, ended_at, engine_hours_delta, fuel_added_litres, notes, source, photo_urls, crew, distance_nm, track, race")
+      .select("id, started_at, ended_at, engine_hours_delta, fuel_added_litres, notes, source, photo_urls, crew, pob, distance_nm, track, race")
       .eq("boat_id", boat.id)
       .order("started_at", { ascending: false, nullsFirst: false })
       .limit(500);
@@ -239,8 +240,9 @@ export default async function TripsPage() {
                 const endTime = fmtTime(trip.ended_at);
                 const src = sourceLabel(trip.source);
                 return (
-                  <li key={trip.id} className="px-4 py-3">
-                    <div className="flex items-start justify-between gap-2">
+                  <li key={trip.id}>
+                    <SwipeRow canEdit={!!boat}>
+                    <div className="px-4 py-3 flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <div style={{ fontSize: 14, fontWeight: 800, color: "var(--color-navy-700)" }}>
                           {fmtDate(trip.started_at)}
@@ -253,7 +255,7 @@ export default async function TripsPage() {
                             </span>
                           )}
                           {trip.engine_hours_delta != null && (
-                            <span>{trip.engine_hours_delta}h engine</span>
+                            <span>{formatHours(trip.engine_hours_delta)} engine</span>
                           )}
                           {trip.fuel_added_litres != null && (
                             <span>{trip.fuel_added_litres}L fuel used</span>
@@ -266,8 +268,13 @@ export default async function TripsPage() {
                             </span>
                           )}
                         </div>
-                        {trip.crew && trip.crew.length > 0 && (
-                          <div className="mt-0.5" style={{ fontSize: 12, color: "var(--color-navy-mute)" }}>Crew: {trip.crew.join(", ")}</div>
+                        {((trip.crew && trip.crew.length > 0) || trip.pob != null) && (
+                          <div className="mt-0.5" style={{ fontSize: 12, color: "var(--color-navy-mute)" }}>
+                            {[
+                              trip.pob != null ? `POB ${trip.pob}` : null,
+                              trip.crew && trip.crew.length > 0 ? `Crew: ${trip.crew.join(", ")}` : null,
+                            ].filter(Boolean).join(" · ")}
+                          </div>
                         )}
                         {trip.track && trip.track.length > 1 && (
                           <div className="mt-2"><TrackSketch track={trip.track} height={84} /></div>
@@ -279,7 +286,7 @@ export default async function TripsPage() {
                           <TripPhotos urls={trip.photo_urls} />
                         )}
                       </div>
-                      <div className="flex items-center gap-1 shrink-0">
+                      <div className="flex items-center gap-2 shrink-0">
                         {src && (
                           <span className="rounded-full px-2 py-0.5" style={{ fontSize: 11, fontWeight: 700, background: "var(--color-cyan-50)", color: "var(--color-ocean-600)" }}>
                             {src}
@@ -294,10 +301,13 @@ export default async function TripsPage() {
                           fuelAddedLitres={trip.fuel_added_litres}
                           notes={trip.notes}
                           photoUrls={trip.photo_urls ?? []}
+                          crew={trip.crew}
+                          pob={trip.pob}
                         />}
                         <DeleteTripButton tripId={trip.id} />
                       </div>
                     </div>
+                    </SwipeRow>
                   </li>
                 );
               })}

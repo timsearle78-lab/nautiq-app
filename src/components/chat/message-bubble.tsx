@@ -5,6 +5,7 @@ import type { UIMessage } from "ai";
 import ReactMarkdown from "react-markdown";
 import TripDraftCard from "./trip-draft-card";
 import MaintenanceDraftCard from "./maintenance-draft-card";
+import WatchItemDraftCard from "./watch-item-draft-card";
 import InventoryAdjustCard from "./inventory-adjust-card";
 import { MaintenanceListCard, MaintenanceHistoryCard, InventoryListCard, TripHistoryCard, BoatSummaryCard } from "./data-cards";
 import ReportCard from "./report-card";
@@ -86,6 +87,27 @@ export default function MessageBubble({ message, boatId, onTripSaved }: MessageB
 
         const toolName = toolPart.type.replace("tool-", "");
         const output = toolPart.output as Record<string, unknown>;
+
+        if (toolName === "draftWatchItem") {
+          if (output?.components) {
+            return (
+              <WatchItemDraftCard
+                key={i}
+                boatId={boatId}
+                title={String(output.title ?? "")}
+                notes={output.notes ? String(output.notes) : null}
+                targetPeriod={output.targetPeriod ? String(output.targetPeriod) : null}
+                componentId={output.componentId ? String(output.componentId) : null}
+                components={(output.components ?? []) as { id: string; name: string }[]}
+              />
+            );
+          }
+          return (
+            <div key={i} className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              {"Couldn't draft the watch list item. Please try again or add it from the Maintenance page."}
+            </div>
+          );
+        }
 
         if (toolName === "draftMaintenanceLog") {
           if (output?.components) {

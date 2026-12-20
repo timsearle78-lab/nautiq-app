@@ -6,6 +6,7 @@ import type { TripDraftFromEmail } from "@/lib/trip-drafts";
 import { dismissTripDraft } from "@/lib/trip-drafts";
 import LogTripSheet from "@/components/chat/log-trip-sheet";
 import { formatDate } from "@/lib/format-date";
+import { formatHours } from "@/lib/format-hours";
 
 interface Props {
   draft: TripDraftFromEmail;
@@ -53,7 +54,7 @@ export default function EmailTripDraftCard({ draft, onDone }: Props) {
                     <div className="text-xs text-ocean-600">{formatDate(draft.parsed_started_at)}</div>
                   )}
                   {draft.parsed_engine_hours != null && (
-                    <div className="text-xs text-slate-400">{draft.parsed_engine_hours}h engine</div>
+                    <div className="text-xs text-slate-400">{formatHours(draft.parsed_engine_hours)} engine</div>
                   )}
                   {draft.parsed_fuel_litres != null && (
                     <div className="text-xs text-slate-400">{draft.parsed_fuel_litres}L fuel</div>

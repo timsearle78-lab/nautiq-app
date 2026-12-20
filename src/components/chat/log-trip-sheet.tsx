@@ -7,12 +7,14 @@ import { UploadProgressBar } from "@/components/ui/upload-progress-bar";
 import type { GpsCoords } from "@/hooks/use-trip-timer";
 import NautiqLogo from "@/components/ui/nautiq-logo";
 import VoiceTextarea from "@/components/ui/voice-textarea";
+import { CrewPicker } from "@/components/trips/crew-picker";
 import SaveSuccessSheet from "@/components/ui/save-success-sheet";
 import NautiqSpinner from "@/components/ui/nautiq-spinner";
 import { todayLocal } from "@/lib/format-date";
 import { useOnlineStatus } from "@/hooks/use-online-status";
 import { enqueue } from "@/lib/offline-queue";
 import { useOfflineSync } from "@/components/providers/offline-sync-provider";
+import { formatHours } from "@/lib/format-hours";
 
 interface LogTripSheetProps {
   boatId: string;
@@ -95,6 +97,8 @@ export default function LogTripSheet({
   const [fuelLitres, setFuelLitres] = useState(prefillFuelLitres?.toString() ?? "");
   const [fuelAutoCalc, setFuelAutoCalc] = useState(!prefillFuelLitres);
   const [notes, setNotes] = useState(prefillNotes ?? "");
+  const [crew, setCrew] = useState<string[]>([]);
+  const [pob, setPob] = useState("");
   const [photos, setPhotos] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
@@ -171,7 +175,7 @@ export default function LogTripSheet({
     if (engineHoursMode === "meter") {
       const reading = parseFloat(meterReading);
       if (!meterReading || isNaN(reading) || reading <= 0) { setError("Enter your current engine meter reading"); return; }
-      if (prevMeterTotal != null && reading <= prevMeterTotal) { setError(`Engine meter reading must be greater than your previous total (${prevMeterTotal}h)`); return; }
+      if (prevMeterTotal != null && reading <= prevMeterTotal) { setError(`Engine meter reading must be greater than your previous total (${formatHours(prevMeterTotal)})`); return; }
       hours = meterDelta ?? 0;
     } else {
       hours = parseFloat(engineHours);
@@ -189,6 +193,8 @@ export default function LogTripSheet({
           fuel_added_litres: fuelLitres ? parseFloat(fuelLitres) : null,
           notes: notes || null,
           source: prefillSource ?? "manual",
+          crew: crew.join("\n"),
+          pob: pob || null,
         },
       });
       refreshPendingCount();
@@ -212,6 +218,8 @@ export default function LogTripSheet({
           fuel_added_litres: fuelLitres ? parseFloat(fuelLitres) : null,
           notes: notes || null,
           source: prefillSource ?? "manual",
+          crew,
+          pob: pob || null,
           start_latitude: prefillStartCoords?.latitude ?? null,
           start_longitude: prefillStartCoords?.longitude ?? null,
           end_latitude: prefillEndCoords?.latitude ?? null,
@@ -250,7 +258,7 @@ export default function LogTripSheet({
     <>
       {isBusy && <NautiqSpinner overlay />}
       <div className="fixed inset-0 z-40 bg-black/30" onClick={onClose} />
-      <div className="fixed bottom-16 left-0 right-0 z-50 rounded-t-2xl bg-white shadow-xl animate-in slide-in-from-bottom duration-200 max-h-[calc(100dvh-4rem)] overflow-y-auto">
+      <div className="fixed bottom-16 left-1/2 -translate-x-1/2 w-full max-w-[1040px] z-50 rounded-t-2xl bg-white shadow-xl animate-in slide-in-from-bottom duration-200 max-h-[calc(100dvh-4rem)] overflow-y-auto">
         <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
           <div>
             <div className="flex items-center gap-2">
@@ -351,7 +359,7 @@ export default function LogTripSheet({
               <div>
                 {prevMeterTotal != null && (
                   <p className="mb-1.5 text-xs text-slate-500">
-                    Previous reading: <span className="font-semibold text-slate-700">{prevMeterTotal}h</span>
+                    Previous reading: <span className="font-semibold text-slate-700">{formatHours(prevMeterTotal)}</span>
                   </p>
                 )}
                 <input
@@ -366,12 +374,12 @@ export default function LogTripSheet({
                 />
                 {meterDelta != null && meterDelta > 0 && (
                   <p className="mt-1.5 text-xs text-ocean-700">
-                    Hours on this trip: <span className="font-semibold">{meterDelta}h</span>
-                    {prevMeterTotal != null && <span className="text-slate-500"> ({prevMeterTotal}h → {parseFloat(meterReading)}h)</span>}
+                    Hours on this trip: <span className="font-semibold">{formatHours(meterDelta)}</span>
+                    {prevMeterTotal != null && <span className="text-slate-500"> ({formatHours(prevMeterTotal)} → {formatHours(meterReading)})</span>}
                   </p>
                 )}
                 {meterDelta != null && meterDelta <= 0 && meterReading && (
-                  <p className="mt-1.5 text-xs text-red-600">Reading must be higher than your previous total ({prevMeterTotal}h)</p>
+                  <p className="mt-1.5 text-xs text-red-600">Reading must be higher than your previous total ({formatHours(prevMeterTotal)})</p>
                 )}
               </div>
             )}
@@ -434,6 +442,8 @@ export default function LogTripSheet({
             })()}
           </div>
 
+          <CrewPicker boatId={boatId} crew={crew} onCrewChange={setCrew} pob={pob} onPobChange={setPob} />
+
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1.5">Notes</label>
             <VoiceTextarea
@@ -458,9 +468,9 @@ export default function LogTripSheet({
                     <button
                       type="button"
                       onClick={() => removePhoto(i)}
-                      className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-white shadow"
+                      className="tap-badge absolute -top-2 -right-2 flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-white shadow"
                     >
-                      <Trash2 size={10} />
+                      <Trash2 size={12} />
                     </button>
                   </div>
                 ))}

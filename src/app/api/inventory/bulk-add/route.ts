@@ -11,6 +11,11 @@ type BulkItem = {
   is_critical?: boolean;
   expiry_date?: string | null;
   last_checked?: string | null;
+  storage_location?: string | null;
+  manufacturer?: string | null;
+  sku?: string | null;
+  notes?: string | null;
+  component_id?: string | null;
 };
 
 export async function POST(req: Request) {
@@ -35,6 +40,11 @@ export async function POST(req: Request) {
     .single();
   if (!boat) return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
 
+  // Only link components that belong to this boat
+  const { data: boatComponents } = await supabase.from("components").select("id").eq("boat_id", boatId);
+  const componentIds = new Set((boatComponents ?? []).map((c) => c.id as string));
+  const text = (v: string | null | undefined) => v?.trim() || null;
+
   const rows = items
     .filter((item) => item.name?.trim())
     .map((item) => ({
@@ -48,6 +58,11 @@ export async function POST(req: Request) {
       is_critical: item.is_critical ?? false,
       expiry_date: item.expiry_date || null,
       last_checked: item.last_checked || null,
+      storage_location: text(item.storage_location),
+      manufacturer: text(item.manufacturer),
+      sku: text(item.sku),
+      notes: text(item.notes),
+      component_id: item.component_id && componentIds.has(item.component_id) ? item.component_id : null,
       is_fuel_source: false,
     }));
 

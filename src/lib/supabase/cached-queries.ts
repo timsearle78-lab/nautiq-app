@@ -12,28 +12,18 @@ export const getUserBoats = cache(async () => {
   const user = await getUser();
   if (!user) return [];
 
-  // Fetch owned boats and member boat IDs in parallel
-  const [{ data: ownedBoats }, { data: memberRows }] = await Promise.all([
-    supabase
-      .from("boats")
-      .select("id, name, user_id, image_url, type, created_at")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: true }),
-    supabase
-      .from("boat_members")
-      .select("boat_id")
-      .eq("user_id", user.id),
-  ]);
-
-  const memberBoatIds = (memberRows ?? []).map((r: { boat_id: string }) => r.boat_id);
-  if (memberBoatIds.length === 0) return ownedBoats ?? [];
-
-  const { data: memberBoats } = await supabase
+  // One query: row level security already limits boats to the ones this user
+  // owns or is a member of (boats_select_own + boats_select_members).
+  const { data } = await supabase
     .from("boats")
     .select("id, name, user_id, image_url, type, created_at")
-    .in("id", memberBoatIds)
     .order("created_at", { ascending: true });
 
-  const all = [...(ownedBoats ?? []), ...(memberBoats ?? [])];
-  return all.filter((b, i, arr) => arr.findIndex(x => x.id === b.id) === i);
+  // Keep owned boats first, then shared boats, as before.
+  const boats = data ?? [];
+  return [
+    ...boats.filter((b) => b.user_id === user.id),
+    ...boats.filter((b) => b.user_id !== user.id),
+  ];
 });
+

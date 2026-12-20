@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useActionState, useEffect } from "react";
+import { useState, useActionState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { X, Pencil, Plus } from "lucide-react";
 import { updateBoat, addBoat } from "@/app/(app)/settings/actions";
@@ -8,6 +8,8 @@ import { BoatImageUpload } from "./boat-image-upload";
 import { BoatMembersPanel } from "./boat-members-panel";
 import { SystemsManager } from "./systems-manager";
 import SaveSuccessBanner from "@/components/ui/save-success-banner";
+import { useAutoSave } from "@/hooks/use-auto-save";
+import AutoSaveStatus from "@/components/ui/auto-save-status";
 
 const BOAT_TYPES = ["Motorboat", "Keeler Yacht", "Trailer Yacht", "Catamaran", "RIB", "Other"];
 const PROPULSION_TYPES = ["Inboard diesel", "Inboard petrol", "Outboard", "Sail", "Sail + auxiliary", "Electric", "Hybrid"];
@@ -49,19 +51,32 @@ export function BoatFormSheet(props: Props) {
   const [open, setOpen] = useState(props.mode === "edit" && !!props.initialOpen);
   const router = useRouter();
 
-  const [editState, editAction, editPending] = useActionState(updateBoat, {});
   const [addState, addAction, addPending] = useActionState(addBoat, {});
 
   const isEdit = props.mode === "edit";
-  const state = isEdit ? editState : addState;
-  const pending = isEdit ? editPending : addPending;
+
+  // Editing an existing boat saves automatically; adding a boat keeps its button
+  const editFormRef = useRef<HTMLFormElement>(null);
+  const autoSave = useAutoSave(editFormRef, updateBoat, { enabled: open && isEdit });
+  const [closing, setClosing] = useState(false);
+
+  async function close() {
+    if (!isEdit) { setOpen(false); return; }
+    if (closing) return;
+    setClosing(true);
+    const ok = await autoSave.flush();
+    setClosing(false);
+    if (!ok) { editFormRef.current?.reportValidity(); return; }
+    setOpen(false);
+    router.refresh();
+  }
 
   useEffect(() => {
-    if (state.success) {
+    if (addState.success) {
       setOpen(false);
       router.refresh();
     }
-  }, [state.success, router]);
+  }, [addState.success, router]);
 
   return (
     <>
@@ -69,10 +84,12 @@ export function BoatFormSheet(props: Props) {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 border border-slate-200 bg-white transition hover:bg-slate-50 hover:border-slate-300"
+          className="tap-target rounded-xl text-slate-400 transition hover:bg-ocean-50 hover:text-ocean-600 active:bg-ocean-50"
+          aria-label={`Edit ${props.mode === "edit" ? props.boatName : "boat"}`}
+          title={`Edit ${props.mode === "edit" ? props.boatName : "boat"}`}
+          data-swipe-action="edit"
         >
-          <Pencil size={13} />
-          Edit
+          <Pencil size={18} />
         </button>
       ) : (
         <button
@@ -87,13 +104,16 @@ export function BoatFormSheet(props: Props) {
 
       {open && (
         <>
-          <div className="fixed inset-0 z-40 bg-black/30" onClick={() => setOpen(false)} />
-          <div className="fixed bottom-16 left-0 right-0 z-50 max-w-[1040px] mx-auto rounded-t-2xl bg-white shadow-xl animate-in slide-in-from-bottom duration-200 max-h-[calc(100dvh-4rem)] overflow-y-auto">
+          <div className="fixed inset-0 z-40 bg-black/30" onClick={close} />
+          <div className="fixed bottom-16 left-1/2 -translate-x-1/2 w-full max-w-[1040px] z-50 rounded-t-2xl bg-white shadow-xl animate-in slide-in-from-bottom duration-200 max-h-[calc(100dvh-4rem)] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 sticky top-0 bg-white z-10">
               <h2 className="text-base font-semibold text-slate-900">
                 {isEdit ? `Edit — ${props.boatName}` : "Add a new boat"}
               </h2>
-              <button onClick={() => setOpen(false)} className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 transition">
+              {isEdit && (
+                <AutoSaveStatus className="ml-auto mr-2" status={autoSave.status} error={autoSave.error} onRetry={autoSave.retry} />
+              )}
+              <button type="button" onClick={close} aria-label="Close" className="tap-target rounded-full text-slate-400 hover:bg-slate-100 transition">
                 <X size={16} />
               </button>
             </div>
@@ -105,7 +125,11 @@ export function BoatFormSheet(props: Props) {
               )}
 
               {/* Boat details form */}
-              <form action={isEdit ? editAction : addAction} className="space-y-4">
+              <form
+                ref={isEdit ? editFormRef : undefined}
+                action={isEdit ? undefined : addAction}
+                className="space-y-4"
+              >
                 {isEdit && <input type="hidden" name="boat_id" value={props.boatId} />}
 
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -212,18 +236,32 @@ export function BoatFormSheet(props: Props) {
                   </p>
                 </div>
 
-                {state.error && (
-                  <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{state.error}</div>
+                {!isEdit && addState.error && (
+                  <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{addState.error}</div>
                 )}
-                {state.success && <SaveSuccessBanner message={state.success} />}
+                {!isEdit && addState.success && <SaveSuccessBanner message={addState.success} />}
 
-                <button
-                  type="submit"
-                  disabled={pending}
-                  className="w-full rounded-xl btn-primary px-4 py-2.5 text-sm font-medium text-white transition disabled:opacity-60"
-                >
-                  {pending ? (isEdit ? "Saving…" : "Adding…") : (isEdit ? "Save changes" : "Add boat")}
-                </button>
+                {isEdit ? (
+                  <div className="space-y-1.5">
+                    <button
+                      type="button"
+                      onClick={close}
+                      disabled={closing}
+                      className="min-h-11 w-full rounded-xl btn-primary px-4 py-2.5 text-sm font-medium text-white transition disabled:opacity-60"
+                    >
+                      {autoSave.status === "saving" ? "Saving…" : "Done"}
+                    </button>
+                    <p className="text-center text-xs text-slate-400">Changes save automatically</p>
+                  </div>
+                ) : (
+                  <button
+                    type="submit"
+                    disabled={addPending}
+                    className="w-full rounded-xl btn-primary px-4 py-2.5 text-sm font-medium text-white transition disabled:opacity-60"
+                  >
+                    {addPending ? "Adding…" : "Add boat"}
+                  </button>
+                )}
               </form>
 
               {/* Crew (edit only) */}

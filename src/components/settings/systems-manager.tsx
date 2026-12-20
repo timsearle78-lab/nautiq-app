@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState, useState } from "react";
-import { Trash2 } from "lucide-react";
+import { useActionState } from "react";
+import SwipeRow from "@/components/ui/swipe-row";
+import { DeleteRowButton } from "@/components/ui/row-actions";
 import { addSystem, deleteSystem } from "@/app/(app)/settings/actions";
 
 type SystemRow = { id: string; name: string };
@@ -32,47 +33,6 @@ function AddSystemForm({ boatId }: AddProps) {
   );
 }
 
-function DeleteSystemForm({ systemId }: { systemId: string }) {
-  const [, action, pending] = useActionState(deleteSystem, {});
-  const [confirm, setConfirm] = useState(false);
-
-  if (confirm) {
-    return (
-      <div className="flex items-center gap-1.5">
-        <span className="text-xs font-semibold text-red-600">Delete?</span>
-        <button
-          type="button"
-          onClick={() => setConfirm(false)}
-          className="rounded-xl border border-slate-200 bg-white px-2.5 py-0.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"
-        >
-          Cancel
-        </button>
-        <form action={action} className="inline">
-          <input type="hidden" name="system_id" value={systemId} />
-          <button
-            type="submit"
-            disabled={pending}
-            className="rounded-xl bg-red-600 px-2.5 py-0.5 text-xs font-semibold text-white transition hover:bg-red-700 disabled:opacity-60"
-          >
-            {pending ? "…" : "Yes, delete"}
-          </button>
-        </form>
-      </div>
-    );
-  }
-
-  return (
-    <button
-      type="button"
-      onClick={() => setConfirm(true)}
-      className="p-1.5 rounded-xl text-slate-400 transition hover:bg-red-50 hover:text-red-500"
-      title="Delete system"
-    >
-      <Trash2 size={15} />
-    </button>
-  );
-}
-
 export function SystemsManager({ boatId, systems }: { boatId: string; systems: SystemRow[] }) {
   return (
     <div>
@@ -81,9 +41,13 @@ export function SystemsManager({ boatId, systems }: { boatId: string; systems: S
       ) : (
         <ul className="space-y-1">
           {systems.map((s) => (
-            <li key={s.id} className="flex items-center justify-between gap-3 rounded-lg border border-slate-100 bg-slate-50 px-3 py-2">
-              <span className="text-sm text-slate-800">{s.name}</span>
-              <DeleteSystemForm systemId={s.id} />
+            <li key={s.id}>
+              <SwipeRow canEdit={false} className="rounded-lg">
+                <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-100 bg-slate-50 pl-3 pr-1 py-0.5">
+                  <span className="text-sm text-slate-800">{s.name}</span>
+                  <DeleteRowButton label={`Delete ${s.name}`} action={deleteSystem} fields={{ system_id: s.id }} />
+                </div>
+              </SwipeRow>
             </li>
           ))}
         </ul>

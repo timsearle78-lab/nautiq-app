@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { formatHours } from "@/lib/format-hours";
 
 // ── Maintenance list ────────────────────────────────────────────────────────
 
@@ -51,7 +52,7 @@ export function MaintenanceListCard({ items }: { items: MaintenanceItem[] }) {
               {(item.monthsUntilDue != null || item.hoursUntilDue != null) && (
                 <div className="text-xs text-slate-400 mt-0.5">
                   {item.monthsUntilDue != null && `${Math.abs(item.monthsUntilDue)}mo `}
-                  {item.hoursUntilDue != null && `${Math.abs(Math.round(item.hoursUntilDue))}h`}
+                  {item.hoursUntilDue != null && formatHours(Math.abs(item.hoursUntilDue))}
                   {(item.monthsUntilDue != null && item.monthsUntilDue < 0) ||
                    (item.hoursUntilDue != null && item.hoursUntilDue < 0)
                     ? " overdue" : " remaining"}
@@ -174,7 +175,7 @@ export function TripHistoryCard({ trips }: { trips: TripItem[] }) {
                   <span>Departed {start ?? "—"}{end ? ` · Returned ${end}` : ""}</span>
                 )}
                 {trip.engineHours != null && (
-                  <span>{trip.engineHours}h engine</span>
+                  <span>{formatHours(trip.engineHours)} engine</span>
                 )}
                 {trip.fuelLitres != null && (
                   <span>{trip.fuelLitres}L fuel</span>
@@ -232,7 +233,7 @@ export function MaintenanceHistoryCard({ items }: { items: MaintenanceHistoryIte
                 <div className="text-xs text-ocean-600 font-medium">{item.component}</div>
               )}
               <div className="flex flex-wrap gap-x-3 text-xs text-slate-400">
-                {item.engineHours != null && <span>{item.engineHours}h engine</span>}
+                {item.engineHours != null && <span>{formatHours(item.engineHours)} engine</span>}
                 {item.vendor && <span>{item.vendor}</span>}
               </div>
               {item.notes && (
@@ -274,7 +275,7 @@ export function BoatSummaryCard({ summary }: { summary: BoatSummary }) {
         <div className="text-right text-sm space-y-1">
           <div className="text-red-600 font-semibold">{summary.overdueCount} overdue</div>
           <div className="text-amber-600 font-semibold">{summary.dueSoonCount} due soon</div>
-          <div className="text-slate-500">{summary.engineHours}h engine</div>
+          <div className="text-slate-500">{formatHours(summary.engineHours)} engine</div>
         </div>
       </div>
       {summary.urgentItems.length > 0 && (

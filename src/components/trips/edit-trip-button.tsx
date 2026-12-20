@@ -6,6 +6,8 @@ import { Pencil, X, Fuel, Camera, ImagePlus, Trash2, ChevronLeft, ChevronRight }
 import { updateTrip } from "@/app/(app)/trips/actions";
 import { uploadWithProgress } from "@/lib/upload-with-progress";
 import { UploadProgressBar } from "@/components/ui/upload-progress-bar";
+import { formatHours } from "@/lib/format-hours";
+import { CrewPicker } from "./crew-picker";
 
 const inputCls =
   "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-ocean-500 focus:ring-2 focus:ring-ocean-100";
@@ -37,12 +39,16 @@ interface Props {
   fuelAddedLitres: number | null;
   notes: string | null;
   photoUrls?: string[];
+  crew?: string[] | null;
+  pob?: number | null;
 }
 
 type FuelPreview = { rate: number; fuelItem: { name: string; quantity: number; unit: string | null } | null } | null;
 
-export function EditTripButton({ tripId, boatId, startedAt, endedAt, engineHoursDelta, fuelAddedLitres, notes, photoUrls = [] }: Props) {
+export function EditTripButton({ tripId, boatId, startedAt, endedAt, engineHoursDelta, fuelAddedLitres, notes, photoUrls = [], crew = [], pob = null }: Props) {
   const [open, setOpen] = useState(false);
+  const [crewVal, setCrewVal] = useState<string[]>(crew ?? []);
+  const [pobVal, setPobVal] = useState(pob != null ? String(pob) : "");
   const [engineHoursMode, setEngineHoursMode] = useState<"delta" | "meter">("delta");
   const [engineHoursVal, setEngineHoursVal] = useState(engineHoursDelta?.toString() ?? "");
   const [meterReading, setMeterReading] = useState("");
@@ -143,16 +149,17 @@ export function EditTripButton({ tripId, boatId, startedAt, endedAt, engineHours
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="shrink-0 rounded-lg p-1.5 text-slate-300 transition hover:bg-ocean-50 hover:text-ocean-600"
+        className="tap-target rounded-xl text-slate-400 transition hover:bg-ocean-50 hover:text-ocean-600 active:bg-ocean-50"
         aria-label="Edit trip"
+        data-swipe-action="edit"
       >
-        <Pencil size={14} />
+        <Pencil size={18} />
       </button>
 
       {open && (
         <>
           <div className="fixed inset-0 z-40 bg-black/30" onClick={() => setOpen(false)} />
-          <div className="fixed bottom-16 left-0 right-0 z-50 rounded-t-2xl bg-white shadow-xl animate-in slide-in-from-bottom duration-200 max-h-[calc(100dvh-4rem)] overflow-y-auto">
+          <div className="fixed bottom-16 left-1/2 -translate-x-1/2 w-full max-w-[1040px] z-50 rounded-t-2xl bg-white shadow-xl animate-in slide-in-from-bottom duration-200 max-h-[calc(100dvh-4rem)] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 sticky top-0 bg-white">
               <h2 className="text-base font-semibold text-slate-900">Edit Trip</h2>
               <button onClick={() => setOpen(false)} className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 transition">
@@ -227,12 +234,12 @@ export function EditTripButton({ tripId, boatId, startedAt, endedAt, engineHours
                           }
                         }}
                         onBlur={(e) => { const v = parseFloat(e.target.value); if (!isNaN(v)) setMeterReading(String(Math.round(v * 10) / 10)); }}
-                        placeholder={prevMeterTotal != null ? `Prev: ${prevMeterTotal}h` : "Current reading"}
+                        placeholder={prevMeterTotal != null ? `Prev: ${formatHours(prevMeterTotal)}` : "Current reading"}
                         className={inputCls}
                       />
                       <input type="hidden" name="engine_hours_delta" value={engineHoursVal} />
                       {engineHoursVal && parseFloat(engineHoursVal) > 0 && (
-                        <p className="mt-1 text-xs text-ocean-700">Trip hours: <span className="font-semibold">{engineHoursVal}h</span></p>
+                        <p className="mt-1 text-xs text-ocean-700">Trip hours: <span className="font-semibold">{formatHours(engineHoursVal)}</span></p>
                       )}
                     </>
                   )}
@@ -280,6 +287,8 @@ export function EditTripButton({ tripId, boatId, startedAt, endedAt, engineHours
                 );
               })()}
 
+              <CrewPicker boatId={boatId} crew={crewVal} onCrewChange={setCrewVal} pob={pobVal} onPobChange={setPobVal} formNames />
+
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1.5">Notes</label>
                 <textarea name="notes" rows={3} defaultValue={notes ?? ""} placeholder="Optional" className={`${inputCls} resize-none`} />
@@ -304,9 +313,9 @@ export function EditTripButton({ tripId, boatId, startedAt, endedAt, engineHours
                         <button
                           type="button"
                           onClick={() => handlePhotoDelete(url)}
-                          className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-white shadow"
+                          className="tap-badge absolute -top-2 -right-2 flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-white shadow"
                         >
-                          <Trash2 size={10} />
+                          <Trash2 size={12} />
                         </button>
                       </div>
                     ))}

@@ -7,10 +7,64 @@ export type Release = {
 // Add new entries at the TOP. The first entry is always treated as the latest.
 export const CHANGELOG: Release[] = [
   {
-    date: "2026-12-15",
+    date: "2026-12-20",
     label: "December 2026 update",
     features: [
-      "Log races from NautIQ-Race — after a race, tap 'Send to NautIQ' in the race app to save it as a trip with crew, distance, result and a sketch of your track",
+      "Inventory fix — when you tap Update to add, use or set stock, the new amount and status now show straight away without reloading the page",
+      "Add item now has an optional Cost field — what you paid goes straight into the Cost tracker as a parts cost",
+      "Home page Needs attention list now shows the most urgent items first — overdue, then due soon, ordered by how far past their service interval they are",
+      "The floating Top button now hides when you reach the bottom of a page, so it no longer covers the last item's buttons",
+    ],
+  },
+  {
+    date: "2026-12-19",
+    label: "December 2026 update",
+    features: [
+      "Bigger logo — the NautIQ logo at the top of the app is now larger and easier to see",
+      "Notification emails now always go to the email you sign in with, so they can't be redirected to someone else's inbox",
+      "Security update — tighter protection for your boats, photos, inventory and invite links, plus the latest app framework fixes. Nothing changes in how you use NautIQ",
+      "Faster pages — NautIQ now runs right next to your boat data, so pages open noticeably quicker",
+    ],
+  },
+  {
+    date: "2026-12-18",
+    label: "December 2026 update",
+    features: [
+      "Import inventory from files — on the Inventory page tap Import, add your inventory spreadsheet (Excel or CSV), documents that came with the boat (PDF or Word) or photos of a list, and the AI finds each item. Check and edit the list, untick anything you don't want, then import them all at once. Items you already have are flagged",
+    ],
+  },
+  {
+    date: "2026-12-17",
+    label: "December 2026 update",
+    features: [
+      "Scanning fix — the quantity box on the scan screen is full size again, so you can see the number you type next to the unit",
+      "Crew and POB on trips — when logging or editing a trip, tap names of people who've sailed with you before or type a first name to add someone new (they'll be offered next time). Add a POB (people on board) count too; it fills in as crew + you unless you change it",
+      "Watch list sorted by target — items for This week come first, then This month, Soon and Future, with untargeted items last",
+      "See your words as you speak — when you use the microphone in the AI chat or in notes boxes, the text appears as it's heard so you can check what's been captured. In chat it sends when you stop talking",
+      "Auto-save when editing — changes to inventory items, components, watch list items, boat details and notification settings now save by themselves a moment after you stop typing, with a small \"Saved\" note. Tap Done to save straight away and close",
+      "Add watch list items from chat — say things like \"add a watch list item to replace the woolies on the mainsail soon\" and the assistant drafts a watch list item for you to check and add. Maintenance records are only drafted for work you've already done",
+      "Voice input fixed — the microphone button in the AI chat works again, and Start Trip can capture your GPS location. If the microphone is blocked you'll now see a message explaining how to allow it",
+      "Easier tapping — edit, delete and confirm buttons in lists are bigger with more space between them, so they're easier to hit on a phone",
+      "Hours shown as days, hours and minutes — engine hours, trip times and hours since service now read like 14h 54m or 1d 6h 30m instead of long decimals, across the app, reports and alert emails",
+      "Tap a status tile to focus — on Maintenance and Inventory, tapping a tile like Overdue or Low shows just those items; tap Show all (or the tile again) to reset",
+      "Inventory search — type in the search box above your inventory list to filter items instantly by name, category, location, part number or component",
+      "Inventory sections — critical items are now grouped under a Critical heading, with everything else under General",
+      "Swipe to edit or delete — on your phone, swipe a row right to edit it or left to delete it (always with a confirmation). Works on trips, watch list, inventory, components, the maintenance timeline, your boats, systems and co-owners",
+      "Consistent edit and delete buttons — every list now shows a pencil to edit and a bin to delete (where you're allowed to), including components and inventory items, which can now be deleted straight from the list",
+    ],
+  },
+  {
+    date: "2026-12-16",
+    label: "December 2026 update",
+    features: [
+      "Watch list target periods — set a priority when adding or editing a watch item: This week, This month, Soon, or Future, shown as a badge on each card",
+      "Watch List tile on home dashboard — the new Watch List tile shows your open watch item count and links directly to the watch list in Maintenance",
+      "Navigation loading spinner — a spinning icon now appears when navigating between main pages so you always know the app is working",
+      "Watch list items are now editable — tap Edit on any watch item to update its title, component, or notes",
+      "Watch list item photos — you can now add, view and remove photos when editing a watch item",
+      "Smoother navigation — the page header and bottom bar no longer flicker when moving between pages",
+      "Active tab highlighting — the selected tab now updates immediately when you tap a navigation icon",
+      "Log races from NautIQ-Race — after a race, tap NAUTIQ in the race app to save it as a trip with crew, distance, result and a sketch of your track",
     ],
   },
   {
@@ -19,6 +73,12 @@ export const CHANGELOG: Release[] = [
     features: [
       "Boat photo now shows as a circle next to your boat name in the app header",
       "Refreshed NautIQ branding — cleaner logo throughout the app with updated brand colours",
+      "Spinning logo icon now shows while pages are loading",
+      "Payment success page now shows the NautIQ header in brand navy",
+      "Faster navigation — all bottom-nav pages now prefetch so taps feel instant",
+      "Further speed improvements — inventory and other pages now fetch data in parallel",
+      "All notification emails now use consistent branding — logo, fonts, colours and a clear heading with date and time in every email",
+      "Inventory items — photo upload now appears at the top of the edit form, right below the name field",
     ],
   },
   {

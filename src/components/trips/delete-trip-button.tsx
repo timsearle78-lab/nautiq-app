@@ -26,14 +26,14 @@ export function DeleteTripButton({ tripId }: { tripId: string }) {
           type="button"
           onClick={handleDelete}
           disabled={pending}
-          className="rounded-lg bg-red-600 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-red-700 disabled:opacity-60"
+          className="tap-confirm rounded-xl bg-red-600 font-semibold text-white transition hover:bg-red-700 disabled:opacity-60"
         >
           {pending ? "…" : "Yes"}
         </button>
         <button
           type="button"
           onClick={() => setConfirming(false)}
-          className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
+          className="tap-confirm rounded-xl border border-slate-200 font-medium text-slate-600 transition hover:bg-slate-50"
         >
           No
         </button>
@@ -45,10 +45,11 @@ export function DeleteTripButton({ tripId }: { tripId: string }) {
     <button
       type="button"
       onClick={() => setConfirming(true)}
-      className="shrink-0 rounded-lg p-1.5 text-slate-300 transition hover:bg-red-50 hover:text-red-500"
+      className="tap-target rounded-xl text-slate-400 transition hover:bg-red-50 hover:text-red-500 active:bg-red-50"
       aria-label="Delete trip"
+      data-swipe-action="delete"
     >
-      <Trash2 size={14} />
+      <Trash2 size={18} />
     </button>
   );
 }

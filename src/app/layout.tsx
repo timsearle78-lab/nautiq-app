@@ -4,6 +4,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { OfflineSyncProvider } from "@/components/providers/offline-sync-provider";
 import OfflineBanner from "@/components/ui/offline-banner";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -57,6 +58,7 @@ export default function RootLayout({
             {children}
           </OfflineSyncProvider>
         </ThemeProvider>
+        <SpeedInsights />
         <script
           dangerouslySetInnerHTML={{
             __html: `

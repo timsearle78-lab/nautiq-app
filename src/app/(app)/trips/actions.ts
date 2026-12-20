@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { parseOptionalNumber } from "@/lib/parse-form-data";
 import { recordAudit } from "@/lib/audit";
+import { cleanCrew, parsePob } from "@/lib/crew";
 
 export type TripActionState = { error?: string; success?: string };
 
@@ -22,6 +23,10 @@ export async function updateTrip(
     const engineHoursDelta = parseOptionalNumber(formData.get("engine_hours_delta"));
     const fuelAddedLitres = parseOptionalNumber(formData.get("fuel_added_litres"));
     const notes = String(formData.get("notes") ?? "").trim() || null;
+    // Only touch crew/POB when the form included them
+    const crewFields = formData.get("crew_present")
+      ? { crew: cleanCrew(formData.getAll("crew")), pob: parsePob(formData.get("pob")) }
+      : {};
 
     if (!tripId) return { error: "Trip ID is required." };
 
@@ -53,7 +58,7 @@ export async function updateTrip(
 
     const { error } = await supabase
       .from("trips")
-      .update({ started_at: startedAt, ended_at: endedAt, engine_hours_delta: engineHoursDelta, fuel_added_litres: resolvedFuel, notes })
+      .update({ started_at: startedAt, ended_at: endedAt, engine_hours_delta: engineHoursDelta, fuel_added_litres: resolvedFuel, notes, ...crewFields })
       .eq("id", tripId)
       .eq("user_id", user.id);
 

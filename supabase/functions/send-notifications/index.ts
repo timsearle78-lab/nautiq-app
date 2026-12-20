@@ -104,6 +104,21 @@ function formatDate(iso: string | null) {
   return new Date(iso).toLocaleDateString("en-NZ", { day: "numeric", month: "short", year: "numeric" });
 }
 
+// Decimal hours → "1d 6h 30m" (mirrors src/lib/format-hours.ts)
+function formatHours(hours: number | null): string {
+  if (hours == null || !Number.isFinite(hours)) return "—";
+  const total = Math.round(Math.abs(hours) * 60);
+  if (total === 0) return "0h";
+  const d = Math.floor(total / 1440);
+  const h = Math.floor((total % 1440) / 60);
+  const m = total % 60;
+  const parts: string[] = [];
+  if (d) parts.push(`${d.toLocaleString("en-NZ")}d`);
+  if (h) parts.push(`${h}h`);
+  if (m) parts.push(`${m}m`);
+  return (hours < 0 ? "-" : "") + parts.join(" ");
+}
+
 function scoreColor(score: number) {
   if (score >= 80) return "#1D9B55";
   if (score >= 60) return "#C8841A";
@@ -112,9 +127,9 @@ function scoreColor(score: number) {
 
 const EMAIL_FONT = `@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');`;
 
-const LOGO_IMG = `<img src="https://app.nautiq.cloud/images/logo-h.png" alt="NautIQ" style="height:80px;width:auto;display:block;margin:0 auto;" />`;
+const LOGO_IMG = `<img src="https://app.nautiq.cloud/images/logo-email-h.png" alt="NautIQ" style="height:56px;width:auto;display:block;margin:0 auto;" />`;
 
-const EMAIL_HEADER_STYLE = `background:#0B1A2B;padding:28px 32px;text-align:center;`;
+const EMAIL_HEADER_STYLE = `background:#0B2942;padding:24px 32px;text-align:center;`;
 
 const EMAIL_BODY_FONT = `font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;`;
 
@@ -160,7 +175,8 @@ function fuelBarHtml(fuelPct: number | null): string {
     </td></tr>`;
 }
 
-function buildHealthSummaryEmail(boatName: string, score: number, overdue: ComponentHealth[], dueSoon: ComponentHealth[], inventoryIssues: InventoryIssue[], fuelPct: number | null = null) {
+function buildHealthSummaryEmail(boatName: string, score: number, overdue: ComponentHealth[], dueSoon: ComponentHealth[], inventoryIssues: InventoryIssue[], fuelPct: number | null = null, sentAt?: Date) {
+  const sentStr = (sentAt ?? new Date()).toLocaleString("en-NZ", { timeZone: "Pacific/Auckland", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
   const totalIssues = overdue.length + dueSoon.length + inventoryIssues.length;
 
   const overdueRows = overdue.map((c, i) => `
@@ -209,7 +225,8 @@ function buildHealthSummaryEmail(boatName: string, score: number, overdue: Compo
     <!-- Header -->
     <tr><td style="${EMAIL_HEADER_STYLE}">
       ${LOGO_IMG}
-      <p style="color:rgba(159,186,206,0.85);font-size:13px;margin:8px 0 0;${EMAIL_BODY_FONT}">${boatName} — Boat Health Summary</p>
+      <p style="color:#FFFFFF;font-size:16px;font-weight:700;margin:14px 0 4px;${EMAIL_BODY_FONT}">${boatName} — Boat Health Summary</p>
+      <p style="color:rgba(159,186,206,0.75);font-size:12px;margin:0;${EMAIL_BODY_FONT}">${sentStr}</p>
     </td></tr>
 
     <!-- Intro -->
@@ -265,12 +282,14 @@ function buildHealthSummaryEmail(boatName: string, score: number, overdue: Compo
   return emailShell(body);
 }
 
-function buildAllClearEmail(boatName: string, score: number, okCount: number, fuelPct: number | null = null) {
+function buildAllClearEmail(boatName: string, score: number, okCount: number, fuelPct: number | null = null, sentAt?: Date) {
+  const sentStr = (sentAt ?? new Date()).toLocaleString("en-NZ", { timeZone: "Pacific/Auckland", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
   const body = `
     <!-- Header -->
     <tr><td style="${EMAIL_HEADER_STYLE}">
       ${LOGO_IMG}
-      <p style="color:rgba(159,186,206,0.85);font-size:13px;margin:8px 0 0;${EMAIL_BODY_FONT}">${boatName} — Boat Health Summary</p>
+      <p style="color:#FFFFFF;font-size:16px;font-weight:700;margin:14px 0 4px;${EMAIL_BODY_FONT}">${boatName} — Boat Health Summary</p>
+      <p style="color:rgba(159,186,206,0.75);font-size:12px;margin:0;${EMAIL_BODY_FONT}">${sentStr}</p>
     </td></tr>
 
     <!-- Score -->
@@ -303,12 +322,14 @@ function buildAllClearEmail(boatName: string, score: number, okCount: number, fu
   return emailShell(body);
 }
 
-function buildOverdueAlertEmail(boatName: string, component: ComponentHealth) {
+function buildOverdueAlertEmail(boatName: string, component: ComponentHealth, sentAt?: Date) {
+  const sentStr = (sentAt ?? new Date()).toLocaleString("en-NZ", { timeZone: "Pacific/Auckland", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
   const body = `
     <!-- Header -->
     <tr><td style="${EMAIL_HEADER_STYLE}">
       ${LOGO_IMG}
-      <p style="color:rgba(159,186,206,0.85);font-size:13px;margin:8px 0 0;${EMAIL_BODY_FONT}">${boatName}</p>
+      <p style="color:#FFFFFF;font-size:16px;font-weight:700;margin:14px 0 4px;${EMAIL_BODY_FONT}">${boatName} — Maintenance Overdue</p>
+      <p style="color:rgba(159,186,206,0.75);font-size:12px;margin:0;${EMAIL_BODY_FONT}">${sentStr}</p>
     </td></tr>
 
     <!-- Alert card -->
@@ -330,7 +351,7 @@ function buildOverdueAlertEmail(boatName: string, component: ComponentHealth) {
         </tr>
         <tr>
           <td style="padding:12px 16px;font-size:28px;font-weight:800;color:#DC2626;${EMAIL_BODY_FONT}">${component.daysSinceService}</td>
-          ${component.hoursSinceService != null ? `<td style="padding:12px 16px;font-size:28px;font-weight:800;color:#DC2626;border-left:1px solid #E0E6EC;${EMAIL_BODY_FONT}">${component.hoursSinceService.toFixed(1)}</td>` : ""}
+          ${component.hoursSinceService != null ? `<td style="padding:12px 16px;font-size:28px;font-weight:800;color:#DC2626;border-left:1px solid #E0E6EC;${EMAIL_BODY_FONT}">${formatHours(component.hoursSinceService)}</td>` : ""}
         </tr>
       </table>
     </td></tr>` : ""}
@@ -415,10 +436,32 @@ function getInventoryIssues(
 // Main handler
 // ---------------------------------------------------------------------------
 
+async function isServiceRoleRequest(req: Request): Promise<boolean> {
+  const header = req.headers.get("Authorization") ?? "";
+  const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
+  if (!token) return false;
+  if (token === SUPABASE_SERVICE_ROLE_KEY) return true;
+  // The key may be in another format (legacy JWT vs secret key). Only a
+  // service-role key can list auth users, so use that as the check.
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/admin/users?per_page=1`, {
+      headers: { apikey: token, Authorization: `Bearer ${token}` },
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
 Deno.serve(async (req) => {
   // Allow both scheduled invocations (POST from pg_cron) and manual triggers
   if (req.method !== "POST" && req.method !== "GET") {
     return new Response("Method not allowed", { status: 405 });
+  }
+
+  // Only the scheduled job and the app's server (both send the service-role key) may call this.
+  if (!(await isServiceRoleRequest(req))) {
+    return new Response("Unauthorized", { status: 401 });
   }
 
   // Parse optional body params for targeted test sends
@@ -462,6 +505,11 @@ Deno.serve(async (req) => {
     const sent: string[] = [];
 
     try {
+      // Always send to the sign-in address, never the editable settings copy
+      const { data: authUser } = await supabase.auth.admin.getUserById(pref.user_id);
+      const toEmail = authUser?.user?.email;
+      if (!toEmail) continue;
+
       // Load boats for this user (owned + co-owned via boat_members)
       const { data: ownedBoats } = await supabase
         .from("boats")
@@ -623,12 +671,12 @@ Deno.serve(async (req) => {
           let html: string;
           if (hasIssues) {
             subject = `NautIQ Update: ${boat.name} health report`;
-            html = buildHealthSummaryEmail(boat.name, healthScore, overdue, dueSoon, inventoryIssues, fuelPct);
+            html = buildHealthSummaryEmail(boat.name, healthScore, overdue, dueSoon, inventoryIssues, fuelPct, now);
           } else {
             subject = `NautIQ Update: ${boat.name} is all clear`;
-            html = buildAllClearEmail(boat.name, healthScore, ok.length, fuelPct);
+            html = buildAllClearEmail(boat.name, healthScore, ok.length, fuelPct, now);
           }
-          await sendEmail(pref.email, subject, html);
+          await sendEmail(toEmail, subject, html);
 
           await supabase
             .from("user_settings")
@@ -659,8 +707,8 @@ Deno.serve(async (req) => {
           if (!force && lastNotified && (now.getTime() - lastNotified.getTime()) < sevenDaysMs) continue;
 
           const subject = `NautIQ Update: ${component.componentName} is overdue on ${boat.name}`;
-          const html = buildOverdueAlertEmail(boat.name, component);
-          await sendEmail(pref.email, subject, html);
+          const html = buildOverdueAlertEmail(boat.name, component, now);
+          await sendEmail(toEmail, subject, html);
 
           // Upsert the notification record
           await supabase

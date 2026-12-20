@@ -27,6 +27,8 @@ import type { SuggestedComponent } from "@/lib/component-suggestions";
 import type { MaintenanceDraft } from "@/lib/maintenance-drafts";
 import type { TripDraftFromEmail } from "@/lib/trip-drafts";
 import type { InventoryPurchaseDraft } from "@/lib/inventory-purchase-drafts";
+import { formatHours } from "@/lib/format-hours";
+import { speechErrorMessage } from "@/lib/speech-errors";
 
 interface Boat {
   id: string;
@@ -45,6 +47,7 @@ type UrgentItem = {
 interface ChatInterfaceProps {
   boat: Boat;
   engineHours: number;
+  watchItemCount: number;
   healthScore: number;
   overdueCount: number;
   dueSoonCount: number;
@@ -159,7 +162,7 @@ function NavyHero({ boat, healthScore, overdueCount, engineHours, lastActivityDa
                 className="rounded-full px-2.5 py-1"
                 style={{ fontSize: 11, fontWeight: 700, background: "rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.7)" }}
               >
-                {engineHours.toFixed(1)}h engine
+                {formatHours(engineHours)} engine
               </span>
             )}
             {daysSinceActivity != null && (
@@ -269,7 +272,7 @@ function HealthBanner({ healthScore, overdueCount, dueSoonCount, okCount, urgent
   );
 }
 
-export default function ChatInterface({ boat, engineHours, healthScore, overdueCount, dueSoonCount, okCount, urgentItems, components, inventoryItems, missingSuggestions, pendingDrafts: initialDrafts, pendingTripDrafts: initialTripDrafts, initialPurchaseDrafts, hideGreeting, hideWhatsNew, hasTrips, hasInventory, hasFuelSource, hasFuelSetup, lastActivityDate, fuelPct }: ChatInterfaceProps) {
+export default function ChatInterface({ boat, engineHours, watchItemCount, healthScore, overdueCount, dueSoonCount, okCount, urgentItems, components, inventoryItems, missingSuggestions, pendingDrafts: initialDrafts, pendingTripDrafts: initialTripDrafts, initialPurchaseDrafts, hideGreeting, hideWhatsNew, hasTrips, hasInventory, hasFuelSource, hasFuelSetup, lastActivityDate, fuelPct }: ChatInterfaceProps) {
   const [input, setInput] = useState("");
   const [showTripSheet, setShowTripSheet] = useState(false);
   const [showWatchItemSheet, setShowWatchItemSheet] = useState(false);
@@ -306,6 +309,7 @@ export default function ChatInterface({ boat, engineHours, healthScore, overdueC
   const animDueSoon = useCountUp(dueSoonCount);
   const animInventory = useCountUp(lowCriticalCount > 0 ? lowCriticalCount : lowStockCount > 0 ? lowStockCount : okCount);
   const animEngineHours = useCountUp(engineHours, 1);
+  const animWatchItems = useCountUp(watchItemCount);
   const animHealthScore = useCountUp(healthScore);
 
   const { messages, setMessages, sendMessage, status, error } = useChat({
@@ -403,15 +407,45 @@ export default function ChatInterface({ boat, engineHours, healthScore, overdueC
 
     const recognition = new SpeechRecognition();
     recognition.lang = navigator.language || "en-NZ";
-    recognition.interimResults = false;
+    // Show the words in the message box as they are heard, then send when you stop talking
+    recognition.interimResults = true;
     recognition.maxAlternatives = 1;
+    const prefix = input.trim();
+    let sent = false;
+
+    function resizeBox() {
+      requestAnimationFrame(() => {
+        const el = textareaRef.current;
+        if (!el) return;
+        el.style.height = "auto";
+        el.style.height = el.scrollHeight + "px";
+      });
+    }
 
     recognition.onresult = (e) => {
-      const transcript = e.results[0]?.[0]?.transcript?.trim();
-      if (transcript) sendMessage({ text: transcript });
+      if (sent) return;
+      let heard = "";
+      let allFinal = true;
+      for (let i = 0; i < e.results.length; i++) {
+        heard += e.results[i][0]?.transcript ?? "";
+        if (!e.results[i].isFinal) allFinal = false;
+      }
+      const text = [prefix, heard.trim()].filter(Boolean).join(" ");
+      if (allFinal && heard.trim()) {
+        sent = true;
+        sendMessage({ text });
+        setInput("");
+        if (textareaRef.current) textareaRef.current.style.height = "auto";
+      } else {
+        setInput(text);
+        resizeBox();
+      }
     };
     recognition.onerror = (e) => {
       console.error("Speech recognition error", e.error);
+      setIsRecording(false);
+      const msg = speechErrorMessage(e.error);
+      if (msg) alert(msg);
     };
     recognition.onend = () => {
       setIsRecording(false);
@@ -665,14 +699,14 @@ export default function ChatInterface({ boat, engineHours, healthScore, overdueC
                   <div className="text-xs font-bold uppercase tracking-wide mt-2" style={{ color: "rgba(255,255,255,0.7)", letterSpacing: "0.08em" }}>HEALTHY</div>
                 </Link>
               )}
-              {/* Engine hours */}
+              {/* Watch list items */}
               <Link
-                href="/trips"
+                href="/maintenance?tab=watch"
                 className="rounded-[18px] px-4 py-4 block active:opacity-80"
                 style={{ background: "#FFFFFF", border: "1.5px solid #DBE3EA" }}
               >
-                <div className="font-bold tabular-nums" style={{ fontSize: 32, lineHeight: 1, color: "var(--color-navy-700)", fontVariantNumeric: "tabular-nums" }}>{animEngineHours}</div>
-                <div className="text-xs font-bold uppercase tracking-wide mt-2" style={{ color: "var(--color-navy-mute)", letterSpacing: "0.08em" }}>ENGINE HRS</div>
+                <div className="font-bold tabular-nums" style={{ fontSize: 32, lineHeight: 1, color: "var(--color-navy-700)", fontVariantNumeric: "tabular-nums" }}>{animWatchItems}</div>
+                <div className="text-xs font-bold uppercase tracking-wide mt-2" style={{ color: "var(--color-navy-mute)", letterSpacing: "0.08em" }}>WATCH LIST</div>
               </Link>
             </div>
 
@@ -883,7 +917,7 @@ export default function ChatInterface({ boat, engineHours, healthScore, overdueC
             onChange={handleTextareaChange}
             onKeyDown={handleKeyDown}
             disabled={!isOnline}
-            placeholder={isOnline ? "Ask me anything…" : "AI assistant unavailable offline"}
+            placeholder={!isOnline ? "AI assistant unavailable offline" : isRecording ? "Listening…" : "Ask me anything…"}
             className="flex-1 resize-none rounded-2xl px-4 py-2.5 text-sm focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
             style={{
               minHeight: "40px",

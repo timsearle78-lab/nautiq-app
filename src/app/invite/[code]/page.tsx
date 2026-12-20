@@ -23,11 +23,8 @@ export default function AcceptInvitePage() {
         return;
       }
 
-      const { data: invite, error } = await supabase
-        .from("boat_invites")
-        .select("id, boat_id, used_at, expires_at, boats(name)")
-        .eq("code", code)
-        .single();
+      const { data: rows, error } = await supabase.rpc("get_invite_by_code", { p_code: code });
+      const invite = (rows as { boat_name: string | null; used_at: string | null; expires_at: string }[] | null)?.[0];
 
       if (error || !invite) {
         setErrorMsg("This invite link is invalid or has expired.");
@@ -47,8 +44,7 @@ export default function AcceptInvitePage() {
         return;
       }
 
-      const boat = invite.boats as unknown as { name: string } | null;
-      setBoatName(boat?.name ?? "this boat");
+      setBoatName(invite.boat_name ?? "this boat");
       setStatus("confirm");
     }
     check();

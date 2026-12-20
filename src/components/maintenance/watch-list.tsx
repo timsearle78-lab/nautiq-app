@@ -5,6 +5,7 @@ import { Eye, Plus } from "lucide-react";
 import WatchItemCard, { type WatchItem } from "./watch-item-card";
 import AddWatchItemSheet from "./add-watch-item-sheet";
 import ResolveWatchItemSheet from "./resolve-watch-item-sheet";
+import EditWatchItemSheet from "./edit-watch-item-sheet";
 
 type ComponentOption = { id: string; name: string };
 type InventoryOption = { id: string; name: string; quantity: number; unit: string | null };
@@ -16,10 +17,20 @@ interface Props {
   inventoryOptions: InventoryOption[];
 }
 
+// Most urgent target first; items with no target last. Newest first within each target.
+const TARGET_ORDER: Record<string, number> = { this_week: 0, this_month: 1, soon: 2, future: 3 };
+function byTarget(a: WatchItem, b: WatchItem) {
+  const ta = TARGET_ORDER[a.target_period ?? ""] ?? 4;
+  const tb = TARGET_ORDER[b.target_period ?? ""] ?? 4;
+  if (ta !== tb) return ta - tb;
+  return (b.created_at ?? "").localeCompare(a.created_at ?? "");
+}
+
 export default function WatchList({ boatId, initialItems, components, inventoryOptions }: Props) {
   const [items, setItems] = useState<WatchItem[]>(initialItems);
   const [showAdd, setShowAdd] = useState(false);
   const [resolveItem, setResolveItem] = useState<WatchItem | null>(null);
+  const [editItem, setEditItem] = useState<WatchItem | null>(null);
 
   function handleDeleted(id: string) {
     setItems((prev) => prev.filter((i) => i.id !== id));
@@ -33,6 +44,11 @@ export default function WatchList({ boatId, initialItems, components, inventoryO
 
   function handleResolved() {
     setResolveItem(null);
+    window.location.reload();
+  }
+
+  function handleEdited() {
+    setEditItem(null);
     window.location.reload();
   }
 
@@ -71,7 +87,7 @@ export default function WatchList({ boatId, initialItems, components, inventoryO
         </button>
       ) : (
         <div className="space-y-3">
-          {items.map((item) => (
+          {[...items].sort(byTarget).map((item) => (
             <WatchItemCard
               key={item.id}
               item={item}
@@ -81,6 +97,7 @@ export default function WatchList({ boatId, initialItems, components, inventoryO
               onResolved={handleResolved}
               onDeleted={() => handleDeleted(item.id)}
               onMarkDone={(i) => setResolveItem(i)}
+              onEdit={(i) => setEditItem(i)}
             />
           ))}
         </div>
@@ -92,6 +109,15 @@ export default function WatchList({ boatId, initialItems, components, inventoryO
           components={components}
           onClose={() => setShowAdd(false)}
           onSaved={handleSaved}
+        />
+      )}
+
+      {editItem && (
+        <EditWatchItemSheet
+          item={editItem}
+          components={components}
+          onClose={() => setEditItem(null)}
+          onSaved={handleEdited}
         />
       )}
 

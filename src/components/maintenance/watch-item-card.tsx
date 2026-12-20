@@ -2,7 +2,8 @@
 
 import { useActionState, useState } from "react";
 import Image from "next/image";
-import { Eye, CheckCircle, Trash2, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { Eye, CheckCircle, Trash2, ChevronLeft, ChevronRight, X, Pencil } from "lucide-react";
+import SwipeRow from "@/components/ui/swipe-row";
 import { deleteWatchItem } from "@/app/(app)/maintenance/watch-items/actions";
 
 type ComponentOption = { id: string; name: string };
@@ -16,6 +17,14 @@ export type WatchItem = {
   component_id: string | null;
   component_name: string | null;
   created_at: string;
+  target_period: string | null;
+};
+
+const TARGET_PERIOD_LABELS: Record<string, { label: string; color: string; bg: string }> = {
+  this_week: { label: "This week", color: "#B45309", bg: "#FEF3C7" },
+  this_month: { label: "This month", color: "#0369A1", bg: "#E0F2FE" },
+  soon: { label: "Soon", color: "#6D28D9", bg: "#EDE9FE" },
+  future: { label: "Future", color: "#374151", bg: "#F3F4F6" },
 };
 
 interface Props {
@@ -26,6 +35,7 @@ interface Props {
   onResolved: () => void;
   onDeleted: () => void;
   onMarkDone: (item: WatchItem) => void;
+  onEdit: (item: WatchItem) => void;
 }
 
 function daysAgo(isoDate: string) {
@@ -35,7 +45,7 @@ function daysAgo(isoDate: string) {
   return `${d}d ago`;
 }
 
-export default function WatchItemCard({ item, boatId, onDeleted, onMarkDone }: Props) {
+export default function WatchItemCard({ item, boatId, onDeleted, onMarkDone, onEdit }: Props) {
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -62,6 +72,7 @@ export default function WatchItemCard({ item, boatId, onDeleted, onMarkDone }: P
 
   return (
     <>
+      <SwipeRow className="rounded-[18px]">
       <div className="rounded-[18px] overflow-hidden" style={{ background: "#FFFFFF", border: "1.5px solid #DBE3EA" }}>
         {/* Header */}
         <div className="px-4 pt-4 pb-3 flex items-start justify-between gap-3">
@@ -72,12 +83,64 @@ export default function WatchItemCard({ item, boatId, onDeleted, onMarkDone }: P
               {item.component_name && (
                 <p className="text-xs text-slate-500 mt-0.5">{item.component_name}</p>
               )}
+              {item.target_period && TARGET_PERIOD_LABELS[item.target_period] && (
+                <span
+                  className="inline-block mt-1.5 rounded-full px-2 py-0.5 text-xs font-semibold"
+                  style={{
+                    color: TARGET_PERIOD_LABELS[item.target_period].color,
+                    background: TARGET_PERIOD_LABELS[item.target_period].bg,
+                  }}
+                >
+                  {TARGET_PERIOD_LABELS[item.target_period].label}
+                </span>
+              )}
               {item.notes && (
                 <p className="text-sm text-slate-600 mt-1 leading-relaxed">{item.notes}</p>
               )}
             </div>
           </div>
-          <span className="text-xs text-slate-400 flex-shrink-0 mt-0.5">{daysAgo(item.created_at)}</span>
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="text-xs text-slate-400 mr-1">{daysAgo(item.created_at)}</span>
+            <button
+              type="button"
+              onClick={() => onEdit(item)}
+              className="tap-target rounded-xl text-slate-400 transition hover:bg-ocean-50 hover:text-ocean-600 active:bg-ocean-50"
+              aria-label="Edit watch item"
+              data-swipe-action="edit"
+            >
+              <Pencil size={18} />
+            </button>
+            {confirmDelete ? (
+              <form action={deleteAction} className="flex items-center gap-2">
+                <input type="hidden" name="id" value={item.id} />
+                <span className="text-xs text-slate-500">Delete?</span>
+                <button
+                  type="submit"
+                  disabled={deletesPending}
+                  className="tap-confirm rounded-xl bg-red-600 font-semibold text-white transition hover:bg-red-700 disabled:opacity-60"
+                >
+                  {deletesPending ? "…" : "Yes"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmDelete(false)}
+                  className="tap-confirm rounded-xl border border-slate-200 font-medium text-slate-600 transition hover:bg-slate-50"
+                >
+                  No
+                </button>
+              </form>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(true)}
+                className="tap-target rounded-xl text-slate-400 transition hover:bg-red-50 hover:text-red-500 active:bg-red-50"
+                aria-label="Delete watch item"
+                data-swipe-action="delete"
+              >
+                <Trash2 size={18} />
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Photos */}
@@ -109,37 +172,9 @@ export default function WatchItemCard({ item, boatId, onDeleted, onMarkDone }: P
             <CheckCircle size={14} />
             Mark done
           </button>
-
-          {confirmDelete ? (
-            <form action={deleteAction} className="flex items-center gap-2">
-              <input type="hidden" name="id" value={item.id} />
-              <button
-                type="submit"
-                disabled={deletesPending}
-                className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-100 disabled:opacity-50"
-              >
-                {deletesPending ? "Deleting…" : "Confirm delete"}
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirmDelete(false)}
-                className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600 transition hover:bg-slate-50"
-              >
-                Cancel
-              </button>
-            </form>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setConfirmDelete(true)}
-              className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600 transition hover:bg-slate-50"
-            >
-              <Trash2 size={14} />
-              Delete
-            </button>
-          )}
         </div>
       </div>
+      </SwipeRow>
 
       {/* Lightbox */}
       {lightboxIdx !== null && (

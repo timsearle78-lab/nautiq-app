@@ -49,6 +49,7 @@ export function AddInventoryItemForm({
             last_checked: String(fd.get("last_checked") ?? "") || null,
             notes: String(fd.get("notes") ?? "") || null,
             is_critical: fd.get("is_critical") === "on",
+            cost: String(fd.get("cost") ?? "") || null,
           },
         });
         refreshPendingCount();
@@ -122,6 +123,15 @@ export function AddInventoryItemForm({
               <option value="bottle">bottle</option>
             </select>
           </div>
+        </div>
+
+        <div>
+          <label className="mb-1.5 block text-sm font-medium text-slate-700">Cost (optional)</label>
+          <div className="relative">
+            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">$</span>
+            <input name="cost" type="number" min="0" step="0.01" inputMode="decimal" className={`${inputCls} pl-7`} placeholder="Total paid for this stock" />
+          </div>
+          <p className="mt-1 text-xs text-slate-400">Adds to the cost tracker as a parts cost</p>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">

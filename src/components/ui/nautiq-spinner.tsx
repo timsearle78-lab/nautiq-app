@@ -1,24 +1,53 @@
-import NautiqLogo from "@/components/ui/nautiq-logo";
-
 export default function NautiqSpinner({
-  size = 48,
+  size = 96,
   overlay = false,
 }: {
   size?: number;
   overlay?: boolean;
 }) {
+  const thickness = Math.max(4, Math.round(size * 0.07));
+
   const spinner = (
-    <div className="flex flex-col items-center justify-center gap-3">
+    <div style={{ position: "relative", width: size, height: size }}>
+      {/* Faint amber track */}
       <div
-        className="rounded-full flex items-center justify-center animate-spin"
         style={{
-          width: size,
-          height: size,
-          background: "#0B2942",
-          animationDuration: "1s",
+          position: "absolute",
+          inset: 0,
+          borderRadius: "50%",
+          border: `${thickness}px solid rgba(251,191,36,0.2)`,
+        }}
+      />
+      {/* Amber spinning arc */}
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          borderRadius: "50%",
+          border: `${thickness}px solid transparent`,
+          borderTopColor: "#FBBF24",
+          borderRightColor: "#FBBF24",
+          animationName: "spin",
+          animationDuration: "0.85s",
+          animationTimingFunction: "linear",
+          animationIterationCount: "infinite",
+        }}
+      />
+      {/* App icon — clipped to circle, matches splash screen */}
+      <div
+        style={{
+          position: "absolute",
+          inset: thickness + 2,
+          borderRadius: "50%",
+          overflow: "hidden",
         }}
       >
-        <NautiqLogo size={Math.round(size * 0.5)} variant="icon" dark />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/icon-512.png"
+          alt=""
+          style={{ width: "100%", height: "100%", objectFit: "cover" }}
+        />
       </div>
     </div>
   );
@@ -26,7 +55,7 @@ export default function NautiqSpinner({
   if (!overlay) return spinner;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-white/70 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center">
       {spinner}
     </div>
   );

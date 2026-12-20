@@ -1,11 +1,12 @@
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { recordAudit } from "@/lib/audit";
+import { cleanCrew, parsePob } from "@/lib/crew";
 
 export async function POST(req: Request) {
   const body = await req.json();
   const { boatId, started_at, ended_at, engine_hours_delta, fuel_added_litres, notes, source, raw_input,
-          start_latitude, start_longitude, end_latitude, end_longitude } = body;
+          start_latitude, start_longitude, end_latitude, end_longitude, crew, pob } = body;
 
   const supabase = await createClient();
   const {
@@ -47,6 +48,8 @@ export async function POST(req: Request) {
     start_longitude: start_longitude ?? null,
     end_latitude: end_latitude ?? null,
     end_longitude: end_longitude ?? null,
+    crew: cleanCrew(crew),
+    pob: parsePob(pob),
   }).select("id").single();
 
   if (error) return Response.json({ error: error.message }, { status: 500 });

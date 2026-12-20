@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Mic } from "lucide-react";
+import { speechErrorMessage } from "@/lib/speech-errors";
 
 interface VoiceTextareaProps {
   value: string;
@@ -34,13 +35,21 @@ export default function VoiceTextarea({
     }
     const r = new SR();
     r.lang = navigator.language || "en-NZ";
-    r.interimResults = false;
+    // Show the words in the box as they are heard
+    r.interimResults = true;
     r.maxAlternatives = 1;
+    const prefix = value.trim();
     r.onresult = (e) => {
-      const transcript = e.results[0]?.[0]?.transcript?.trim() ?? "";
-      if (transcript) onChange(value ? `${value} ${transcript}` : transcript);
+      let heard = "";
+      for (let i = 0; i < e.results.length; i++) heard += e.results[i][0]?.transcript ?? "";
+      heard = heard.trim();
+      if (heard) onChange(prefix ? `${prefix} ${heard}` : heard);
     };
-    r.onerror = () => setIsRecording(false);
+    r.onerror = (e) => {
+      setIsRecording(false);
+      const msg = speechErrorMessage(e.error);
+      if (msg) alert(msg);
+    };
     r.onend = () => setIsRecording(false);
     r.start();
     recognitionRef.current = r;
@@ -53,7 +62,7 @@ export default function VoiceTextarea({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         rows={rows}
-        placeholder={placeholder}
+        placeholder={isRecording ? "Listening…" : placeholder}
         className={`w-full rounded-xl border border-slate-200 px-4 py-3 pr-11 text-base focus:border-ocean-500 focus:outline-none resize-none ${className}`}
       />
       <button

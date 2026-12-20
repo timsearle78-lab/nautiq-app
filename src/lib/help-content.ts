@@ -44,7 +44,7 @@ If you've forgotten your password at the sign-in screen, tap "Forgot password?" 
 
 To edit an existing boat:
 1. Go to Profile → Settings.
-2. Find your boat in the list and tap the "Edit" button next to it.
+2. Find your boat in the list and tap the pencil button next to it.
 3. A slide-up form opens where you can update any of these:
    - Name (required)
    - Type: Motorboat, Keeler Yacht, Trailer Yacht, Catamaran, RIB, Other
@@ -57,7 +57,7 @@ To edit an existing boat:
    - Engine meter reading (hours): your starting engine meter total — NautIQ adds logged trip hours on top of this to calculate your running cumulative total
    - Boat photo: tap "Upload photo" to add a circular avatar image (JPG, PNG or WebP)
    - Boat description (optional): free-text field — describe your boat in plain English (builder, year, engine make/model, sails, electronics, any quirks). The AI reads this in every conversation to give better advice.
-4. Tap "Save changes."
+4. Changes save automatically a moment after you stop typing — a small "Saved" note appears at the top. Tap "Done" (or the X) to save anything outstanding and close.
 
 The edit form also lets you manage crew and systems for that boat — scroll down past the form to find Co-owners and Systems sections.
 
@@ -94,6 +94,8 @@ Automatic fuel estimation: If you leave the Fuel field blank but enter engine ho
 Trip photos: You can attach up to 3 photos to any trip when logging it — tap Camera to take a photo or Choose to select from your device (including multiple images at once from your gallery). HEIC photos from iPhone are supported. Photos appear as small thumbnails on the trip in the Trips list; tap any thumbnail to view it full size.
 
 Races from NautIQ-Race: After a race, tap "Send to NautIQ" on the race app's after-race screen. Your phone's browser opens a "Log race" page in NautIQ (sign in if asked) showing the result, legs and a sketch of your track. Check the boat, crew, engine hours (0 if you sailed off the mooring) and notes, then tap "Save race as trip". The trip shows a Race badge, the distance sailed, the elapsed and corrected time, the crew and the track. Sending the same race twice won't log it twice.
+
+Crew and POB: When logging or editing a trip, the Crew section shows names of people who've sailed on this boat before — tap a name to add them, or type a first name and tap Add for someone new (they'll appear as a choice next time). Tap the X on a name to remove it. POB (people on board) is a number; it fills in automatically as crew + 1 (you) until you change it yourself. Crew and POB show under each trip in the Trips list.
 
 To edit or delete a trip: Go to the Trips page, find the trip in the list, and tap the pencil icon to edit it. You can change the dates, times, engine hours, fuel, and notes. Tap the bin icon to delete a trip.`,
   },
@@ -139,6 +141,8 @@ Maintenance gap suggestions: When you open the Home screen, NautIQ checks your c
     title: "Using the Watch List",
     content: `The Watch List is on the Maintenance page. It's for tracking anything that needs attention but isn't a full maintenance job yet — wear and tear, something to keep an eye on, a reminder to sort something later.
 
+The Home screen dashboard shows a Watch List tile with your current open item count. Tap it to jump straight to the Watch List in Maintenance. The tile turns amber when you have open items.
+
 To add a watch item:
 1. Go to the Maintenance page and tap "Add" in the Watch List section, OR
 2. Tap "Watch item" in the Quick Actions menu (☰ icon, top left), OR
@@ -149,6 +153,7 @@ You can also log a marina or anchorage visit directly from the Home screen using
 Fill in:
 - What needs attention (required) — e.g. "Safety line lashing wearing thin"
 - Component (optional) — link it to a specific component on your boat
+- Target period (optional) — choose how urgently you want to fix it: This week, This month, Soon, or Future. The period appears as a coloured badge on the watch item card.
 - Notes (optional) — any extra detail
 - Photos (optional) — up to 3 photos; tap Camera to take one or Choose to pick from your library
 
@@ -157,6 +162,10 @@ When you're ready to deal with it:
 2. A maintenance log form opens, pre-filled with the watch item's title and component.
 3. Add the date, work done, engine hours, and any notes.
 4. Tap "Mark done & log maintenance" — the watch item is resolved and a maintenance record is created.
+
+To edit a watch item (update its title, component, or notes), tap "Edit" on the card.
+
+The watch list is sorted by target: This week first, then This month, Soon and Future, with items that have no target last (newest first within each).
 
 To remove a watch item without logging maintenance, tap "Delete."`,
   },
@@ -188,7 +197,7 @@ Each component has a service interval (time-based and/or engine-hour-based). Nau
     title: "How to set up email notifications",
     content: `NautIQ can send you email alerts about your boat's maintenance status. Configure these in Profile → Settings → Notifications.
 
-Notification email: by default, alerts go to your account email. Enter a different address here if you want notifications sent elsewhere.
+Notification email: alerts always go to the email you sign in with. To use a different address, change your account email.
 
 Boat health summary: choose how often you receive a health digest email.
 - Daily (when issues exist): sent each day you have overdue or due-soon components, or inventory problems.
@@ -250,13 +259,19 @@ To adjust stock (used or restocked a part):
 - You can also say to the AI: "I used 2 oil filters" or "I bought a new impeller."
 - Tap "Restock item" or "Used item" below the chat box for a quick shortcut.
 
+Recording what an item cost: When you add a new item, fill in the optional "Cost" field with what you paid for that stock. It is saved as the item's starting stock and appears in the Cost tracker as a parts cost. When you restock later, enter the cost in the cost box next to "+ Add".
+
 Linking items to components: When an inventory item is linked to a component, low stock increases the component's risk score — so you'll be reminded to restock before you need to service it.
 
 Expiry dates: You can record an expiry date on any inventory item (e.g. flares, first aid supplies, epoxy, fuel treatment). Items expiring within 90 days show an amber "Exp. Xd" badge; expired items show a red "Expired" badge. The Inventory page shows an "Expiring soon" tile so you can see at a glance how many items need attention. Expired and near-expired critical items also increase your boat's health risk score.
 
 To edit an inventory item: Tap the pencil icon next to an item in the list, or tap the item name to open its detail page and edit all fields there.
 
-Photos: You can attach up to 3 photos to any inventory item — useful for showing the part, its location on the boat, or a label with the part number. On the item's edit page, scroll down to the Photos section. Tap "Upload" to select an image from your device, or tap "Camera" to take a new photo. Tap any thumbnail to view it full size. To remove a photo, hover over the thumbnail and tap the X, or open it full size and tap "Remove".`,
+Photos: You can attach up to 3 photos to any inventory item — useful for showing the part, its location on the boat, or a label with the part number. On the item's edit page, the photo upload section appears near the top, right below the Name field. Tap "Upload" to select an image from your device, or tap "Camera" to take a new photo. Tap any thumbnail to view it full size. To remove a photo, hover over the thumbnail and tap the X, or open it full size and tap "Remove".
+
+Importing from files: If you already keep an inventory list, or the boat came with equipment lists or manuals, tap "Import" at the top of the Inventory page (or "Import from a spreadsheet or document" in the Add sheet). Choose up to 5 files: Excel (.xlsx), CSV, PDF, Word (.docx) or photos of a list, up to 30 MB each. Tap "Find items" and the AI reads them and lists every on-board item it finds, with quantity, unit, category, critical flag, expiry date, storage location and linked component where it can tell. Check the list, edit anything that's wrong (tap the details line to see more fields), untick anything you don't want, then tap "Import". Items that look like ones you already have are flagged and unticked. Older .xls and .doc files need saving as .xlsx/.docx or PDF first. Uploaded files are deleted once they've been read.
+
+Finding items: Use the search box at the top of the inventory list — results filter as you type and match the item name, category, manufacturer, part number, storage location, notes or linked component. Tap the X to clear it. Items marked critical are listed first under a Critical heading; everything else is listed under General, alphabetically.`,
   },
   {
     id: "best-practices",
@@ -317,7 +332,7 @@ You can also email a maintenance note to log@nautiq.cloud and NautIQ will parse 
   {
     id: "chat",
     title: "How to use the AI assistant",
-    content: `The Home screen is your AI assistant. You can type or speak to it — tap the microphone button to use your voice.
+    content: `The Home screen is your AI assistant. You can type or speak to it — tap the microphone button to use your voice. Your words appear in the message box as you speak, and the message sends when you stop talking.
 
 Things you can ask or say:
 - "What maintenance is due?" → shows overdue and upcoming service items.
@@ -348,7 +363,7 @@ To reset the conversation, open the ☰ menu and tap "New chat". This clears the
 
 The assistant only helps with questions about your boat, maintenance, inventory, trips, and the NautIQ app. Off-topic questions will be politely declined.
 
-Voice notes: Every notes field in the app has a microphone button — tap it to dictate your notes hands-free.
+Voice notes: Every notes field in the app has a microphone button — tap it to dictate your notes hands-free. The text appears as it's heard, so you can see what's been captured.
 
 When the AI is processing your request, a spinning NautIQ logo will appear so you know it's working.`,
   },
@@ -390,7 +405,7 @@ Home screen dashboard tiles: The four tiles next to the gauge on the Home screen
 - "Critical low" (red) or "Stock low" (amber): shown instead of the healthy count when inventory items drop below their minimum stock level. Critical items are highlighted in red.
 - "Engine hrs": total engine hours logged.
 
-The "Needs attention" list below the gauge shows individual overdue or due-soon maintenance items (tap to open the component) and any low-stock inventory items (tap to open the inventory item). If everything is fine, a green "All clear" banner is shown.`,
+The "Needs attention" list below the gauge shows individual overdue or due-soon maintenance items, most urgent first: overdue items, then due soon, each ordered by how far past their service interval they are (tap to open the component) and any low-stock inventory items (tap to open the inventory item). If everything is fine, a green "All clear" banner is shown.`,
   },
   {
     id: "navigation",
@@ -403,7 +418,11 @@ What's New: When NautIQ releases new features, a notification card appears at th
 
 Page loading: When the app is loading a new page or saving a record, a spinning NautIQ logo will appear in the centre of the screen so you know it's working.
 
-Bottom navigation: The five tabs at the bottom of the screen take you to Home, Trips, Maintain, Inventory, and Profile. The Profile tab gives access to settings, the boat report, and this help guide.`,
+Bottom navigation: The five tabs at the bottom of the screen take you to Home, Trips, Maintain, Inventory, and Profile. The Profile tab gives access to settings, the boat report, and this help guide.
+
+Edit and delete in lists: Every list shows a pencil button to edit a row and a bin button to delete it (where you have permission). On a phone you can also swipe a row to the right to edit it, or to the left to delete it — this works for trips, the watch list, inventory, components, the maintenance timeline, boats, systems and co-owners. Delete always asks you to confirm (deleting a boat asks you to type its name).
+
+Auto-save: When you edit something that already exists — an inventory item, a component, a watch list item, your boat's details or your notification settings — changes save by themselves about a second after you stop typing (choices like drop-downs and tick boxes save straight away). A small "Saved" note appears briefly; it doesn't flash on every keystroke. Tap "Done" to save straight away and close or go back. If a required field is empty you'll see "Not saved — fill in the required fields", and if the connection drops you'll see a Retry link. Adding something new, logging a trip and logging maintenance still use their own Add or Save buttons.`,
   },
   {
     id: "checkins",
@@ -478,7 +497,7 @@ OVERVIEW: NautIQ has 5 sections — Home/Chat (AI assistant), Trips (engine hour
 
 GETTING STARTED: After creating your boat, the Home screen shows prompt cards if you haven't logged a trip or added inventory yet. Tap "Log a trip" or "Add items" on those cards to get started, or dismiss them with the X. Once you've completed the action, the card won't appear again.
 
-BOAT SETUP: First-time wizard asks for name, type, propulsion, hull design, hull material, and an optional free-text description — then creates systems and components automatically. Edit boat specs in Profile → Settings → tap "Edit" on any boat — the slide-up form lets you update name, type, propulsion, hull design, hull material, dimensions (length/beam/draft), photo, fuel consumption rate (L/hr), tank capacity (litres), engine meter reading (starting hours total), and description. BOAT PHOTO IN HEADER: When a boat photo is set, it appears as a small circle avatar next to the boat name in the top-right of the app header. Add or change the photo in Profile → Settings → Edit boat → Photo. ENGINE METER READING: Set this in Settings → Your boats → Edit → "Engine meter reading" field. Enter your current engine meter (odometer) total — NautIQ adds all logged trip hours on top of this to calculate the running cumulative total used when logging trips in "Engine meter" mode. Crew (co-owners) and systems are also managed from the same edit form, further down the page. Add more boats via the "Add boat" button in the Your boats section header. Switch boats via the top-right selector. To delete a boat, tap the red trash icon next to it in Settings → Your boats, then type the boat name to confirm — removes all data and cannot be undone. Boat specs and description refine component suggestions and AI advice.
+BOAT SETUP: First-time wizard asks for name, type, propulsion, hull design, hull material, and an optional free-text description — then creates systems and components automatically. Edit boat specs in Profile → Settings → tap the pencil icon on any boat — the slide-up form lets you update name, type, propulsion, hull design, hull material, dimensions (length/beam/draft), photo, fuel consumption rate (L/hr), tank capacity (litres), engine meter reading (starting hours total), and description. BOAT PHOTO IN HEADER: When a boat photo is set, it appears as a small circle avatar next to the boat name in the top-right of the app header. Add or change the photo in Profile → Settings → Edit boat → Photo. ENGINE METER READING: Set this in Settings → Your boats → Edit → "Engine meter reading" field. Enter your current engine meter (odometer) total — NautIQ adds all logged trip hours on top of this to calculate the running cumulative total used when logging trips in "Engine meter" mode. Crew (co-owners) and systems are also managed from the same edit form, further down the page. Add more boats via the "Add boat" button in the Your boats section header. Switch boats via the top-right selector. To delete a boat, tap the red trash icon next to it in Settings → Your boats, then type the boat name to confirm — removes all data and cannot be undone. Boat specs and description refine component suggestions and AI advice.
 
 SYSTEMS: Manage systems (groups of components) inside the boat edit form. Go to Profile → Settings → Your boats → tap "Edit" on the boat → scroll to the Systems section at the bottom. Add a system by typing its name and tapping "Add." Delete a system using the trash icon next to it.
 
@@ -502,15 +521,15 @@ MAINTENANCE: Each component has a time/engine-hour service interval. NautIQ uses
 
 COMPONENTS & SYSTEMS: Components = individual parts needing service (engine, impeller, life jackets…). Systems = groups (Engine, Safety, Electrical…). Add/edit from Maintain tab. Delete from Danger Zone on component page. When adding a component the System field is a combobox — pick an existing system or type a new name and tap "Add as new system" to create it. NautIQ warns you if a similar name already exists (e.g. plural match) so you don't create a duplicate.
 
-INVENTORY: The inventory is the on-board register — record everything on the boat: spare parts, safety equipment (EPIRB, PLB, VHF, life jackets, flares, fire extinguishers), tools, consumables, and any other gear. Add items via "+ Add item" or camera "Scan item" on Home. BULK ADD: Tap "+ Add" on the Inventory page, then tap "Switch to bulk add" at the top of the sheet — a spreadsheet-style table appears where you can enter multiple items at once (name, category, qty, unit, expiry, last checked, critical flag); only rows with a name are saved. Adjust stock by saying "I used X" or "I bought X" to the AI, or via the Restock item / Used item chips, or from the item's page. Link items to components so low stock raises the risk score. Set an expiry date on items like flares, fire extinguishers, first aid supplies, or fuel treatment — items expiring within 90 days show an amber badge; expired items show red. The "Expiring soon" tile on the Inventory page shows the count at a glance. Expired critical items increase the boat health risk score. LAST CHECKED DATE: Each inventory item has a "Last checked" date field — record when you last physically inspected the item. If a critical item hasn't been checked in 90+ days (or a non-critical item in 365+ days), a stale badge appears in the inventory list as a reminder. Photos: Each inventory item can have up to 3 photos. Open the item's edit page (tap the pencil icon) and scroll to Photos — tap "Upload" to choose an image from your device or "Camera" to take a photo. Tap a thumbnail to view full size. Remove a photo with the X on the thumbnail or the Remove button in full-size view.
+INVENTORY: The inventory is the on-board register — record everything on the boat: spare parts, safety equipment (EPIRB, PLB, VHF, life jackets, flares, fire extinguishers), tools, consumables, and any other gear. Add items via "+ Add item" or camera "Scan item" on Home. SEARCH & SECTIONS: The Inventory list has a search box that filters as you type across name, category, manufacturer, part number, storage location, notes and linked component. Critical items appear first under a "Critical" heading, the rest under "General", each sorted A–Z. BULK ADD: Tap "+ Add" on the Inventory page, then tap "Switch to bulk add" at the top of the sheet — a spreadsheet-style table appears where you can enter multiple items at once (name, category, qty, unit, expiry, last checked, critical flag); only rows with a name are saved. Adjust stock by saying "I used X" or "I bought X" to the AI, or via the Restock item / Used item chips, or from the item's page. Link items to components so low stock raises the risk score. Set an expiry date on items like flares, fire extinguishers, first aid supplies, or fuel treatment — items expiring within 90 days show an amber badge; expired items show red. The "Expiring soon" tile on the Inventory page shows the count at a glance. Expired critical items increase the boat health risk score. LAST CHECKED DATE: Each inventory item has a "Last checked" date field — record when you last physically inspected the item. If a critical item hasn't been checked in 90+ days (or a non-critical item in 365+ days), a stale badge appears in the inventory list as a reminder. Photos: Each inventory item can have up to 3 photos. Open the item's edit page (tap the pencil icon) and scroll to Photos — tap "Upload" to choose an image from your device or "Camera" to take a photo. Tap a thumbnail to view full size. Remove a photo with the X on the thumbnail or the Remove button in full-size view.
 
 INVENTORY & MAINTENANCE BEST PRACTICES: Use a SEPARATE inventory item for each physically distinct item that has its own location or expiry date (e.g. three fire extinguishers in different locations = three records, each with its own expiry). Use a SINGLE item with higher quantity for identical interchangeable parts stored together (e.g. 3 alternator belts in the spares locker = one record, qty 3, min qty 1). Use a consistent category (e.g. "Safety") to group related items. Create a MAINTENANCE COMPONENT for every recurring inspection task, not just physical parts — e.g. "Fire extinguisher check" in the Safety system with a 12-month interval. Link the extinguisher inventory items to that component so low stock raises the risk score automatically. Log a maintenance record every time you carry out the check — fill in date, work done, and notes for a permanent inspection history. Other inspection components to set up: life jacket inspection (annual), EPIRB check (annual), bilge pump test (3 months), flare check (annual — link flare inventory with expiry dates).
 
 BOAT REPORT / PDF: Say "download a boat report" or "send me a PDF summary" to generate and download a full PDF of health, maintenance schedule, inventory, and recent trips. Also available from Profile tab → "Download Boat Report."
 
-NOTIFICATIONS: Configure in Profile → Settings → Notifications. Options: (1) Notification email — defaults to your login email; enter another address to redirect alerts. (2) Boat health summary — Off / Daily / Weekly; emails only sent while issues exist. Weekly mode shows a day-of-week picker. (3) Overdue maintenance alerts — checkbox; sends an email when a component goes overdue, at most once per component per 7 days. (4) Unsubscribe from all emails — tick this to stop all NautIQ emails immediately; untick to re-subscribe at any time. Tap "Save preferences" to save. Use "Check now" to trigger an immediate check (sends emails if issues found).
+NOTIFICATIONS: Configure in Profile → Settings → Notifications. Options: (1) Notification email — always the login email (shown read-only); it can't be redirected to another address. (2) Boat health summary — Off / Daily / Weekly; emails only sent while issues exist. Weekly mode shows a day-of-week picker. (3) Overdue maintenance alerts — checkbox; sends an email when a component goes overdue, at most once per component per 7 days. (4) Unsubscribe from all emails — tick this to stop all NautIQ emails immediately; untick to re-subscribe at any time. Tap "Save preferences" to save. Use "Check now" to trigger an immediate check (sends emails if issues found).
 
-HEALTH SCORE: 0–100. Drops as components go overdue, inventory items run low, or items expire. Shown on the Home screen and in the header. Tap the score to open the Boat Health page — it explains exactly why the score is what it is, lists overdue maintenance, due-soon items, and inventory issues, and gives a specific recommendation for each item to restore the score to 100. The Home screen shows four tiles: "Maint. overdue" (red), "Due soon" (amber), an inventory tile ("Critical low" in red or "Spares low" in amber when stock is low, else "Healthy" in green), and "Engine hrs". A "Needs attention" list below the gauge shows individual overdue/due-soon maintenance items and low-stock inventory items; tap any row to go to that component or inventory item.
+HEALTH SCORE: 0–100. Drops as components go overdue, inventory items run low, or items expire. Shown on the Home screen and in the header. Tap the score to open the Boat Health page — it explains exactly why the score is what it is, lists overdue maintenance, due-soon items, and inventory issues, and gives a specific recommendation for each item to restore the score to 100. The Home screen shows four tiles: "Maint. overdue" (red), "Due soon" (amber), an inventory tile ("Critical low" in red or "Spares low" in amber when stock is low, else "Healthy" in green), and "Engine hrs". A "Needs attention" list below the gauge shows individual overdue/due-soon maintenance items (most urgent first: overdue, then due soon, by risk) and low-stock inventory items; tap any row to go to that component or inventory item.
 
 VOICE: Every notes field has a mic button. The main mic button on Home sends voice messages to the AI.
 
@@ -518,17 +537,17 @@ CHAT RESET: Open the ☰ menu (top left) and tap "New chat" to clear the current
 
 SCOPE: Only answer questions about this boat, maintenance, trips, inventory, and the NautIQ app. For anything else reply: "Sorry, I can only help with questions about your boat and the NautIQ app."
 
-NAVIGATION: Scroll-to-top button appears at the bottom centre of the screen on any long page after scrolling down. What's New card appears in chat when new features are released.
+HOURS FORMAT: All engine hours, trip times and hours since service are displayed as days, hours and minutes (e.g. 14h 54m, or 1d 6h 30m for 30.5 hours; a day is 24 hours). When entering hours in a form you can still type decimals (e.g. 2.5 = 2h 30m). STATUS TILES: On the Maintenance page, tapping Total, Overdue, Due soon or Healthy shows just the components with that status (the watch list and timeline are hidden while focused). Timeline tiles (Overdue, Due soon, Planned, Unknown) filter the predictive timeline. On Inventory, tapping Missing, Low, Stocked or Expiring filters the list. A navy "Showing …" bar with a "Show all" button appears while filtered; tap it, or tap the active tile again, to reset. WATCH LIST FROM CHAT: Tell the assistant something to keep an eye on or do later (e.g. "add a watch list item to replace the woolies on the mainsail soon", "remind me to check the rig this month") and it drafts a watch list item card — check the title, component, timing (This week / This month / Soon / Future) and notes, then tap "Add to watch list". The assistant only drafts a maintenance record when you tell it about work you have already done. NAVIGATION: Scroll-to-top button appears at the bottom centre of the screen on any long page after scrolling down. SWIPE ACTIONS: On touch screens, swipe a row right to edit or left to delete in Trips, Watch List, Inventory, Components, the Maintenance timeline (edit only), Settings → Your boats, Systems and Co-owners (remove). Delete always asks for confirmation. Components and inventory items can be deleted directly from their lists with the bin icon. The pencil and trash buttons on each row do the same thing and are sized for easy tapping. INVENTORY IMPORT FROM FILES: Inventory page → "Import" (or Add → "Import from a spreadsheet or document"). Upload up to 5 files (.xlsx, .csv, .pdf, .docx, or photos of a list; 30 MB each; old .xls/.doc must be re-saved). The AI extracts each on-board item (name, quantity, unit, category, critical, expiry, location, component, manufacturer, part number, notes). Review the list, edit or untick items (existing items are flagged and unticked), then tap "Import N items". Files are deleted after reading. CREW AND POB ON TRIPS: The Log trip and Edit trip forms have a Crew section — tap previous crew names to add them, or type a first name and tap Add for a new person (saved names are offered next time). POB (people on board, including the skipper) is a number field that defaults to crew + 1 until edited. Both are shown on each trip in the Trips list. WATCH LIST ORDER: The watch list is sorted by target period — This week, This month, Soon, Future, then items with no target (newest first within each). VOICE INPUT: Tap the microphone in the chat bar (or in a notes box) and speak — the words appear in the box as they are heard, with "Listening…" shown while it waits. In chat the message sends automatically when you stop talking; tap the red stop button to finish early. In notes boxes the text is added to whatever is already there. AUTO-SAVE: Editing an existing inventory item, component, watch list item, boat (Settings → Your boats → pencil) or notification settings saves automatically about a second after typing stops (drop-downs, tick boxes and radio buttons save immediately); a small "Saved" note appears briefly. Tap "Done" to save immediately and close/go back. Photos added to a watch item upload straight away. "Not saved — fill in the required fields" means a required field (e.g. name) is empty. Creating new records, logging trips and logging or editing maintenance records still use explicit buttons. What's New card appears in chat when new features are released.
 
 SIGN IN: On the login page there is a "Stay signed in on this device" toggle (on by default). When enabled, your session persists across browser closes so you don't need to log in each time. Turn it off on shared or public devices.
 
 RESET PASSWORD: Forgotten your password? On the sign-in screen tap "Forgot password?" and enter your email — a 6-digit code is sent to your inbox. Enter the code and your new password on the next screen and tap "Update password." You can also reset from inside the app: Profile → Settings → Account → Reset password — same 6-digit code flow.
 
-COST TRACKING: Add a cost when logging maintenance (the "Cost" field in the log form or chat draft card) or when restocking inventory (the "Cost paid" field in the restock card). All costs are visible in Profile → Cost tracker, which shows total spend by year, broken down into maintenance vs parts. Useful for understanding total cost of ownership and for resale documentation.
+COST TRACKING: Add a cost when logging maintenance (the "Cost" field in the log form or chat draft card) or when adding a new inventory item (the optional "Cost" field in the Add item form) or restocking inventory (the cost box next to "+ Add" on the item's page, or the "Cost paid" field in the restock card). All costs are visible in Profile → Cost tracker, which shows total spend by year, broken down into maintenance vs parts. Useful for understanding total cost of ownership and for resale documentation.
 
 WELCOME GREETING / PBA: Each time you open the Home screen, your personal boat assistant (PBA) greets you with a personalised summary — recent activity, health status, trip encouragement, and maintenance reminders. The card can be dismissed. You can also ask "give me an update", "how's my boat doing", or "what's new" at any time in chat to get the same personalised briefing.
 
-WATCH LIST: The Watch List on the Maintenance page is for tracking things that need attention but aren't a full maintenance job yet — e.g. wear and tear, something to keep an eye on, or a reminder to sort something later. To add a watch item: open the Maintenance page and tap "Add" in the Watch List section, or tap Watch item in the Quick Actions menu (☰, top left), or tap the "Watch list" shortcut on the Home screen. Fill in a title (required), optionally pick a component, add notes, and attach up to 3 photos. When you're ready to resolve a watch item, tap "Mark done" on the card — a log maintenance form opens pre-filled with the watch item's title and component, so you can add details and save it as a proper maintenance log entry. The watch item is then marked resolved and disappears from the list. To remove a watch item without logging maintenance, tap "Delete."
+WATCH LIST: The Watch List on the Maintenance page is for tracking things that need attention but aren't a full maintenance job yet — e.g. wear and tear, something to keep an eye on, or a reminder to sort something later. To add a watch item: open the Maintenance page and tap "Add" in the Watch List section, or tap Watch item in the Quick Actions menu (☰, top left), or tap the "Watch list" shortcut on the Home screen. Fill in a title (required), optionally pick a component, set a target period (This week / This month / Soon / Future — shown as a coloured badge on the card), add notes, and attach up to 3 photos. When you're ready to resolve a watch item, tap "Mark done" on the card — a log maintenance form opens pre-filled with the watch item's title and component, so you can add details and save it as a proper maintenance log entry. The watch item is then marked resolved and disappears from the list. To remove a watch item without logging maintenance, tap "Delete."
 
 BOAT VISITS / CHECK-INS: Even if you don't take a trip, you should log a visit when you go to check on your boat. Tap the green "Log visit" shortcut button on the Home screen (below the assistant prompt), or open the Quick Actions menu (☰ icon, top left) and tap "Log Visit." Enter the date and an optional note. Regular visits prevent the health score from dropping due to inactivity — the score decreases if your boat hasn't been visited, used, or serviced in 30+ days. The Home screen shows "Last visit: Xd ago" in the health panel so you can see at a glance when you were last aboard.
 
