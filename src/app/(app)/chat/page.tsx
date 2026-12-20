@@ -101,8 +101,13 @@ export default async function ChatPage() {
   const dueSoonCount = healthComponents.filter((r) => normalizeStatus(r.status) === "due_soon").length;
   const okCount = healthComponents.filter((r) => normalizeStatus(r.status) === "ok").length;
 
+  // Most urgent first: overdue before due soon, then highest risk score.
   const urgent = healthComponents
     .filter((r) => normalizeStatus(r.status) === "overdue" || normalizeStatus(r.status) === "due_soon")
+    .sort((a, b) => {
+      const rank = (r: typeof a) => (normalizeStatus(r.status) === "overdue" ? 0 : 1);
+      return rank(a) - rank(b) || (b.risk_score ?? 0) - (a.risk_score ?? 0);
+    })
     .map((r) => ({ component_id: r.component_id, component_name: r.component_name, system_name: r.system_name, predicted_due_date: null, status: normalizeStatus(r.status) as "overdue" | "due_soon" }));
 
   return (

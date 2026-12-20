@@ -12,6 +12,7 @@ export const CHANGELOG: Release[] = [
     features: [
       "Inventory fix — when you tap Update to add, use or set stock, the new amount and status now show straight away without reloading the page",
       "Add item now has an optional Cost field — what you paid goes straight into the Cost tracker as a parts cost",
+      "Home page Needs attention list now shows the most urgent items first — overdue, then due soon, ordered by how far past their service interval they are",
       "The floating Top button now hides when you reach the bottom of a page, so it no longer covers the last item's buttons",
     ],
   },

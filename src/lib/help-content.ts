@@ -405,7 +405,7 @@ Home screen dashboard tiles: The four tiles next to the gauge on the Home screen
 - "Critical low" (red) or "Stock low" (amber): shown instead of the healthy count when inventory items drop below their minimum stock level. Critical items are highlighted in red.
 - "Engine hrs": total engine hours logged.
 
-The "Needs attention" list below the gauge shows individual overdue or due-soon maintenance items (tap to open the component) and any low-stock inventory items (tap to open the inventory item). If everything is fine, a green "All clear" banner is shown.`,
+The "Needs attention" list below the gauge shows individual overdue or due-soon maintenance items, most urgent first: overdue items, then due soon, each ordered by how far past their service interval they are (tap to open the component) and any low-stock inventory items (tap to open the inventory item). If everything is fine, a green "All clear" banner is shown.`,
   },
   {
     id: "navigation",
@@ -529,7 +529,7 @@ BOAT REPORT / PDF: Say "download a boat report" or "send me a PDF summary" to ge
 
 NOTIFICATIONS: Configure in Profile → Settings → Notifications. Options: (1) Notification email — always the login email (shown read-only); it can't be redirected to another address. (2) Boat health summary — Off / Daily / Weekly; emails only sent while issues exist. Weekly mode shows a day-of-week picker. (3) Overdue maintenance alerts — checkbox; sends an email when a component goes overdue, at most once per component per 7 days. (4) Unsubscribe from all emails — tick this to stop all NautIQ emails immediately; untick to re-subscribe at any time. Tap "Save preferences" to save. Use "Check now" to trigger an immediate check (sends emails if issues found).
 
-HEALTH SCORE: 0–100. Drops as components go overdue, inventory items run low, or items expire. Shown on the Home screen and in the header. Tap the score to open the Boat Health page — it explains exactly why the score is what it is, lists overdue maintenance, due-soon items, and inventory issues, and gives a specific recommendation for each item to restore the score to 100. The Home screen shows four tiles: "Maint. overdue" (red), "Due soon" (amber), an inventory tile ("Critical low" in red or "Spares low" in amber when stock is low, else "Healthy" in green), and "Engine hrs". A "Needs attention" list below the gauge shows individual overdue/due-soon maintenance items and low-stock inventory items; tap any row to go to that component or inventory item.
+HEALTH SCORE: 0–100. Drops as components go overdue, inventory items run low, or items expire. Shown on the Home screen and in the header. Tap the score to open the Boat Health page — it explains exactly why the score is what it is, lists overdue maintenance, due-soon items, and inventory issues, and gives a specific recommendation for each item to restore the score to 100. The Home screen shows four tiles: "Maint. overdue" (red), "Due soon" (amber), an inventory tile ("Critical low" in red or "Spares low" in amber when stock is low, else "Healthy" in green), and "Engine hrs". A "Needs attention" list below the gauge shows individual overdue/due-soon maintenance items (most urgent first: overdue, then due soon, by risk) and low-stock inventory items; tap any row to go to that component or inventory item.
 
 VOICE: Every notes field has a mic button. The main mic button on Home sends voice messages to the AI.
 
