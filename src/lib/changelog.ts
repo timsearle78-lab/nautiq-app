@@ -7,6 +7,14 @@ export type Release = {
 // Add new entries at the TOP. The first entry is always treated as the latest.
 export const CHANGELOG: Release[] = [
   {
+    date: "2026-12-20",
+    label: "December 2026 update",
+    features: [
+      "Inventory fix — when you tap Update to add, use or set stock, the new amount and status now show straight away without reloading the page",
+      "The floating Top button now hides when you reach the bottom of a page, so it no longer covers the last item's buttons",
+    ],
+  },
+  {
     date: "2026-12-19",
     label: "December 2026 update",
     features: [

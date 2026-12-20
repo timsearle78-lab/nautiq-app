@@ -31,11 +31,8 @@ async function stock(page: Page, mode: "Add" | "Use" | "Set", qty: number) {
   await r.getByRole("combobox").last().selectOption(mode);
   const qtyBox = r.getByRole("spinbutton").first();
   await qtyBox.fill(String(qty));
-  // The floating "Top" button can sit over the last row's Update button on a phone
-  // (see ScrollToTop), so submit from the quantity box instead of tapping Update.
-  await qtyBox.press("Enter");
+  await r.getByRole("button", { name: "Update" }).click();
   await expect(r.getByText("Updated")).toBeVisible({ timeout: 20_000 });
-  // Known bug: the list keeps the old quantity until reload (see the test.fail below)
   await open(page, "/inventory");
 }
 
@@ -75,12 +72,11 @@ test("add and set stock", async ({ page }) => {
 });
 
 test("stock change shows without reloading", async ({ page }) => {
-  test.fail(true, "Known bug: StockAdjustForm saves but the list keeps the old quantity until the page reloads");
   await open(page, "/inventory");
   const r = row(page);
   await r.getByRole("combobox").last().selectOption("Add");
   await r.getByRole("spinbutton").first().fill("1");
-  await r.getByRole("spinbutton").first().press("Enter");
+  await r.getByRole("button", { name: "Update" }).click();
   await expect(r).toContainText(/(?<!\d)11 ea/, { timeout: 10_000 });
   // Keep later tests on 10
   await open(page, "/inventory");

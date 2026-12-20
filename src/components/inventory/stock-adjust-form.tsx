@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import SaveSuccessBanner from "@/components/ui/save-success-banner";
 
 export function StockAdjustForm({
@@ -10,6 +11,7 @@ export function StockAdjustForm({
   boatId: string;
   inventoryItemId: string;
 }) {
+  const router = useRouter();
   const [txType, setTxType] = useState("add");
   const [qty, setQty] = useState("1");
   const [cost, setCost] = useState("");
@@ -40,6 +42,8 @@ export function StockAdjustForm({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Failed");
       setSuccess("Updated");
+      // Re-render the list so the new quantity and status show straight away
+      router.refresh();
       setQty("1");
       setCost("");
       setTimeout(() => setSuccess(null), 2000);
