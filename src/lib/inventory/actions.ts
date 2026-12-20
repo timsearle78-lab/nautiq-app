@@ -41,6 +41,7 @@ export async function createInventoryItem(
     const last_checked = String(formData.get("last_checked") ?? "").trim() || null;
     const is_critical = formData.get("is_critical") === "on";
     const is_fuel_source = formData.get("is_fuel_source") === "on";
+    const cost = parseOptionalNumber(formData.get("cost"));
 
     if (!boat_id) return { error: "Boat is required." };
     if (!name) return { error: "Item name is required." };
@@ -48,6 +49,7 @@ export async function createInventoryItem(
     if (minimum_quantity != null && minimum_quantity < 0) {
       return { error: "Minimum quantity cannot be negative." };
     }
+    if (cost != null && cost < 0) return { error: "Cost cannot be negative." };
 
     if (is_fuel_source) {
       await supabase
@@ -56,7 +58,7 @@ export async function createInventoryItem(
         .eq("boat_id", boat_id);
     }
 
-    const { error } = await supabase.from("inventory_items").insert({
+    const { data: created, error } = await supabase.from("inventory_items").insert({
       user_id: user.id,
       boat_id,
       component_id,
@@ -73,10 +75,24 @@ export async function createInventoryItem(
       last_checked,
       is_critical,
       is_fuel_source,
-    });
+    }).select("id").single();
 
     if (error) {
       return { error: error.message };
+    }
+
+    // Record the starting stock (and what it cost) so it shows in the item
+    // history and the cost tracker.
+    if (created && (quantity > 0 || cost != null)) {
+      await supabase.from("inventory_transactions").insert({
+        inventory_item_id: created.id,
+        transaction_type: "add",
+        quantity_delta: quantity,
+        notes: "Initial stock",
+        cost,
+        user_id: user.id,
+        boat_id,
+      });
     }
 
     recordAudit({ userId: user.id, boatId: boat_id, action: "inventory.created", entityType: "inventory_item", metadata: { name } });

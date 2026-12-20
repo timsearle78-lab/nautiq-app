@@ -259,6 +259,8 @@ To adjust stock (used or restocked a part):
 - You can also say to the AI: "I used 2 oil filters" or "I bought a new impeller."
 - Tap "Restock item" or "Used item" below the chat box for a quick shortcut.
 
+Recording what an item cost: When you add a new item, fill in the optional "Cost" field with what you paid for that stock. It is saved as the item's starting stock and appears in the Cost tracker as a parts cost. When you restock later, enter the cost in the cost box next to "+ Add".
+
 Linking items to components: When an inventory item is linked to a component, low stock increases the component's risk score — so you'll be reminded to restock before you need to service it.
 
 Expiry dates: You can record an expiry date on any inventory item (e.g. flares, first aid supplies, epoxy, fuel treatment). Items expiring within 90 days show an amber "Exp. Xd" badge; expired items show a red "Expired" badge. The Inventory page shows an "Expiring soon" tile so you can see at a glance how many items need attention. Expired and near-expired critical items also increase your boat's health risk score.
@@ -541,7 +543,7 @@ SIGN IN: On the login page there is a "Stay signed in on this device" toggle (on
 
 RESET PASSWORD: Forgotten your password? On the sign-in screen tap "Forgot password?" and enter your email — a 6-digit code is sent to your inbox. Enter the code and your new password on the next screen and tap "Update password." You can also reset from inside the app: Profile → Settings → Account → Reset password — same 6-digit code flow.
 
-COST TRACKING: Add a cost when logging maintenance (the "Cost" field in the log form or chat draft card) or when restocking inventory (the "Cost paid" field in the restock card). All costs are visible in Profile → Cost tracker, which shows total spend by year, broken down into maintenance vs parts. Useful for understanding total cost of ownership and for resale documentation.
+COST TRACKING: Add a cost when logging maintenance (the "Cost" field in the log form or chat draft card) or when adding a new inventory item (the optional "Cost" field in the Add item form) or restocking inventory (the cost box next to "+ Add" on the item's page, or the "Cost paid" field in the restock card). All costs are visible in Profile → Cost tracker, which shows total spend by year, broken down into maintenance vs parts. Useful for understanding total cost of ownership and for resale documentation.
 
 WELCOME GREETING / PBA: Each time you open the Home screen, your personal boat assistant (PBA) greets you with a personalised summary — recent activity, health status, trip encouragement, and maintenance reminders. The card can be dismissed. You can also ask "give me an update", "how's my boat doing", or "what's new" at any time in chat to get the same personalised briefing.
 
