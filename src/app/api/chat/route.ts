@@ -6,6 +6,7 @@ import { generateTripDraftFromAI } from "@/lib/ai/generateTripDraft";
 import { getBoatHealth } from "@/lib/components/health";
 import { HELP_SYSTEM_PROMPT } from "@/lib/help-content";
 import { rateLimit, getClientIp, tooManyRequests } from "@/lib/rate-limit";
+import { filterInventory } from "@/lib/inventory/search";
 
 export const maxDuration = 60;
 
@@ -107,9 +108,9 @@ TOOL SELECTION RULES — follow these exactly (only for data/action requests, no
 
 5. UPCOMING MAINTENANCE: "what do I need to do", "what's due", "what maintenance is coming up" → call getUpcomingMaintenance.
 
-6. PAST MAINTENANCE: If the owner asks what maintenance they HAVE DONE, recently completed, or their maintenance history (e.g. "what maintenance have I done", "show maintenance history", "what have I serviced", "what did I fix") → call getMaintenanceHistory. Do NOT call getTripHistory for these.
+6. PAST MAINTENANCE: If the owner asks what maintenance they HAVE DONE, recently completed, or their maintenance history (e.g. "what maintenance have I done", "show maintenance history", "what have I serviced", "what did I fix") → call getMaintenanceHistory. Do NOT call getTripHistory for these. For a question about one job or part ("when did I last change the impeller", "how much did the antifoul cost", "when was the engine last serviced") → call getMaintenanceHistory with search set to that part or job, then answer directly in one or two sentences (date, engine hours, cost, vendor as relevant).
 
-7. INVENTORY QUESTIONS: "show my inventory", "what spares do I have" → call getInventoryStatus.
+7. INVENTORY QUESTIONS: To see everything ("show my inventory", "what spares do I have") → call getInventoryStatus with no search. For a question about a particular item or kind of item ("how many lifejackets do I have", "where are the flares", "do I have a spare impeller", "when do my flares expire") → call getInventoryStatus with search set to that item (singular, e.g. "lifejacket"), then answer the question directly in one or two sentences: the total count with units, where they are stored, and any that are low, missing or expiring soon. Add up the quantities when several items match (e.g. "Lifejackets — adult" and "Lifejackets — child"). If nothing matches, say so plainly and offer to add it.
 
 8. BOAT HEALTH: General health questions → call getBoatSummary.
 
@@ -201,16 +202,21 @@ The UI renders tool results as formatted cards automatically — do NOT add any 
         },
 
         getInventoryStatus: {
-          description: "Check spare parts inventory, especially low or missing items",
+          description:
+            "Look up the boat's inventory. For a question about a particular item or kind of item (\"how many lifejackets\", \"where are the flares\", \"do I have a spare impeller\") ALWAYS pass `search` so only the matching items come back. Call with no search only when the owner asks to see the whole inventory.",
           inputSchema: zodSchema(
             z.object({
-              lowStockOnly: z.boolean().optional(),
+              search: z
+                .string()
+                .optional()
+                .describe("Item or kind of item to look for, e.g. \"lifejacket\", \"flares\", \"impeller\". Matched against name, category, storage location and notes."),
+              lowStockOnly: z.boolean().optional().describe("Only items at or below their minimum quantity"),
             })
           ),
-          execute: async ({ lowStockOnly = false }: { lowStockOnly?: boolean }) => {
+          execute: async ({ search, lowStockOnly = false }: { search?: string; lowStockOnly?: boolean }) => {
             const { data } = await supabase
               .from("inventory_items")
-              .select("id, name, category, quantity, minimum_quantity, is_critical")
+              .select("id, name, category, quantity, minimum_quantity, unit, storage_location, notes, expiry_date, is_critical")
               .eq("boat_id", boatId)
               .order("name");
 
@@ -220,20 +226,26 @@ The UI renders tool results as formatted cards automatically — do NOT add any 
               category: string;
               quantity: number;
               minimum_quantity: number;
+              unit: string | null;
+              storage_location: string | null;
+              notes: string | null;
+              expiry_date: string | null;
               is_critical: boolean;
             };
 
-            const items = (data ?? []) as InvItem[];
-            const filtered = lowStockOnly
-              ? items.filter((i) => i.quantity <= i.minimum_quantity)
-              : items;
+            let items = (data ?? []) as InvItem[];
+            if (lowStockOnly) items = items.filter((i) => i.quantity <= i.minimum_quantity);
+            if (search && search.trim()) items = filterInventory(items, search);
 
-            return filtered.map((i) => ({
+            return items.map((i) => ({
               id: i.id,
               name: i.name,
               category: i.category,
               quantity: i.quantity,
               minimum_quantity: i.minimum_quantity,
+              unit: i.unit,
+              location: i.storage_location,
+              expiry_date: i.expiry_date,
               status: i.quantity === 0 ? "missing" : i.quantity <= i.minimum_quantity ? "low" : "ok",
               isCritical: i.is_critical,
             }));
@@ -456,19 +468,21 @@ The UI renders tool results as formatted cards automatically — do NOT add any 
         },
 
         getMaintenanceHistory: {
-          description: "Get recent maintenance records — what work has been done on the boat",
+          description:
+            "Get maintenance records — what work has been done on the boat. For a question about a particular job or part (\"when did I last change the impeller\", \"what did the antifoul cost\") pass `search` so only matching records come back.",
           inputSchema: zodSchema(
             z.object({
+              search: z.string().optional().describe("Component or job to look for, e.g. \"impeller\", \"antifoul\", \"oil change\""),
               limit: z.number().optional().describe("Number of records to return, default 10"),
             })
           ),
-          execute: async ({ limit: n = 10 }: { limit?: number }) => {
+          execute: async ({ search, limit: n = 10 }: { search?: string; limit?: number }) => {
             const { data } = await supabase
               .from("maintenance_events")
-              .select("id, performed_at, work_done, vendor, engine_hours_at_service, notes, component:components(name)")
+              .select("id, performed_at, work_done, vendor, engine_hours_at_service, notes, cost, component:components(name)")
               .eq("boat_id", boatId)
               .order("performed_at", { ascending: false, nullsFirst: false })
-              .limit(n);
+              .limit(search ? 500 : n);
 
             type EventRow = {
               id: string;
@@ -477,10 +491,11 @@ The UI renders tool results as formatted cards automatically — do NOT add any 
               vendor: string | null;
               engine_hours_at_service: number | null;
               notes: string | null;
+              cost: number | null;
               component: { name: string }[] | null;
             };
 
-            return ((data ?? []) as EventRow[]).map((e) => ({
+            const rows = ((data ?? []) as EventRow[]).map((e) => ({
               id: e.id,
               performedAt: e.performed_at,
               workDone: e.work_done,
@@ -488,7 +503,17 @@ The UI renders tool results as formatted cards automatically — do NOT add any 
               vendor: e.vendor,
               engineHours: e.engine_hours_at_service,
               notes: e.notes,
+              cost: e.cost,
             }));
+            if (!search || !search.trim()) return rows;
+            // Reuse the inventory matcher: component name + work done count as the "name".
+            const hits = new Set(
+              filterInventory(
+                rows.map((r) => ({ id: r.id, name: `${r.component ?? ""} ${r.workDone ?? ""}`, notes: r.notes })),
+                search,
+              ).map((r) => r.id),
+            );
+            return rows.filter((r) => hits.has(r.id)).slice(0, n);
           },
         },
 
