@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { OfflineSyncProvider } from "@/components/providers/offline-sync-provider";
 import OfflineBanner from "@/components/ui/offline-banner";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import PreviewMarker, { IS_PREVIEW } from "@/components/ui/preview-marker";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -13,7 +14,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "NautIQ",
+  title: IS_PREVIEW ? "PREVIEW · NautIQ" : "NautIQ",
   description: "Intelligent boat ownership platform",
   manifest: "/manifest.json",
   appleWebApp: {
@@ -58,6 +59,7 @@ export default function RootLayout({
             {children}
           </OfflineSyncProvider>
         </ThemeProvider>
+        <PreviewMarker />
         <SpeedInsights />
         <script
           dangerouslySetInnerHTML={{

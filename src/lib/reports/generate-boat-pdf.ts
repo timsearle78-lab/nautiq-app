@@ -1,6 +1,6 @@
 // Client-side only — uses jspdf + jspdf-autotable
 import { formatDate } from "@/lib/format-date";
-import { formatHours } from "@/lib/format-hours";
+import { formatHours, roundHours } from "@/lib/format-hours";
 
 // ── V2 palette ────────────────────────────────────────────────────────────────
 const NAVY   = "#0B2942";
@@ -145,7 +145,7 @@ export async function generateBoatPdf(): Promise<void> {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
   doc.setTextColor(...rgb(MUTED));
-  const subtitle = [data.boat.type, `${formatHours(data.engineHours)} engine hours`]
+  const subtitle = [data.boat.type, `${roundHours(data.engineHours)} engine hours`]
     .filter(Boolean).join("  ·  ");
   doc.text(subtitle, margin, y);
   y += 10;

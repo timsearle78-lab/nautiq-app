@@ -104,19 +104,14 @@ function formatDate(iso: string | null) {
   return new Date(iso).toLocaleDateString("en-NZ", { day: "numeric", month: "short", year: "numeric" });
 }
 
-// Decimal hours → "1d 6h 30m" (mirrors src/lib/format-hours.ts)
+// Decimal hours → whole hours, e.g. "1,240h" (mirrors src/lib/format-hours.ts)
 function formatHours(hours: number | null): string {
   if (hours == null || !Number.isFinite(hours)) return "—";
-  const total = Math.round(Math.abs(hours) * 60);
-  if (total === 0) return "0h";
-  const d = Math.floor(total / 1440);
-  const h = Math.floor((total % 1440) / 60);
-  const m = total % 60;
-  const parts: string[] = [];
-  if (d) parts.push(`${d.toLocaleString("en-NZ")}d`);
-  if (h) parts.push(`${h}h`);
-  if (m) parts.push(`${m}m`);
-  return (hours < 0 ? "-" : "") + parts.join(" ");
+  const abs = Math.abs(hours);
+  if (abs === 0) return "0h";
+  const sign = hours < 0 ? "-" : "";
+  if (abs < 0.5) return `${sign}<1h`;
+  return `${sign}${Math.round(abs).toLocaleString("en-NZ")}h`;
 }
 
 function scoreColor(score: number) {

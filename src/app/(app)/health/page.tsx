@@ -10,7 +10,7 @@ import { AlertTriangle, CheckCircle, Clock, HelpCircle, Package, ShieldAlert } f
 import { HealthGauge } from "@/components/ui/health-gauge";
 import { formatDate } from "@/lib/format-date";
 import { normalizeStatus } from "@/lib/component-status";
-import { formatHours } from "@/lib/format-hours";
+import { formatHours, roundHours } from "@/lib/format-hours";
 
 type BoatRow = { id: string; name: string; type: string | null; fuel_tank_litres: number | null };
 
@@ -178,7 +178,7 @@ export default async function HealthPage() {
         <div className="flex items-center justify-between gap-3">
           <div>
             <h1 style={{ fontSize: 28, fontWeight: 800, color: "#FFFFFF", lineHeight: 1.1 }}>Boat Health</h1>
-            <p style={{ fontSize: 13, color: "rgba(255,255,255,0.5)", marginTop: 4 }}>{boat.name} · {formatHours(engineHours)} engine hours</p>
+            <p style={{ fontSize: 13, color: "rgba(255,255,255,0.5)", marginTop: 4 }}>{boat.name} · {roundHours(engineHours)} engine hours</p>
           </div>
         </div>
       </div>
