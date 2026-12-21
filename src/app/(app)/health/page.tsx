@@ -168,7 +168,7 @@ export default async function HealthPage() {
     scoreReasons.push("Unlinked inventory items need attention");
   }
   if (penalties.watchItemCount > 0) {
-    scoreReasons.push(`${penalties.watchItemCount} watch item${penalties.watchItemCount !== 1 ? "s" : ""} left unresolved`);
+    scoreReasons.push(`${penalties.watchItemCount} watch item${penalties.watchItemCount !== 1 ? "s" : ""} left unresolved for more than a week`);
   }
 
   return (

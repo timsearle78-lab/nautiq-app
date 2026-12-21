@@ -566,7 +566,7 @@ The UI renders tool results as formatted cards automatically — do NOT add any 
               const healthScore = Math.max(0, Math.round(100 - avgRisk - pen2.inactivity - pen2.inventory - pen2.watchItems));
               const overdueCount = hc2.filter((c) => c.status === "overdue").length;
               const dueSoonCount = hc2.filter((c) => c.status === "due soon").length;
-              const unresolvedWatchCount = pen2.watchItemCount;
+              const unresolvedWatchCount = pen2.watchItemOpenCount;
 
               const recentTrips = tripsRes.data ?? [];
               const recentMaintenance = maintenanceRes.data ?? [];
