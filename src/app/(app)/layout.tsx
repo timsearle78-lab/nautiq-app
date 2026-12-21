@@ -6,6 +6,7 @@ import AppHeader from "@/components/nav/app-header";
 import BottomNav from "@/components/nav/bottom-nav";
 import DesktopSidebar from "@/components/nav/desktop-sidebar";
 import DesktopShortcuts from "@/components/nav/desktop-shortcuts";
+import DesktopFirstMate from "@/components/chat/desktop-firstmate";
 import ScrollToTop from "@/components/ui/scroll-to-top";
 import GlobalActionsMenu from "@/components/nav/global-actions-menu";
 import { ImpersonationBanner } from "@/components/admin/impersonation-banner";
@@ -78,11 +79,17 @@ export default async function AppLayout({
           targetId={impersonationInfo?.targetId}
         />
         <TrialNoticeBar plan={subData?.plan ?? "expired"} trialEndsAt={subData?.trial_ends_at ?? null} />
-        <main className="flex-1 overflow-y-auto pb-16 lg:pb-0 w-full">
-          <div className="desk-wrap lg:p-6">
-            {children}
-          </div>
-        </main>
+        <div className="flex flex-1 min-h-0">
+          <main className="flex-1 min-w-0 overflow-y-auto pb-16 lg:pb-0 w-full">
+            <div className="desk-wrap lg:p-6">
+              {children}
+            </div>
+          </main>
+          {/* Desktop: NautIQ FirstMate stays open on the right of every page */}
+          <aside className="hidden lg:block w-[340px] xl:w-[400px] 2xl:w-[440px] shrink-0 py-6 pr-6">
+            <DesktopFirstMate boatId={boatId} />
+          </aside>
+        </div>
       </div>
       <ScrollToTop />
       <GlobalActionsMenu boatId={boatId} />

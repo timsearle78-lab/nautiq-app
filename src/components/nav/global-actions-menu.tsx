@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useIsDesktop } from "@/hooks/use-is-desktop";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import { X, ScanLine, PackagePlus, PackageMinus, Plus, DollarSign, Anchor, Eye } from "lucide-react";
@@ -20,7 +21,9 @@ type InventoryOption = { id: string; name: string; quantity: number; unit: strin
 export default function GlobalActionsMenu({ boatId }: GlobalActionsMenuProps) {
   const router = useRouter();
   const pathname = usePathname();
-  const isChat = pathname === "/" || pathname === "/chat";
+  const isDesktop = useIsDesktop();
+  // On desktop FirstMate is open on every page, so chat actions never need to go to Home first.
+  const isChat = pathname === "/" || pathname === "/chat" || isDesktop;
 
   const [open, setOpen] = useState(false);
   const [showTrip, setShowTrip] = useState(false);

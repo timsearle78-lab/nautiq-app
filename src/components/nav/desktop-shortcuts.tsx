@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import { usePathname, useRouter } from "next/navigation";
 
 function typingInField(t: EventTarget | null) {
   const el = t as HTMLElement | null;
@@ -32,8 +31,6 @@ function closeTopDrawer(): boolean {
  *   T  log a trip      M  log maintenance      /  ask the assistant      Esc  close a drawer
  */
 export default function DesktopShortcuts() {
-  const router = useRouter();
-  const pathname = usePathname();
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -53,13 +50,13 @@ export default function DesktopShortcuts() {
         window.dispatchEvent(new CustomEvent("nautiq:open-log-maintenance"));
       } else if (e.key === "/") {
         e.preventDefault();
-        if (pathname === "/chat" || pathname === "/") window.dispatchEvent(new CustomEvent("nautiq:focus-chat"));
-        else { sessionStorage.setItem("nautiq_focus_chat", "1"); router.push("/chat"); }
+        // FirstMate is open beside every desktop page
+        window.dispatchEvent(new CustomEvent("nautiq:focus-chat"));
       }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [pathname, router]);
+  }, []);
 
   return null;
 }

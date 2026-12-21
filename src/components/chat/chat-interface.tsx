@@ -69,6 +69,11 @@ interface ChatInterfaceProps {
   hasFuelSetup: boolean;
   lastActivityDate: string | null;
   fuelPct?: number | null;
+  /**
+   * "panel" = only the FirstMate conversation (the desktop right-hand column in the app layout).
+   * Otherwise the Home page picks its own view: the phone layout, or on desktop just the dashboard.
+   */
+  mode?: "panel";
 }
 
 function useCountUp(target: number, decimals = 0, duration = 650) {
@@ -278,7 +283,7 @@ function HealthBanner({ healthScore, overdueCount, dueSoonCount, okCount, urgent
   );
 }
 
-export default function ChatInterface({ boat, engineHours, watchItemCount, healthScore, overdueCount, dueSoonCount, okCount, urgentItems, components, inventoryItems, missingSuggestions, pendingDrafts: initialDrafts, pendingTripDrafts: initialTripDrafts, initialPurchaseDrafts, hideGreeting, hideWhatsNew, hasTrips, hasInventory, hasFuelSource, hasFuelSetup, lastActivityDate, fuelPct }: ChatInterfaceProps) {
+export default function ChatInterface({ boat, engineHours, watchItemCount, healthScore, overdueCount, dueSoonCount, okCount, urgentItems, components, inventoryItems, missingSuggestions, pendingDrafts: initialDrafts, pendingTripDrafts: initialTripDrafts, initialPurchaseDrafts, hideGreeting, hideWhatsNew, hasTrips, hasInventory, hasFuelSource, hasFuelSetup, lastActivityDate, fuelPct, mode }: ChatInterfaceProps) {
   const [input, setInput] = useState("");
   const [showTripSheet, setShowTripSheet] = useState(false);
   const [showWatchItemSheet, setShowWatchItemSheet] = useState(false);
@@ -328,6 +333,10 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
   const isLoading = status === "streaming" || status === "submitted";
   const isOnline = useOnlineStatus();
   const isDesktop = useIsDesktop();
+  // phone: health + chat on one screen (unchanged). dashboard: desktop Home, the chat lives in the
+  // layout's FirstMate column instead. panel: that FirstMate column.
+  const view: "phone" | "dashboard" | "panel" = mode === "panel" ? "panel" : isDesktop ? "dashboard" : "phone";
+  const ownsChat = view !== "dashboard";
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -335,13 +344,15 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
 
   // Reset chat from global menu
   useEffect(() => {
+    if (!ownsChat) return;
     const reset = () => setMessages([]);
     window.addEventListener("nautiq:reset-chat", reset);
     return () => window.removeEventListener("nautiq:reset-chat", reset);
-  }, [setMessages]);
+  }, [setMessages, ownsChat]);
 
   // Desktop "/" shortcut focuses the assistant box
   useEffect(() => {
+    if (!ownsChat) return;
     const focus = () => textareaRef.current?.focus();
     window.addEventListener("nautiq:focus-chat", focus);
     if (sessionStorage.getItem("nautiq_focus_chat")) {
@@ -349,10 +360,11 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
       setTimeout(focus, 50);
     }
     return () => window.removeEventListener("nautiq:focus-chat", focus);
-  }, []);
+  }, [ownsChat]);
 
   // Handle actions triggered by navigation from another page
   useEffect(() => {
+    if (!ownsChat) return;
     const action = sessionStorage.getItem("nautiq_pending_action");
     if (!action) return;
     sessionStorage.removeItem("nautiq_pending_action");
@@ -365,7 +377,7 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
     }, 400);
     return () => clearTimeout(timer);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [ownsChat]);
 
   // Keep a stable ref to sendMessage so event handlers never go stale
   const sendMessageRef = useRef(sendMessage);
@@ -373,6 +385,7 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
 
   // Handle actions dispatched when already on the chat page
   useEffect(() => {
+    if (!ownsChat) return;
     const onRestock = () => sendMessageRef.current({ text: "I just bought some spare parts" });
     const onUsed = () => sendMessageRef.current({ text: "I just used a spare part" });
     const onScan = () => setShowScanPicker(true);
@@ -387,7 +400,7 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
       window.removeEventListener("nautiq:action-scan", onScan);
       window.removeEventListener("nautiq:action-watch-item", onWatchItem);
     };
-  }, []);
+  }, [ownsChat]);
 
   function handleSend() {
     const text = input.trim();
@@ -621,13 +634,19 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
             </div>
   );
 
+  const outerClass =
+    view === "phone"
+      // h-[100dvh] minus AppHeader (h-14=3.5rem) minus BottomNav (h-16=4rem)
+      ? "flex flex-col h-[calc(100dvh-3.5rem-4rem)]"
+      : view === "panel"
+        ? "flex flex-col h-full min-h-0 overflow-hidden rounded-[18px] bg-white"
+        : "flex flex-col";
+
   return (
-    // h-[100dvh] minus AppHeader (h-14=3.5rem) minus BottomNav (h-16=4rem)
-    // Desktop (lg): two columns, dashboard on the left and the assistant panel on the right.
-    <div className="flex flex-col h-[calc(100dvh-3.5rem-4rem)] chat-desk lg:h-full lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-5">
-      {/* Desktop: one navy health band (gauge, headline and count tiles) across both columns */}
-      {isDesktop && isOnline && (
-        <div className="lg:col-span-2">
+    <div className={outerClass} style={view === "panel" ? { border: "1.5px solid #DBE3EA" } : undefined}>
+      {/* Desktop Home: one navy health band with the gauge, headline and count tiles */}
+      {view === "dashboard" && isOnline && (
+        <div className="mb-5">
           <NavyHero
             boat={boat}
             healthScore={animHealthScore as number}
@@ -635,13 +654,14 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
             engineHours={engineHours}
             lastActivityDate={lastActivityDate}
             fuelPct={fuelPct}
-            aside={renderStatTiles("grid grid-cols-4 gap-3 w-[560px] xl:w-[640px] shrink-0 animate-fade-up")}
+            aside={renderStatTiles("grid grid-cols-2 min-[1700px]:grid-cols-4 gap-3 w-[300px] min-[1700px]:w-[600px] shrink-0 animate-fade-up")}
           />
         </div>
       )}
       {scanningInventory && <NautiqSpinner overlay />}
-      {/* Messages / health area */}
-      <div className="flex-1 overflow-y-auto lg:min-h-0">
+      {/* Messages / health area (the FirstMate column has its own) */}
+      {view !== "panel" && (
+      <div className={view === "phone" ? "flex-1 overflow-y-auto" : ""}>
         {!isOnline ? (
           /* Offline state — full-area prominent message */
           <div className="flex flex-col items-center justify-center min-h-full px-6 py-10 text-center">
@@ -720,11 +740,11 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
               Check back when you&apos;re back online for full access.
             </p>
           </div>
-        ) : messages.length === 0 || isDesktop ? (
+        ) : messages.length === 0 || view === "dashboard" ? (
           /* Empty state: navy hero + stats + maintenance (always shown on desktop) */
           <div className="pb-4 space-y-4">
             {/* Navy hero section — always first (desktop shows it as a band across both columns) */}
-            {!isDesktop && <NavyHero
+            {view === "phone" && <NavyHero
               boat={boat}
               healthScore={animHealthScore as number}
               overdueCount={overdueCount}
@@ -767,9 +787,9 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
             {!hideGreeting && hasInventory && !hasFuelSource && <NoFuelSourceCard />}
             {!hideGreeting && hasFuelSource && !hasFuelSetup && <FuelSetupCard />}
             <WhatsNewCard hidden={hideWhatsNew} />
-            {!isDesktop && <GreetingCard boatId={boat.id} hidden={hideGreeting} />}
+            {view === "phone" && <GreetingCard boatId={boat.id} hidden={hideGreeting} />}
 
-            {!isDesktop && renderStatTiles("px-4 grid grid-cols-2 gap-3 animate-fade-up")}
+            {view === "phone" && renderStatTiles("px-4 grid grid-cols-2 gap-3 animate-fade-up")}
 
             {/* Needs attention list — V2 rows with status edges */}
             {(urgentItems.length > 0 || lowStockCount > 0) ? (
@@ -842,8 +862,9 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
               </div>
             )}
 
-            {/* Quick prompts — suggestion chips V2 */}
-            <div className="pt-1 px-4 animate-fade-up lg:hidden" style={{ animationDelay: "360ms" }}>
+            {/* Quick prompts — suggestion chips V2 (desktop has them in the FirstMate column) */}
+            {view === "phone" && (
+            <div className="pt-1 px-4 animate-fade-up" style={{ animationDelay: "360ms" }}>
               <p className="text-xs font-bold uppercase tracking-widest mb-3 text-center" style={{ color: "var(--color-navy-500)", letterSpacing: "0.1em" }}>ASK FIRSTMATE</p>
               <div className="flex flex-wrap gap-2 justify-center">
                 {quickPrompts.map(({ label, text }) => (
@@ -889,6 +910,7 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
                 </button>
               </div>
             </div>
+            )}
           </div>
         ) : (
           /* Active chat: messages only */
@@ -925,10 +947,10 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
           </div>
         )}
       </div>
+      )}
 
-      {/* Desktop assistant panel wraps the conversation and the input bar; on phones the wrapper has no box of its own. */}
-      <div className="contents lg:flex lg:flex-col lg:min-h-0 lg:overflow-hidden lg:rounded-[18px] lg:bg-white" style={isDesktop ? { border: "1.5px solid #DBE3EA" } : undefined}>
-      {isDesktop && (
+      {/* FirstMate column: header, summary, conversation (the input bar follows) */}
+      {view === "panel" && (
         <>
           <div className="flex items-center justify-between px-4 py-3" style={{ borderBottom: "1px solid #DBE3EA" }}>
             <span className="flex items-center gap-2 text-sm font-extrabold" style={{ color: "var(--color-navy-700)" }}>
@@ -973,6 +995,7 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
         </>
       )}
       {/* Input bar */}
+      {ownsChat && (
       <div className="shrink-0 px-3 pt-3 pb-2" style={{ background: "#FFFFFF", borderTop: "1.5px solid #DBE3EA" }}>
         {/* Main input row */}
         <div className="flex items-end gap-2">
@@ -1004,7 +1027,7 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
             onChange={handleTextareaChange}
             onKeyDown={handleKeyDown}
             disabled={!isOnline}
-            placeholder={!isOnline ? "FirstMate unavailable offline" : isRecording ? "Listening…" : isDesktop ? "Ask me anything…  ( / )" : "Ask me anything…"}
+            placeholder={!isOnline ? "FirstMate unavailable offline" : isRecording ? "Listening…" : view === "panel" ? "Ask me anything…  ( / )" : "Ask me anything…"}
             className="flex-1 resize-none rounded-2xl px-4 py-2.5 text-sm focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
             style={{
               minHeight: "40px",
@@ -1090,7 +1113,7 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
           </div>
         )}
       </div>
-      </div>
+      )}
 
       {scanResult && (
         <ScanConfirmSheet
