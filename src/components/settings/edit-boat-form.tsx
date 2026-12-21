@@ -193,7 +193,7 @@ export function EditBoatForm({ boatId, name, type, propulsion, hull_design, hull
           name="description"
           defaultValue={description ?? ""}
           rows={4}
-          placeholder="Describe your boat in your own words — builder, year, engine make/model, sails, electronics, any quirks. The AI assistant uses this to give you better maintenance advice and component suggestions."
+          placeholder="Describe your boat in your own words — builder, year, engine make/model, sails, electronics, any quirks. NautIQ FirstMate uses this to give you better maintenance advice and component suggestions."
           className={`${inputCls} resize-none`}
         />
         <p className="mt-1 text-xs text-slate-400">

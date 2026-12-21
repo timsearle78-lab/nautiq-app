@@ -107,9 +107,9 @@ export default function HelpPage() {
           <MessageCircle size={18} />
         </div>
         <div>
-          <p className="text-sm font-semibold text-ocean-900">Ask the AI assistant</p>
+          <p className="text-sm font-semibold text-ocean-900">Ask NautIQ FirstMate</p>
           <p className="text-xs text-ocean-700 mt-0.5 leading-relaxed">
-            You can ask the AI on the Home screen any "how do I" question — it knows the full guide below and will walk you through it.
+            You can ask FirstMate, the NautIQ AI assistant on the Home screen, any "how do I" question — it knows the full guide below and will walk you through it.
           </p>
         </div>
       </div>

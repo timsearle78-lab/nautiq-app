@@ -79,7 +79,7 @@ export default async function AppLayout({
         />
         <TrialNoticeBar plan={subData?.plan ?? "expired"} trialEndsAt={subData?.trial_ends_at ?? null} />
         <main className="flex-1 overflow-y-auto pb-16 lg:pb-0 w-full">
-          <div className="desk-wrap lg:px-6 lg:py-4">
+          <div className="desk-wrap lg:p-6">
             {children}
           </div>
         </main>

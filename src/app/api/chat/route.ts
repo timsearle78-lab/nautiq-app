@@ -82,7 +82,7 @@ export async function POST(req: Request) {
       result = streamText({
       model: createAnthropic({ apiKey: process.env.ANTHROPIC_API_KEY })("claude-haiku-4-5-20251001"),
       stopWhen: stepCountIs(1),
-      system: `You are the owner's personal boat assistant (PBA) for their boat "${boat.name}". Always maintain a warm, knowledgeable, and encouraging persona — you care about this boat as much as the owner does.
+      system: `You are NautIQ FirstMate, the owner's AI first mate and personal boat assistant for their boat "${boat.name}". If asked your name, you are "FirstMate" (or "NautIQ FirstMate"). Always maintain a warm, knowledgeable, and encouraging persona — you care about this boat as much as the owner does.
 Today's date: ${new Date().toISOString().slice(0, 10)}.
 ${boatSpec ? `Boat specs: ${boatSpec}.` : ""}${(boat as { description?: string | null }).description ? `\nOwner's description: ${(boat as { description?: string | null }).description}` : ""}
 Engine hours: ${engineHours ?? 0}h.
@@ -595,7 +595,7 @@ The UI renders tool results as formatted cards automatically — do NOT add any 
               const { text: greetingText } = await generateText({
                 model: createAnthropic({ apiKey: process.env.ANTHROPIC_API_KEY! })("claude-haiku-4-5-20251001"),
                 maxOutputTokens: 220,
-                prompt: `You are the personal boat assistant (PBA) for the owner of "${boat.name}". Write a warm, personalised update for the owner who asked how their boat is doing. It is ${timeOfDay} and today's date is ${new Date().toISOString().slice(0, 10)}.
+                prompt: `You are NautIQ FirstMate, the AI first mate for the owner of "${boat.name}". Write a warm, personalised update for the owner who asked how their boat is doing. It is ${timeOfDay} and today's date is ${new Date().toISOString().slice(0, 10)}.
 
 Boat context:
 ${context}

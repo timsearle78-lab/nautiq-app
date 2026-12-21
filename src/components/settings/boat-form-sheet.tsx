@@ -228,7 +228,7 @@ export function BoatFormSheet(props: Props) {
                     name="description"
                     defaultValue={isEdit ? (props.description ?? "") : ""}
                     rows={4}
-                    placeholder="Describe your boat — builder, year, engine make/model, sails, electronics, any quirks. The AI assistant uses this to give better maintenance advice."
+                    placeholder="Describe your boat — builder, year, engine make/model, sails, electronics, any quirks. NautIQ FirstMate uses this to give better maintenance advice."
                     className={`${inputCls} resize-none`}
                   />
                   <p className="mt-1 text-xs text-slate-400">

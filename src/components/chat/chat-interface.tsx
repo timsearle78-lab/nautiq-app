@@ -19,6 +19,7 @@ import FeedbackSheet from "@/components/feedback/feedback-sheet";
 import NautiqSpinner from "@/components/ui/nautiq-spinner";
 import WhatsNewCard from "@/components/chat/whats-new-card";
 import GreetingCard from "@/components/chat/greeting-card";
+import FirstMateIcon from "@/components/ui/firstmate-icon";
 import MissingComponentsCard from "@/components/chat/missing-components-card";
 import { NoTripsCard, NoInventoryCard, NoFuelSourceCard, FuelSetupCard } from "@/components/chat/activation-cards";
 import MaintenanceDraftCard from "@/components/chat/maintenance-draft-card";
@@ -135,10 +136,12 @@ function NavyHero({ boat, healthScore, overdueCount, engineHours, lastActivityDa
   const activityWarning = daysSinceActivity != null && daysSinceActivity >= 30;
 
   return (
-    <div className="w-full px-4 pt-5 pb-5 lg:rounded-[18px] lg:px-6 lg:py-4" style={{ background: "var(--color-navy-700)" }}>
+    <div className="w-full px-4 pt-5 pb-5 lg:rounded-[18px] lg:px-6 lg:pt-6 lg:pb-6" style={{ background: "var(--color-navy-700)" }}>
       <div className="flex items-center gap-4">
         {/* Gauge */}
-        <Link href="/health" className="hover:opacity-80 transition-opacity flex-shrink-0">
+        {/* The fuel ring draws ~10px outside the gauge box; on desktop offset it so the
+            band's padding looks even on the top, left and bottom. */}
+        <Link href="/health" className={`hover:opacity-80 transition-opacity flex-shrink-0 ${fuelPct != null ? "lg:mt-2.5 lg:ml-2.5" : ""}`}>
           <HealthGauge score={healthScore} overdueCount={overdueCount} size={110} fuelPct={fuelPct} />
         </Link>
         {/* Right side */}
@@ -652,7 +655,7 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
               You&apos;re offline
             </h2>
             <p className="mt-2 mb-8 text-sm" style={{ color: "var(--color-navy-500)", maxWidth: 280 }}>
-              AI assistant and navigation are paused. You can still capture these items — they&apos;ll sync when you reconnect.
+              FirstMate and navigation are paused. You can still capture these items — they&apos;ll sync when you reconnect.
             </p>
             <div className="w-full space-y-3" style={{ maxWidth: 320 }}>
               <button
@@ -764,7 +767,7 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
             {!hideGreeting && hasInventory && !hasFuelSource && <NoFuelSourceCard />}
             {!hideGreeting && hasFuelSource && !hasFuelSetup && <FuelSetupCard />}
             <WhatsNewCard hidden={hideWhatsNew} />
-            <GreetingCard boatId={boat.id} hidden={hideGreeting} />
+            {!isDesktop && <GreetingCard boatId={boat.id} hidden={hideGreeting} />}
 
             {!isDesktop && renderStatTiles("px-4 grid grid-cols-2 gap-3 animate-fade-up")}
 
@@ -841,7 +844,7 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
 
             {/* Quick prompts — suggestion chips V2 */}
             <div className="pt-1 px-4 animate-fade-up lg:hidden" style={{ animationDelay: "360ms" }}>
-              <p className="text-xs font-bold uppercase tracking-widest mb-3 text-center" style={{ color: "var(--color-navy-500)", letterSpacing: "0.1em" }}>ASK THE ASSISTANT</p>
+              <p className="text-xs font-bold uppercase tracking-widest mb-3 text-center" style={{ color: "var(--color-navy-500)", letterSpacing: "0.1em" }}>ASK FIRSTMATE</p>
               <div className="flex flex-wrap gap-2 justify-center">
                 {quickPrompts.map(({ label, text }) => (
                   <button
@@ -929,10 +932,8 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
         <>
           <div className="flex items-center justify-between px-4 py-3" style={{ borderBottom: "1px solid #DBE3EA" }}>
             <span className="flex items-center gap-2 text-sm font-extrabold" style={{ color: "var(--color-navy-700)" }}>
-              <span className="flex h-7 w-7 items-center justify-center rounded-full" style={{ background: "var(--color-navy-700)" }}>
-                <img src="/images/logo-mark-ui.png" alt="" style={{ height: 16, width: 16 }} />
-              </span>
-              NautIQ assistant
+              <FirstMateIcon size={28} />
+              NautIQ FirstMate
             </span>
             {messages.length > 0 && (
               <button type="button" onClick={() => setMessages([])} className="text-[13px] font-bold hover:underline" style={{ color: "var(--color-ocean-600)" }}>
@@ -942,9 +943,10 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
           </div>
           <div className="flex-1 min-h-0 overflow-y-auto" style={{ background: "var(--color-app-bg)" }}>
             {!isOnline ? (
-              <p className="px-4 py-6 text-sm" style={{ color: "var(--color-navy-500)" }}>The assistant is paused while you&apos;re offline.</p>
+              <p className="px-4 py-6 text-sm" style={{ color: "var(--color-navy-500)" }}>FirstMate is paused while you&apos;re offline.</p>
             ) : messages.length === 0 ? (
               <div className="px-4 py-4 space-y-3">
+                <GreetingCard boatId={boat.id} hidden={hideGreeting} inPanel />
                 <div className="rounded-2xl rounded-tl-sm bg-white px-4 py-3 text-sm" style={{ border: "1px solid #DBE3EA", color: "var(--color-navy-700)" }}>
                   Ask me about {boat.name}: what&apos;s due, what&apos;s low on stock, or tell me about a trip or job you&apos;ve done and I&apos;ll log it.
                 </div>
@@ -1002,7 +1004,7 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
             onChange={handleTextareaChange}
             onKeyDown={handleKeyDown}
             disabled={!isOnline}
-            placeholder={!isOnline ? "AI assistant unavailable offline" : isRecording ? "Listening…" : isDesktop ? "Ask me anything…  ( / )" : "Ask me anything…"}
+            placeholder={!isOnline ? "FirstMate unavailable offline" : isRecording ? "Listening…" : isDesktop ? "Ask me anything…  ( / )" : "Ask me anything…"}
             className="flex-1 resize-none rounded-2xl px-4 py-2.5 text-sm focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
             style={{
               minHeight: "40px",

@@ -14,7 +14,7 @@ export const HELP_SECTIONS: HelpSection[] = [
     content: `NautIQ is a boat management app that helps you stay on top of maintenance, track your time on the water, and manage everything on board — all in one place.
 
 The app has five main areas:
-- Home (Chat): Your AI assistant. Ask questions, log trips by voice, update inventory, get maintenance reminders, and download a boat report.
+- Home (Chat): NautIQ FirstMate, your AI assistant. Ask questions, log trips by voice, update inventory, get maintenance reminders, and download a boat report.
 - Trips: A log of every time you've been out on the water, with engine hours and fuel tracking.
 - Maintain: An overview of all your boat's components and their service status. Tells you what's overdue, due soon, or healthy.
 - Inventory: A register of everything on board — spare parts, safety equipment, consumables, tools, and gear — with stock levels and expiry tracking.
@@ -27,7 +27,7 @@ The app has five main areas:
 
 Appearance: Switch between Light mode and Dark mode. Dark mode uses a deep navy colour scheme optimised for night-time or low-light use on the water. Your preference is saved and applied automatically on every visit.
 
-Personal Boat Assistant: The greeting card that appears at the top of the Home screen can be hidden. Go to Settings → Appearance and set "Personal Boat Assistant" to Hide. Tap Show to bring it back.
+FirstMate daily summary: The NautIQ FirstMate summary card on the Home screen (inside the FirstMate panel on desktop) can be hidden. Go to Settings → Appearance and set "FirstMate daily summary" to Hide. Tap Show to bring it back.
 
 What's New card: The release notes card that appears when the app is updated can be hidden. Go to Settings → Appearance and set "What's New card" to Hide.
 
@@ -331,8 +331,8 @@ You can also email a maintenance note to log@nautiq.cloud and NautIQ will parse 
   },
   {
     id: "chat",
-    title: "How to use the AI assistant",
-    content: `The Home screen is your AI assistant. You can type or speak to it — tap the microphone button to use your voice. Your words appear in the message box as you speak, and the message sends when you stop talking.
+    title: "How to use NautIQ FirstMate (AI assistant)",
+    content: `The Home screen is NautIQ FirstMate, your AI assistant (FirstMate is its name). You can type or speak to it — tap the microphone button to use your voice. Your words appear in the message box as you speak, and the message sends when you stop talking.
 
 Things you can ask or say:
 - "What maintenance is due?" → shows overdue and upcoming service items.
@@ -420,7 +420,7 @@ Page loading: When the app is loading a new page or saving a record, a spinning 
 
 Bottom navigation: The five tabs at the bottom of the screen take you to Home, Trips, Maintain, Inventory, and Profile. The Profile tab gives access to settings, the boat report, and this help guide.
 
-Desktop layout: On a computer or any screen at least 1024 pixels wide, the bottom tabs are replaced by a navy sidebar on the left. It holds your boat picker (choose another boat to switch), Home, Trips, Maintain, Inventory, Costs, Health and Help, a Quick actions button, and your profile and settings at the bottom. Home shows the health overview and Needs attention on the left with the assistant on the right, and forms open in a panel on the right side of the screen. Keyboard shortcuts: T logs a trip, M logs maintenance, / jumps to the assistant's message box, and Esc closes an open panel (shortcuts don't fire while you're typing in a box). Phones and small screens keep the normal layout.
+Desktop layout: On a computer or any screen at least 1024 pixels wide, the bottom tabs are replaced by a navy sidebar on the left. It holds your boat picker (choose another boat to switch), Home, Trips, Maintain, Inventory, Costs, Health and Help, a Quick actions button, and your profile and settings at the bottom. Home shows the health band across the top, Needs attention on the left and the NautIQ FirstMate panel (with its daily summary) on the right, and forms open in a panel on the right side of the screen. Keyboard shortcuts: T logs a trip, M logs maintenance, / jumps to the FirstMate message box, and Esc closes an open panel (shortcuts don't fire while you're typing in a box). Phones and small screens keep the normal layout.
 
 Edit and delete in lists: Every list shows a pencil button to edit a row and a bin button to delete it (where you have permission). On a phone you can also swipe a row to the right to edit it, or to the left to delete it — this works for trips, the watch list, inventory, components, the maintenance timeline, boats, systems and co-owners. Delete always asks you to confirm (deleting a boat asks you to type its name).
 
@@ -495,7 +495,7 @@ If you navigate to a page you haven't visited before while offline, NautIQ will 
 export const HELP_SYSTEM_PROMPT = `
 APP USAGE GUIDE (answer "how do I" questions using this):
 
-OVERVIEW: NautIQ has 5 sections — Home/Chat (AI assistant), Trips (engine hours log), Maintain (component service tracking), Inventory (on-board register of parts, safety equipment, consumables, tools, and gear), Profile (settings/help/report).
+OVERVIEW: NautIQ has 5 sections — Home/Chat (NautIQ FirstMate, the AI assistant), Trips (engine hours log), Maintain (component service tracking), Inventory (on-board register of parts, safety equipment, consumables, tools, and gear), Profile (settings/help/report).
 
 GETTING STARTED: After creating your boat, the Home screen shows prompt cards if you haven't logged a trip or added inventory yet. Tap "Log a trip" or "Add items" on those cards to get started, or dismiss them with the X. Once you've completed the action, the card won't appear again.
 
@@ -547,7 +547,7 @@ RESET PASSWORD: Forgotten your password? On the sign-in screen tap "Forgot passw
 
 COST TRACKING: Add a cost when logging maintenance (the "Cost" field in the log form or chat draft card) or when adding a new inventory item (the optional "Cost" field in the Add item form) or restocking inventory (the cost box next to "+ Add" on the item's page, or the "Cost paid" field in the restock card). All costs are visible in Profile → Cost tracker, which shows total spend by year, broken down into maintenance vs parts. Useful for understanding total cost of ownership and for resale documentation.
 
-WELCOME GREETING / PBA: Each time you open the Home screen, your personal boat assistant (PBA) greets you with a personalised summary — recent activity, health status, trip encouragement, and maintenance reminders. The card can be dismissed. You can also ask "give me an update", "how's my boat doing", or "what's new" at any time in chat to get the same personalised briefing.
+WELCOME GREETING / FIRSTMATE SUMMARY: The AI assistant is called NautIQ FirstMate. Each time you open the Home screen, FirstMate greets you with a personalised summary — recent activity, health status, trip encouragement, and maintenance reminders. The card can be dismissed. You can also ask "give me an update", "how's my boat doing", or "what's new" at any time in chat to get the same personalised briefing.
 
 WATCH LIST: The Watch List on the Maintenance page is for tracking things that need attention but aren't a full maintenance job yet — e.g. wear and tear, something to keep an eye on, or a reminder to sort something later. To add a watch item: open the Maintenance page and tap "Add" in the Watch List section, or tap Watch item in the Quick Actions menu (☰, top left), or tap the "Watch list" shortcut on the Home screen. Fill in a title (required), optionally pick a component, set a target period (This week / This month / Soon / Future — shown as a coloured badge on the card), add notes, and attach up to 3 photos. When you're ready to resolve a watch item, tap "Mark done" on the card — a log maintenance form opens pre-filled with the watch item's title and component, so you can add details and save it as a proper maintenance log entry. The watch item is then marked resolved and disappears from the list. To remove a watch item without logging maintenance, tap "Delete."
 
@@ -555,7 +555,7 @@ BOAT VISITS / CHECK-INS: Even if you don't take a trip, you should log a visit w
 
 FEEDBACK: Users can share feedback with the NautIQ team directly from the app. Two ways: (1) tap the purple "Feedback" chip on the Home screen (below the assistant prompt), or (2) tap the profile avatar (top right of the Home screen) → "Share feedback." The feedback form has a 1–10 NPS score and an optional comments box. Submitted feedback is emailed to the NautIQ team.
 
-DESKTOP LAYOUT: On screens 1024px wide or more (computers, large tablets) there is a navy sidebar instead of the bottom tabs: boat picker, Home, Trips, Maintain, Inventory, Costs, Health, Help, a Quick actions button and the profile/settings button at the bottom. Home has the health overview and Needs attention on the left and the assistant panel on the right. Forms open as a panel from the right. Keyboard shortcuts (desktop only, not while typing): T = log a trip, M = log maintenance, / = focus the assistant message box, Esc = close the open panel. Phones keep the bottom tabs and normal layout.
+DESKTOP LAYOUT: On screens 1024px wide or more (computers, large tablets) there is a navy sidebar instead of the bottom tabs: boat picker, Home, Trips, Maintain, Inventory, Costs, Health, Help, a Quick actions button and the profile/settings button at the bottom. A navy health band (gauge, headline and count tiles) runs across the top; below it Needs attention is on the left and the NautIQ FirstMate panel (with FirstMate's daily summary card at the top) is on the right. Forms open as a panel from the right. Keyboard shortcuts (desktop only, not while typing): T = log a trip, M = log maintenance, / = focus the assistant message box, Esc = close the open panel. Phones keep the bottom tabs and normal layout.
 HOME ICON: Tapping the Home tab in the bottom navigation when you're already on the Home screen resets the chat and returns you to the health overview — useful for starting a fresh conversation without navigating away.
 
 BOAT CO-OWNERSHIP / SYNDICATE: Share a boat with crewmates or co-owners. In Profile → Settings → Your boats, open the "Co-owners" section for a boat and tap "Generate invite link." Send the link to the person you want to add — they follow the link, create an account or sign in, and the boat is added to their NautIQ. Both owners see the same boat, trips, maintenance records, and inventory. The boat owner can remove a co-owner from the same Co-owners panel. To accept an invite, the recipient must be signed in; if not, the link prompts them to sign in or create an account first.

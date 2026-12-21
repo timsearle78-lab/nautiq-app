@@ -320,7 +320,7 @@ export default function OnboardingPage() {
                 { icon: Wrench,         label: "Maintenance tracking", desc: "Never miss a service with smart reminders based on time and engine hours" },
                 { icon: LayoutDashboard, label: "Health dashboard",   desc: "See your boat's overall health score and what needs attention" },
                 { icon: Package,        label: "Inventory management", desc: "Track everything on board — parts, safety gear, equipment, and consumables" },
-                { icon: MessageSquare,  label: "AI assistant",        desc: "Log trips, find parts, and get answers by just describing them" },
+                { icon: MessageSquare,  label: "NautIQ FirstMate",    desc: "Log trips, find parts, and get answers by just describing them" },
               ].map(({ icon: Icon, label, desc }) => (
                 <div key={label} className="flex gap-3">
                   <div className="mt-0.5 flex-shrink-0 w-8 h-8 rounded-lg bg-ocean-500/20 flex items-center justify-center border border-ocean-500/20">
@@ -410,7 +410,7 @@ export default function OnboardingPage() {
                   className={`${inputCls} resize-none`}
                 />
                 <p className="mt-1.5 text-xs text-ocean-200/50">
-                  The AI assistant uses this to suggest the right components and give better maintenance advice.
+                  NautIQ FirstMate, your AI assistant, uses this to suggest the right components and give better maintenance advice.
                 </p>
               </div>
               {error && (
