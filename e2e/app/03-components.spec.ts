@@ -67,16 +67,20 @@ test("part used comes off inventory stock", async ({ page }) => {
 
 test("edit a component (auto-saves)", async ({ page }) => {
   await openComponent(page);
-  const notes = page.locator('textarea[name="notes"]');
+  await page.getByRole("button", { name: `Edit ${name}` }).click();
+  const dialog = page.getByRole("dialog", { name: `Edit ${name}` });
+  const notes = dialog.locator('textarea[name="notes"]');
   await notes.fill(`Edited by e2e ${RUN}`);
-  await page.getByRole("button", { name: "Done", exact: true }).click();
-  await expect(page.getByText(/saved/i).first()).toBeVisible({ timeout: 20_000 });
+  await dialog.getByRole("button", { name: "Done", exact: true }).click();
+  await expect(dialog).toHaveCount(0, { timeout: 20_000 });
   await openComponent(page);
+  await page.getByRole("button", { name: `Edit ${name}` }).click();
   await expect(notes).toHaveValue(`Edited by e2e ${RUN}`);
 });
 
 test("delete a component", async ({ page }) => {
   await openComponent(page);
+  await page.getByRole("button", { name: `Edit ${name}` }).click();
   await page.getByRole("button", { name: "Delete component" }).click();
   await page.getByRole("button", { name: "Yes, delete" }).click();
   await expect(page).toHaveURL(/\/components(\?|$)/, { timeout: 30_000 });

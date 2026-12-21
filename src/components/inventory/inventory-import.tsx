@@ -48,6 +48,7 @@ export function InventoryImport({
   const [step, setStep] = useState<Step>("pick");
   const [rows, setRows] = useState<Row[]>([]);
   const [skipped, setSkipped] = useState<{ name: string; reason: string }[]>([]);
+  const [leftOut, setLeftOut] = useState<{ name: string; reason: string }[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [progress, setProgress] = useState("");
 
@@ -94,6 +95,7 @@ export function InventoryImport({
       if (!res.ok && !data.items) throw new Error(data.error ?? `Server error ${res.status}`);
       const items = (data.items ?? []) as ImportedItem[];
       setSkipped(data.skipped ?? []);
+      setLeftOut(data.leftOut ?? []);
       if (items.length === 0) {
         setError(data.error ?? "No inventory items were found in these files.");
         setStep("pick");
@@ -204,6 +206,7 @@ export function InventoryImport({
 
         {error && <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
         {skipped.length > 0 && <SkippedList skipped={skipped} />}
+        {leftOut.length > 0 && <SkippedList skipped={leftOut} title={`Not imported (${leftOut.length})`} />}
 
         {busy ? (
           <div className="flex items-center gap-3 rounded-2xl border border-ocean-100 bg-ocean-50 px-4 py-4">
@@ -245,6 +248,7 @@ export function InventoryImport({
       </div>
 
       {skipped.length > 0 && <SkippedList skipped={skipped} />}
+      {leftOut.length > 0 && <SkippedList skipped={leftOut} title={`Not imported (${leftOut.length})`} />}
 
       <datalist id="import-categories">
         {allCategories.map((c) => <option key={c} value={c} />)}
@@ -376,7 +380,7 @@ export function InventoryImport({
       <div className="sticky bottom-20 z-10 flex gap-2 rounded-2xl bg-white/95 p-2 shadow-lg backdrop-blur">
         <button
           type="button"
-          onClick={() => { setRows([]); setSkipped([]); setFiles([]); setStep("pick"); }}
+          onClick={() => { setRows([]); setSkipped([]); setLeftOut([]); setFiles([]); setStep("pick"); }}
           disabled={step === "saving"}
           className="min-h-11 rounded-xl border border-slate-200 px-4 text-sm font-medium text-slate-600 disabled:opacity-50"
         >
@@ -395,10 +399,10 @@ export function InventoryImport({
   );
 }
 
-function SkippedList({ skipped }: { skipped: { name: string; reason: string }[] }) {
+function SkippedList({ skipped, title = "Some files were skipped" }: { skipped: { name: string; reason: string }[]; title?: string }) {
   return (
     <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-      <p className="font-semibold">Some files were skipped</p>
+      <p className="font-semibold">{title}</p>
       <ul className="mt-1 list-disc pl-5">
         {skipped.map((s, i) => <li key={i}><span className="font-medium">{s.name}</span>{s.reason ? `: ${s.reason}` : ""}</li>)}
       </ul>

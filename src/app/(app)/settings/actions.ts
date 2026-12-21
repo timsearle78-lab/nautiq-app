@@ -171,6 +171,24 @@ export async function updateWhatsNewPreference(hide: boolean): Promise<ActionSta
   return { success: "Saved" };
 }
 
+export async function updateComingUpPreference(hide: boolean): Promise<ActionState> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "Not authenticated" };
+
+  const { error } = await supabase
+    .from("user_settings")
+    .upsert(
+      { user_id: user.id, email: user.email ?? "", hide_coming_up: hide },
+      { onConflict: "user_id" }
+    );
+
+  if (error) return { error: error.message };
+  revalidatePath("/settings");
+  revalidatePath("/chat");
+  return { success: "Saved" };
+}
+
 export async function updateGreetingPreference(hide: boolean): Promise<ActionState> {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();

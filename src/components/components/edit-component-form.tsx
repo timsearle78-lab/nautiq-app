@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { updateComponent, deleteComponent } from "@/app/(app)/components/[id]/actions";
 import { useAutoSave } from "@/hooks/use-auto-save";
 import AutoSaveStatus from "@/components/ui/auto-save-status";
+import { useEditSheet } from "@/components/ui/edit-sheet";
 import { Wrench } from "lucide-react";
 
 const inputCls =
@@ -38,6 +39,7 @@ export function EditComponentForm({
   notes,
 }: Props) {
   const router = useRouter();
+  const sheet = useEditSheet();
   const formRef = useRef<HTMLFormElement>(null);
   const autoSave = useAutoSave(formRef, updateComponent);
   const [leaving, setLeaving] = useState(false);
@@ -46,14 +48,14 @@ export function EditComponentForm({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-slate-200 bg-white shadow-sm p-4">
-        <div className="flex items-center gap-2 mb-4">
-          <Wrench size={16} className="text-ocean-600" />
-          <h2 className="text-base font-semibold text-slate-800">Edit component</h2>
+      <div className={sheet ? "" : "rounded-2xl border border-slate-200 bg-white shadow-sm p-4"}>
+        <div className={`flex items-center gap-2 ${sheet ? "min-h-5" : "mb-4"}`}>
+          {!sheet && <Wrench size={16} className="text-ocean-600" />}
+          {!sheet && <h2 className="text-base font-semibold text-slate-800">Edit component</h2>}
           <AutoSaveStatus className="ml-auto" status={autoSave.status} error={autoSave.error} onRetry={autoSave.retry} />
         </div>
 
-        <form ref={formRef} className="mt-4 space-y-4">
+        <form ref={formRef} className={`${sheet ? "mt-1" : "mt-4"} space-y-4`}>
           <input type="hidden" name="id" value={id} />
 
           <div>
@@ -172,6 +174,7 @@ export function EditComponentForm({
                 setLeaving(true);
                 const ok = await autoSave.flush();
                 if (!ok) { formRef.current?.reportValidity(); setLeaving(false); return; }
+                if (sheet) { setLeaving(false); sheet.close(); return; }
                 router.push("/components");
                 router.refresh();
               }}

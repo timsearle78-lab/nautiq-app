@@ -55,7 +55,11 @@ async function spreadsheetToText(buf: Buffer): Promise<string> {
 
 const PROMPT = (opts: { categories: string[]; components: string[]; existing: string[] }) => `You are importing a boat owner's inventory into NautIQ, a boat maintenance app. The attached files are the owner's existing inventory list and/or documents that came with the boat (manuals, handover notes, equipment lists, safety gear lists).
 
-Extract every physical item that is kept ON BOARD and worth tracking: spare parts, safety equipment, consumables, tools, fluids, filters, galley and personal gear. Do NOT include: fixed installed equipment that is better tracked as a maintenance component (the engine itself, the mast, winches, the hull), services, prices-only lines, headings, or totals.
+Extract every physical item on board that the owner would record in the boat's equipment register: spare parts, safety equipment, consumables, tools, fluids, filters, galley and personal gear, AND installed equipment and electronics (VHF radios and handsets, chartplotters, instruments, stereos, switch panels, meters, chargers, pumps, batteries, sockets).
+
+- If a file is the owner's own inventory or equipment list (a spreadsheet, CSV or table of items), include EVERY item row in it: the owner has already chosen what to track. Leave out only headings, totals, instructions and rows that are not items (for example a "Read me" sheet).
+- From manuals and handover documents, leave out the boat's structure (hull, deck, keel, mast) and the main engine itself, which are tracked as maintenance components, plus services and prices-only lines.
+- List anything you deliberately left out in "left_out" with a short reason, so the owner can see it.
 
 Rules:
 - One entry per distinct item. If the same item appears in several files or rows, merge it into one entry (add quantities only if they are clearly separate stock).
@@ -69,13 +73,15 @@ Rules:
 - minimum_quantity: only if the source states a minimum/reorder level.
 - component_name: if the item clearly belongs to one of these maintenance components, use that exact name; else null. Components: ${opts.components.length ? opts.components.join(" | ") : "none"}.
 - source: the file name the item came from.
-- notes: short useful detail not captured elsewhere (size, spec, service note), or null.
+- manufacturer: the make or brand (a "Make" or "Brand" column), or null.
+- sku: the model or part number (a "Model" or "Part no." column), or null.
+- notes: short useful detail not captured elsewhere (description, size, spec, service note). Include a serial number as "Serial: …" and anything the list says still needs checking as "To check: …". Null if nothing.
 - The owner already has these items (do still include them if found, using the same name so they can be matched): ${opts.existing.length ? opts.existing.slice(0, 400).join(" | ") : "none"}.
 
 Respond with ONLY a JSON object, no markdown fences:
-{"items":[{"name":string,"category":string|null,"quantity":number,"unit":string|null,"minimum_quantity":number|null,"is_critical":boolean,"expiry_date":string|null,"storage_location":string|null,"manufacturer":string|null,"sku":string|null,"notes":string|null,"component_name":string|null,"source":string|null}],"skipped_files":[{"name":string,"reason":string}]}`;
+{"items":[{"name":string,"category":string|null,"quantity":number,"unit":string|null,"minimum_quantity":number|null,"is_critical":boolean,"expiry_date":string|null,"storage_location":string|null,"manufacturer":string|null,"sku":string|null,"notes":string|null,"component_name":string|null,"source":string|null}],"left_out":[{"name":string,"reason":string}],"skipped_files":[{"name":string,"reason":string}]}`;
 
-function parseJson(text: string): { items?: unknown[]; skipped_files?: { name: string; reason: string }[] } {
+function parseJson(text: string): { items?: unknown[]; left_out?: { name: string; reason: string }[]; skipped_files?: { name: string; reason: string }[] } {
   const start = text.indexOf("{");
   const end = text.lastIndexOf("}");
   if (start < 0 || end < start) throw new Error("No JSON in response");
@@ -215,7 +221,12 @@ export async function POST(req: Request) {
       });
     }
 
-    return NextResponse.json({ items, skipped });
+    const leftOut = (parsed.left_out ?? [])
+      .filter((l) => l?.name)
+      .slice(0, 50)
+      .map((l) => ({ name: String(l.name).slice(0, 120), reason: String(l.reason ?? "").slice(0, 200) }));
+
+    return NextResponse.json({ items, skipped, leftOut });
   } catch (err) {
     console.error("Inventory import error", err);
     const tooBig = err instanceof Anthropic.BadRequestError && /too long|too large|pages/i.test(err.message);

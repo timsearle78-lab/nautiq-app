@@ -338,7 +338,7 @@ export default async function ComponentsPage({
                     </div>
                   </div>
                   <div className="flex items-center gap-2 -mb-2 -mr-2">
-                    <EditRowButton href={`/components/${row.component_id}`} label={`Edit ${row.component_name}`} />
+                    <EditRowButton href={`/components/${row.component_id}?edit=1`} label={`Edit ${row.component_name}`} />
                     <DeleteRowButton label={`Delete ${row.component_name}`} action={deleteComponent} fields={{ id: row.component_id }} />
                   </div>
                   </div>
@@ -393,7 +393,7 @@ export default async function ComponentsPage({
                       </td>
                       <td className="py-1 text-right">
                         <div className="flex items-center justify-end gap-2">
-                          <EditRowButton href={`/components/${row.component_id}`} label={`Edit ${row.component_name}`} />
+                          <EditRowButton href={`/components/${row.component_id}?edit=1`} label={`Edit ${row.component_name}`} />
                           <DeleteRowButton label={`Delete ${row.component_name}`} action={deleteComponent} fields={{ id: row.component_id }} />
                         </div>
                       </td>
