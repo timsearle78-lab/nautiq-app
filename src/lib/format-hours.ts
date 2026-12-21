@@ -1,7 +1,8 @@
 /**
- * Format a decimal number of hours as "Dd Hh Mm" — e.g. 14.9 → "14h 54m",
- * 0.25 → "15m", 3 → "3h", 30.5 → "1d 6h 30m", 48 → "2d".
- * Zero parts are left out. A day is 24 hours.
+ * Format a decimal number of hours as whole hours, the way engine hours are
+ * read off an hour meter: 14.9 → "15h", 1240.2 → "1,240h", 3 → "3h".
+ * Rounded to the nearest hour; anything above zero but under half an hour
+ * shows as "<1h" so a short run doesn't look like nothing was logged.
  * Use for every hours value shown to users (trip time, engine hours,
  * hours since service, meter readings). Inputs still accept decimals.
  */
@@ -9,14 +10,15 @@ export function formatHours(hours: number | string | null | undefined, empty = "
   if (hours == null || hours === "") return empty;
   const n = typeof hours === "string" ? parseFloat(hours) : hours;
   if (!Number.isFinite(n)) return empty;
-  const totalMinutes = Math.round(Math.abs(n) * 60);
-  if (totalMinutes === 0) return "0h";
-  const d = Math.floor(totalMinutes / 1440);
-  const h = Math.floor((totalMinutes % 1440) / 60);
-  const m = totalMinutes % 60;
-  const parts: string[] = [];
-  if (d) parts.push(`${d.toLocaleString("en-NZ")}d`);
-  if (h) parts.push(`${h}h`);
-  if (m) parts.push(`${m}m`);
-  return (n < 0 ? "-" : "") + parts.join(" ");
+  const abs = Math.abs(n);
+  if (abs === 0) return "0h";
+  const sign = n < 0 ? "-" : "";
+  if (abs < 0.5) return `${sign}<1h`;
+  return `${sign}${Math.round(abs).toLocaleString("en-NZ")}h`;
+}
+
+/** Whole hours as a bare number for "N engine hours" phrases: 1240.2 → "1,240". */
+export function roundHours(hours: number | null | undefined): string {
+  if (hours == null || !Number.isFinite(hours)) return "—";
+  return Math.round(hours).toLocaleString("en-NZ");
 }
