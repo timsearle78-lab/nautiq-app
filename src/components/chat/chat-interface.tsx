@@ -18,6 +18,7 @@ import LogCheckinSheet from "@/components/checkins/log-checkin-sheet";
 import FeedbackSheet from "@/components/feedback/feedback-sheet";
 import NautiqSpinner from "@/components/ui/nautiq-spinner";
 import WhatsNewCard from "@/components/chat/whats-new-card";
+import ComingUpTimeline from "@/components/home/coming-up-timeline";
 import GreetingCard from "@/components/chat/greeting-card";
 import FirstMateIcon from "@/components/ui/firstmate-icon";
 import MissingComponentsCard from "@/components/chat/missing-components-card";
@@ -62,6 +63,8 @@ interface ChatInterfaceProps {
   pendingTripDrafts: TripDraftFromEmail[];
   initialPurchaseDrafts: InventoryPurchaseDraft[];
   hideGreeting: boolean;
+  /** Show the Coming up timeline under Needs attention (Settings → Appearance). */
+  showComingUp?: boolean;
   hideWhatsNew: boolean;
   hasTrips: boolean;
   hasInventory: boolean;
@@ -283,7 +286,7 @@ function HealthBanner({ healthScore, overdueCount, dueSoonCount, okCount, urgent
   );
 }
 
-export default function ChatInterface({ boat, engineHours, watchItemCount, healthScore, overdueCount, dueSoonCount, okCount, urgentItems, components, inventoryItems, missingSuggestions, pendingDrafts: initialDrafts, pendingTripDrafts: initialTripDrafts, initialPurchaseDrafts, hideGreeting, hideWhatsNew, hasTrips, hasInventory, hasFuelSource, hasFuelSetup, lastActivityDate, fuelPct, mode }: ChatInterfaceProps) {
+export default function ChatInterface({ boat, engineHours, watchItemCount, healthScore, overdueCount, dueSoonCount, okCount, urgentItems, components, inventoryItems, missingSuggestions, pendingDrafts: initialDrafts, pendingTripDrafts: initialTripDrafts, initialPurchaseDrafts, hideGreeting, hideWhatsNew, showComingUp = false, hasTrips, hasInventory, hasFuelSource, hasFuelSetup, lastActivityDate, fuelPct, mode }: ChatInterfaceProps) {
   const [input, setInput] = useState("");
   const [showTripSheet, setShowTripSheet] = useState(false);
   const [showWatchItemSheet, setShowWatchItemSheet] = useState(false);
@@ -859,6 +862,17 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
                   <div className="font-bold" style={{ fontSize: 15, color: "var(--color-navy-700)" }}>All clear</div>
                   <div className="text-xs" style={{ color: "var(--color-navy-500)" }}>No overdue maintenance or low-stock items.</div>
                 </div>
+              </div>
+            )}
+
+            {/* Coming up timeline — looks forward; overdue items stay in Needs attention above */}
+            {showComingUp && (
+              <div className="mx-4 animate-fade-up" style={{ animationDelay: "320ms" }}>
+                <ComingUpTimeline
+                  boatId={boat.id}
+                  components={components}
+                  inventoryOptions={inventoryItems.map((i) => ({ id: i.id, name: i.name, quantity: i.quantity, unit: i.unit }))}
+                />
               </div>
             )}
 

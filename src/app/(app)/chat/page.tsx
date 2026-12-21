@@ -51,7 +51,7 @@ export default async function ChatPage() {
     getPendingDrafts(),
     getPendingTripDrafts(),
     getPendingPurchaseDrafts(),
-    supabase.from("user_settings").select("hide_greeting, hide_whats_new").eq("user_id", user.id).single(),
+    supabase.from("user_settings").select("hide_greeting, hide_whats_new, hide_coming_up").eq("user_id", user.id).single(),
     supabase.from("trips").select("started_at").eq("boat_id", boat.id).not("started_at", "is", null).order("started_at", { ascending: false }).limit(1),
     supabase.from("boat_checkins").select("checked_at").eq("boat_id", boat.id).order("checked_at", { ascending: false }).limit(1),
     supabase.from("boats").select("fuel_tank_litres, fuel_consumption_lph").eq("id", boat.id).single(),
@@ -70,7 +70,7 @@ export default async function ChatPage() {
   const hasInventory = inventoryItems.length > 0;
 
   const engineHours = (engineHoursRes.data as number) ?? 0;
-  const userSettings = userSettingsRes.data as { hide_greeting: boolean; hide_whats_new: boolean } | null;
+  const userSettings = userSettingsRes.data as { hide_greeting: boolean; hide_whats_new: boolean; hide_coming_up?: boolean } | null;
 
   // Last activity date: latest of last trip or last check-in
   const lastTripDate = (lastTripRes.data?.[0] as { started_at: string } | undefined)?.started_at?.slice(0, 10) ?? null;
@@ -78,6 +78,7 @@ export default async function ChatPage() {
   const lastActivityDate = [lastTripDate, lastCheckinDate].filter(Boolean).sort().reverse()[0] ?? null;
   const hideGreeting = userSettings?.hide_greeting ?? false;
   const hideWhatsNew = userSettings?.hide_whats_new ?? false;
+  const showComingUp = !(userSettings?.hide_coming_up ?? false);
 
   const watchItemCount = watchItemsRes.count ?? 0;
   const hasFuelSource = fuelItemRes.data != null;
@@ -128,6 +129,7 @@ export default async function ChatPage() {
       initialPurchaseDrafts={pendingPurchaseDrafts}
       hideGreeting={hideGreeting}
       hideWhatsNew={hideWhatsNew}
+      showComingUp={showComingUp}
       hasTrips={hasTrips}
       hasInventory={hasInventory}
       hasFuelSource={hasFuelSource}

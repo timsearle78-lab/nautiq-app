@@ -172,6 +172,8 @@ export type BoatHealthRow = {
   hours_until_due: number | null;
   months_until_due: number | null;
   predicted_due_date: string | null;
+  /** How often the job comes round, in days (time interval, or engine-hour interval at recent usage). Null if unknown. */
+  repeat_days: number | null;
 };
 
 export type BoatHealthPenalties = {
@@ -422,6 +424,15 @@ export async function getBoatHealth(boatId: string, supabaseClient?: SupabaseCli
       hours_until_due,
       months_until_due,
       predicted_due_date,
+      repeat_days: (() => {
+        const opts: number[] = [];
+        if (dayInterval != null && dayInterval > 0) opts.push(dayInterval);
+        if (hourInterval != null && hourInterval > 0 && hoursSinceService != null && hoursSinceService > 0 && daysSinceService != null && daysSinceService > 0) {
+          opts.push(Math.round(hourInterval / (hoursSinceService / daysSinceService)));
+        }
+        const r = opts.length ? Math.min(...opts) : null;
+        return r != null && r >= 7 ? r : null;
+      })(),
     };
   });
 

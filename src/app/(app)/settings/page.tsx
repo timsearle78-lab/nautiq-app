@@ -9,6 +9,7 @@ import { ResetPasswordButton } from "@/components/settings/reset-password-button
 import { DeleteAccountDialog } from "@/components/settings/delete-account-dialog";
 import { ThemeToggle } from "@/components/settings/theme-toggle";
 import { GreetingToggle } from "@/components/settings/greeting-toggle";
+import { ComingUpToggle } from "@/components/settings/coming-up-toggle";
 import { WhatsNewToggle } from "@/components/settings/whats-new-toggle";
 import { SubscriptionSection } from "@/components/settings/subscription-section";
 
@@ -20,6 +21,7 @@ type NotificationPrefs = {
   health_summary_day: number;
   overdue_alerts: boolean;
   hide_greeting: boolean;
+  hide_coming_up?: boolean;
   hide_whats_new: boolean;
   email_unsubscribed: boolean;
 };
@@ -42,7 +44,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       .order("created_at", { ascending: true }),
     supabase
       .from("user_settings")
-      .select("email, health_summary, health_summary_day, overdue_alerts, hide_greeting, hide_whats_new, email_unsubscribed")
+      .select("email, health_summary, health_summary_day, overdue_alerts, hide_greeting, hide_whats_new, hide_coming_up, email_unsubscribed")
       .eq("user_id", user.id)
       .single(),
     supabase
@@ -167,6 +169,9 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           </div>
           <div className="border-t border-slate-100 pt-4">
             <WhatsNewToggle initialHidden={notifPrefs?.hide_whats_new ?? false} />
+          </div>
+          <div className="border-t border-slate-100 pt-4">
+            <ComingUpToggle initialHidden={notifPrefs?.hide_coming_up ?? false} />
           </div>
         </div>
       </section>

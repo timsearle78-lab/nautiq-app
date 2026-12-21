@@ -423,13 +423,14 @@ export default async function MaintenancePage({
       {!focusStatus && (
       <>
       {!focusTl && (
-
+      <div id="watch-list" className="scroll-mt-20">
       <WatchList
         boatId={boat.id}
         initialItems={watchItems}
         components={maintenanceComponentOptions}
         inventoryOptions={[]}
       />
+      </div>
       )}
 
       <section className="card p-4">

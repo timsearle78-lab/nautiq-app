@@ -10,6 +10,7 @@ export const CHANGELOG: Release[] = [
     date: "2026-12-21",
     label: "December 2026 update",
     features: [
+      "New Coming up timeline on Home, under Needs attention: maintenance, parts to order, watch list items and expiry dates for the next six months, in four lanes. Scroll right to load the next six months, tap anything to see the details, open it or log the job. Turn it off in Settings → Appearance",
       "New desktop layout — on a computer or large screen NautIQ now has a navy sidebar with your boat picker, Home, Trips, Maintain, Inventory, Costs, Health and Help. Phones and small screens look exactly the same as before",
       "On desktop, NautIQ FirstMate stays open in a column on the right of every page — Home, Trips, Maintain, Inventory, Costs, Health and Help — and your conversation carries on as you move between pages",
       "On desktop, forms open in a panel on the right instead of sliding up from the bottom",
