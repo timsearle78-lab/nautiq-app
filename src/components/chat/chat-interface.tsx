@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useOnlineStatus } from "@/hooks/use-online-status";
+import { useIsDesktop } from "@/hooks/use-is-desktop";
 import { useRouter } from "next/navigation";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
@@ -18,6 +19,7 @@ import FeedbackSheet from "@/components/feedback/feedback-sheet";
 import NautiqSpinner from "@/components/ui/nautiq-spinner";
 import WhatsNewCard from "@/components/chat/whats-new-card";
 import GreetingCard from "@/components/chat/greeting-card";
+import FirstMateIcon from "@/components/ui/firstmate-icon";
 import MissingComponentsCard from "@/components/chat/missing-components-card";
 import { NoTripsCard, NoInventoryCard, NoFuelSourceCard, FuelSetupCard } from "@/components/chat/activation-cards";
 import MaintenanceDraftCard from "@/components/chat/maintenance-draft-card";
@@ -67,6 +69,11 @@ interface ChatInterfaceProps {
   hasFuelSetup: boolean;
   lastActivityDate: string | null;
   fuelPct?: number | null;
+  /**
+   * "panel" = only the FirstMate conversation (the desktop right-hand column in the app layout).
+   * Otherwise the Home page picks its own view: the phone layout, or on desktop just the dashboard.
+   */
+  mode?: "panel";
 }
 
 function useCountUp(target: number, decimals = 0, duration = 650) {
@@ -121,8 +128,9 @@ function daysSince(isoDate: string) {
   return Math.max(0, Math.floor((now.getTime() - from.getTime()) / (1000 * 60 * 60 * 24)));
 }
 
-function NavyHero({ boat, healthScore, overdueCount, engineHours, lastActivityDate, fuelPct }: {
+function NavyHero({ boat, healthScore, overdueCount, engineHours, lastActivityDate, fuelPct, aside }: {
   boat: Boat;
+  aside?: React.ReactNode;
   healthScore: number;
   overdueCount: number;
   engineHours: number;
@@ -133,10 +141,12 @@ function NavyHero({ boat, healthScore, overdueCount, engineHours, lastActivityDa
   const activityWarning = daysSinceActivity != null && daysSinceActivity >= 30;
 
   return (
-    <div className="w-full px-4 pt-5 pb-5" style={{ background: "var(--color-navy-700)" }}>
+    <div className="w-full px-4 pt-5 pb-5 lg:rounded-[18px] lg:px-6 lg:pt-6 lg:pb-6" style={{ background: "var(--color-navy-700)" }}>
       <div className="flex items-center gap-4">
         {/* Gauge */}
-        <Link href="/health" className="hover:opacity-80 transition-opacity flex-shrink-0">
+        {/* The fuel ring draws ~10px outside the gauge box; on desktop offset it so the
+            band's padding looks even on the top, left and bottom. */}
+        <Link href="/health" className={`hover:opacity-80 transition-opacity flex-shrink-0 ${fuelPct != null ? "lg:mt-2.5 lg:ml-2.5" : ""}`}>
           <HealthGauge score={healthScore} overdueCount={overdueCount} size={110} fuelPct={fuelPct} />
         </Link>
         {/* Right side */}
@@ -187,6 +197,7 @@ function NavyHero({ boat, healthScore, overdueCount, engineHours, lastActivityDa
             </Link>
           </div>
         </div>
+        {aside}
       </div>
     </div>
   );
@@ -272,7 +283,7 @@ function HealthBanner({ healthScore, overdueCount, dueSoonCount, okCount, urgent
   );
 }
 
-export default function ChatInterface({ boat, engineHours, watchItemCount, healthScore, overdueCount, dueSoonCount, okCount, urgentItems, components, inventoryItems, missingSuggestions, pendingDrafts: initialDrafts, pendingTripDrafts: initialTripDrafts, initialPurchaseDrafts, hideGreeting, hideWhatsNew, hasTrips, hasInventory, hasFuelSource, hasFuelSetup, lastActivityDate, fuelPct }: ChatInterfaceProps) {
+export default function ChatInterface({ boat, engineHours, watchItemCount, healthScore, overdueCount, dueSoonCount, okCount, urgentItems, components, inventoryItems, missingSuggestions, pendingDrafts: initialDrafts, pendingTripDrafts: initialTripDrafts, initialPurchaseDrafts, hideGreeting, hideWhatsNew, hasTrips, hasInventory, hasFuelSource, hasFuelSetup, lastActivityDate, fuelPct, mode }: ChatInterfaceProps) {
   const [input, setInput] = useState("");
   const [showTripSheet, setShowTripSheet] = useState(false);
   const [showWatchItemSheet, setShowWatchItemSheet] = useState(false);
@@ -321,6 +332,11 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
 
   const isLoading = status === "streaming" || status === "submitted";
   const isOnline = useOnlineStatus();
+  const isDesktop = useIsDesktop();
+  // phone: health + chat on one screen (unchanged). dashboard: desktop Home, the chat lives in the
+  // layout's FirstMate column instead. panel: that FirstMate column.
+  const view: "phone" | "dashboard" | "panel" = mode === "panel" ? "panel" : isDesktop ? "dashboard" : "phone";
+  const ownsChat = view !== "dashboard";
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -328,13 +344,27 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
 
   // Reset chat from global menu
   useEffect(() => {
+    if (!ownsChat) return;
     const reset = () => setMessages([]);
     window.addEventListener("nautiq:reset-chat", reset);
     return () => window.removeEventListener("nautiq:reset-chat", reset);
-  }, [setMessages]);
+  }, [setMessages, ownsChat]);
+
+  // Desktop "/" shortcut focuses the assistant box
+  useEffect(() => {
+    if (!ownsChat) return;
+    const focus = () => textareaRef.current?.focus();
+    window.addEventListener("nautiq:focus-chat", focus);
+    if (sessionStorage.getItem("nautiq_focus_chat")) {
+      sessionStorage.removeItem("nautiq_focus_chat");
+      setTimeout(focus, 50);
+    }
+    return () => window.removeEventListener("nautiq:focus-chat", focus);
+  }, [ownsChat]);
 
   // Handle actions triggered by navigation from another page
   useEffect(() => {
+    if (!ownsChat) return;
     const action = sessionStorage.getItem("nautiq_pending_action");
     if (!action) return;
     sessionStorage.removeItem("nautiq_pending_action");
@@ -347,7 +377,7 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
     }, 400);
     return () => clearTimeout(timer);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [ownsChat]);
 
   // Keep a stable ref to sendMessage so event handlers never go stale
   const sendMessageRef = useRef(sendMessage);
@@ -355,6 +385,7 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
 
   // Handle actions dispatched when already on the chat page
   useEffect(() => {
+    if (!ownsChat) return;
     const onRestock = () => sendMessageRef.current({ text: "I just bought some spare parts" });
     const onUsed = () => sendMessageRef.current({ text: "I just used a spare part" });
     const onScan = () => setShowScanPicker(true);
@@ -369,7 +400,7 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
       window.removeEventListener("nautiq:action-scan", onScan);
       window.removeEventListener("nautiq:action-watch-item", onWatchItem);
     };
-  }, []);
+  }, [ownsChat]);
 
   function handleSend() {
     const text = input.trim();
@@ -517,12 +548,120 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
     { label: "Boat health", text: "How's the boat doing overall?" },
   ];
 
+  const messageList = (
+    <div className={view === "panel" ? "p-4 space-y-3" : "px-4 py-3 space-y-3"}>
+              {messages.map((message) => (
+                <MessageBubble key={message.id} message={message} boatId={boat.id} onTripSaved={onTripSaved} />
+              ))}
+              {isLoading && (
+                <div className="flex justify-center py-4">
+                  <NautiqSpinner size={40} />
+                </div>
+              )}
+              {error && (
+                <div className="flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3">
+                  <AlertTriangle size={16} className="shrink-0 text-red-500" />
+                  <span className="text-sm text-red-700">
+                    {error.message?.includes("RATE_LIMIT") || error.message?.includes("429")
+                      ? "We've used up our daily AI limit — please try again tomorrow."
+                      : "Something went wrong — please try again."}
+                  </span>
+                </div>
+              )}
+              <div ref={messagesEndRef} />
+            </div>
+  );
+
+  // Stat tiles: a 2×2 grid under the hero on phones, inside the navy health band on desktop.
+  const renderStatTiles = (className: string) => (
+            <div className={className} style={{ animationDelay: "60ms" }}>
+              {/* Maint. Overdue */}
+              <Link
+                href="/components?status=overdue"
+                className="rounded-[18px] px-4 py-4 block active:opacity-80"
+                style={{ background: overdueCount > 0 ? "var(--color-status-critical-fg)" : "#FFFFFF", border: `1.5px solid ${overdueCount > 0 ? "var(--color-status-critical-fg)" : "var(--color-border)"}` }}
+              >
+                <div className="font-bold tabular-nums" style={{ fontSize: 32, lineHeight: 1, color: overdueCount > 0 ? "#FFFFFF" : "var(--color-navy-700)", fontVariantNumeric: "tabular-nums" }}>{animOverdue}</div>
+                <div className="text-xs font-bold uppercase tracking-wide mt-2" style={{ color: overdueCount > 0 ? "rgba(255,255,255,0.7)" : "var(--color-navy-mute)", letterSpacing: "0.08em" }}>MAINT. OVERDUE</div>
+              </Link>
+              {/* Due soon */}
+              <Link
+                href="/components?status=due_soon"
+                className="rounded-[18px] px-4 py-4 block active:opacity-80"
+                style={{ background: dueSoonCount > 0 ? "var(--color-status-warning-fg)" : "#FFFFFF", border: `1.5px solid ${dueSoonCount > 0 ? "var(--color-status-warning-fg)" : "var(--color-border)"}` }}
+              >
+                <div className="font-bold tabular-nums" style={{ fontSize: 32, lineHeight: 1, color: dueSoonCount > 0 ? "var(--color-amber-ink)" : "var(--color-navy-700)", fontVariantNumeric: "tabular-nums" }}>{animDueSoon}</div>
+                <div className="text-xs font-bold uppercase tracking-wide mt-2" style={{ color: dueSoonCount > 0 ? "rgba(61,42,0,0.6)" : "var(--color-navy-mute)", letterSpacing: "0.08em" }}>DUE SOON</div>
+              </Link>
+              {/* Inventory tile */}
+              {lowCriticalCount > 0 ? (
+                <Link
+                  href="/inventory?status=missing"
+                  className="rounded-[18px] px-4 py-4 block active:opacity-80"
+                  style={{ background: "var(--color-amber-400)", border: "1.5px solid #E6B200" }}
+                >
+                  <div className="font-bold tabular-nums" style={{ fontSize: 32, lineHeight: 1, color: "var(--color-amber-ink)", fontVariantNumeric: "tabular-nums" }}>{animInventory}</div>
+                  <div className="text-xs font-bold uppercase tracking-wide mt-2" style={{ color: "var(--color-amber-ink)", letterSpacing: "0.08em", opacity: 0.7 }}>CRITICAL LOW</div>
+                </Link>
+              ) : lowStockCount > 0 ? (
+                <Link
+                  href="/inventory?status=low"
+                  className="rounded-[18px] px-4 py-4 block active:opacity-80"
+                  style={{ background: "var(--color-status-warning-fg)", border: "1.5px solid #D9A300" }}
+                >
+                  <div className="font-bold tabular-nums" style={{ fontSize: 32, lineHeight: 1, color: "var(--color-amber-ink)", fontVariantNumeric: "tabular-nums" }}>{animInventory}</div>
+                  <div className="text-xs font-bold uppercase tracking-wide mt-2" style={{ color: "rgba(61,42,0,0.6)", letterSpacing: "0.08em" }}>STOCK LOW</div>
+                </Link>
+              ) : (
+                <Link
+                  href="/components?status=ok"
+                  className="rounded-[18px] px-4 py-4 block active:opacity-80"
+                  style={{ background: "var(--color-status-healthy-fg)", border: "1.5px solid #0E7A3D" }}
+                >
+                  <div className="font-bold tabular-nums" style={{ fontSize: 32, lineHeight: 1, color: "#FFFFFF", fontVariantNumeric: "tabular-nums" }}>{animInventory}</div>
+                  <div className="text-xs font-bold uppercase tracking-wide mt-2" style={{ color: "rgba(255,255,255,0.7)", letterSpacing: "0.08em" }}>HEALTHY</div>
+                </Link>
+              )}
+              {/* Watch list items */}
+              <Link
+                href="/maintenance?tab=watch"
+                className="rounded-[18px] px-4 py-4 block active:opacity-80"
+                style={{ background: "#FFFFFF", border: "1.5px solid #DBE3EA" }}
+              >
+                <div className="font-bold tabular-nums" style={{ fontSize: 32, lineHeight: 1, color: "var(--color-navy-700)", fontVariantNumeric: "tabular-nums" }}>{animWatchItems}</div>
+                <div className="text-xs font-bold uppercase tracking-wide mt-2" style={{ color: "var(--color-navy-mute)", letterSpacing: "0.08em" }}>WATCH LIST</div>
+              </Link>
+            </div>
+  );
+
+  const outerClass =
+    view === "phone"
+      // h-[100dvh] minus AppHeader (h-14=3.5rem) minus BottomNav (h-16=4rem)
+      ? "flex flex-col h-[calc(100dvh-3.5rem-4rem)]"
+      : view === "panel"
+        ? "flex flex-col h-full min-h-0 overflow-hidden rounded-[18px] bg-white"
+        : "flex flex-col";
+
   return (
-    // h-[100dvh] minus AppHeader (h-14=3.5rem) minus BottomNav (h-16=4rem)
-    <div className="flex flex-col h-[calc(100dvh-3.5rem-4rem)]">
+    <div className={outerClass} style={view === "panel" ? { border: "1.5px solid #DBE3EA" } : undefined}>
+      {/* Desktop Home: one navy health band with the gauge, headline and count tiles */}
+      {view === "dashboard" && isOnline && (
+        <div className="mb-5">
+          <NavyHero
+            boat={boat}
+            healthScore={animHealthScore as number}
+            overdueCount={overdueCount}
+            engineHours={engineHours}
+            lastActivityDate={lastActivityDate}
+            fuelPct={fuelPct}
+            aside={renderStatTiles("grid grid-cols-2 min-[1700px]:grid-cols-4 gap-3 w-[300px] min-[1700px]:w-[600px] shrink-0 animate-fade-up")}
+          />
+        </div>
+      )}
       {scanningInventory && <NautiqSpinner overlay />}
-      {/* Messages / health area */}
-      <div className="flex-1 overflow-y-auto">
+      {/* Messages / health area (the FirstMate column has its own) */}
+      {view !== "panel" && (
+      <div className={view === "phone" ? "flex-1 overflow-y-auto" : ""}>
         {!isOnline ? (
           /* Offline state — full-area prominent message */
           <div className="flex flex-col items-center justify-center min-h-full px-6 py-10 text-center">
@@ -536,7 +675,7 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
               You&apos;re offline
             </h2>
             <p className="mt-2 mb-8 text-sm" style={{ color: "var(--color-navy-500)", maxWidth: 280 }}>
-              AI assistant and navigation are paused. You can still capture these items — they&apos;ll sync when you reconnect.
+              FirstMate and navigation are paused. You can still capture these items — they&apos;ll sync when you reconnect.
             </p>
             <div className="w-full space-y-3" style={{ maxWidth: 320 }}>
               <button
@@ -601,18 +740,18 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
               Check back when you&apos;re back online for full access.
             </p>
           </div>
-        ) : messages.length === 0 ? (
-          /* Empty state: navy hero + stats + maintenance */
+        ) : messages.length === 0 || view === "dashboard" ? (
+          /* Empty state: navy hero + stats + maintenance (always shown on desktop) */
           <div className="pb-4 space-y-4">
-            {/* Navy hero section — always first */}
-            <NavyHero
+            {/* Navy hero section — always first (desktop shows it as a band across both columns) */}
+            {view === "phone" && <NavyHero
               boat={boat}
               healthScore={animHealthScore as number}
               overdueCount={overdueCount}
               engineHours={engineHours}
               lastActivityDate={lastActivityDate}
               fuelPct={fuelPct}
-            />
+            />}
             {/* Action cards below health */}
             {tripDrafts.map((draft) => (
               <div key={draft.id} className="px-4">
@@ -648,67 +787,9 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
             {!hideGreeting && hasInventory && !hasFuelSource && <NoFuelSourceCard />}
             {!hideGreeting && hasFuelSource && !hasFuelSetup && <FuelSetupCard />}
             <WhatsNewCard hidden={hideWhatsNew} />
-            <GreetingCard boatId={boat.id} hidden={hideGreeting} />
+            {view === "phone" && <GreetingCard boatId={boat.id} hidden={hideGreeting} />}
 
-            {/* Stat tiles — 2×2 grid */}
-            <div className="px-4 grid grid-cols-2 gap-3 animate-fade-up" style={{ animationDelay: "60ms" }}>
-              {/* Maint. Overdue */}
-              <Link
-                href="/components?status=overdue"
-                className="rounded-[18px] px-4 py-4 block active:opacity-80"
-                style={{ background: overdueCount > 0 ? "var(--color-status-critical-fg)" : "#FFFFFF", border: `1.5px solid ${overdueCount > 0 ? "var(--color-status-critical-fg)" : "var(--color-border)"}` }}
-              >
-                <div className="font-bold tabular-nums" style={{ fontSize: 32, lineHeight: 1, color: overdueCount > 0 ? "#FFFFFF" : "var(--color-navy-700)", fontVariantNumeric: "tabular-nums" }}>{animOverdue}</div>
-                <div className="text-xs font-bold uppercase tracking-wide mt-2" style={{ color: overdueCount > 0 ? "rgba(255,255,255,0.7)" : "var(--color-navy-mute)", letterSpacing: "0.08em" }}>MAINT. OVERDUE</div>
-              </Link>
-              {/* Due soon */}
-              <Link
-                href="/components?status=due_soon"
-                className="rounded-[18px] px-4 py-4 block active:opacity-80"
-                style={{ background: dueSoonCount > 0 ? "var(--color-status-warning-fg)" : "#FFFFFF", border: `1.5px solid ${dueSoonCount > 0 ? "var(--color-status-warning-fg)" : "var(--color-border)"}` }}
-              >
-                <div className="font-bold tabular-nums" style={{ fontSize: 32, lineHeight: 1, color: dueSoonCount > 0 ? "var(--color-amber-ink)" : "var(--color-navy-700)", fontVariantNumeric: "tabular-nums" }}>{animDueSoon}</div>
-                <div className="text-xs font-bold uppercase tracking-wide mt-2" style={{ color: dueSoonCount > 0 ? "rgba(61,42,0,0.6)" : "var(--color-navy-mute)", letterSpacing: "0.08em" }}>DUE SOON</div>
-              </Link>
-              {/* Inventory tile */}
-              {lowCriticalCount > 0 ? (
-                <Link
-                  href="/inventory?status=missing"
-                  className="rounded-[18px] px-4 py-4 block active:opacity-80"
-                  style={{ background: "var(--color-amber-400)", border: "1.5px solid #E6B200" }}
-                >
-                  <div className="font-bold tabular-nums" style={{ fontSize: 32, lineHeight: 1, color: "var(--color-amber-ink)", fontVariantNumeric: "tabular-nums" }}>{animInventory}</div>
-                  <div className="text-xs font-bold uppercase tracking-wide mt-2" style={{ color: "var(--color-amber-ink)", letterSpacing: "0.08em", opacity: 0.7 }}>CRITICAL LOW</div>
-                </Link>
-              ) : lowStockCount > 0 ? (
-                <Link
-                  href="/inventory?status=low"
-                  className="rounded-[18px] px-4 py-4 block active:opacity-80"
-                  style={{ background: "var(--color-status-warning-fg)", border: "1.5px solid #D9A300" }}
-                >
-                  <div className="font-bold tabular-nums" style={{ fontSize: 32, lineHeight: 1, color: "var(--color-amber-ink)", fontVariantNumeric: "tabular-nums" }}>{animInventory}</div>
-                  <div className="text-xs font-bold uppercase tracking-wide mt-2" style={{ color: "rgba(61,42,0,0.6)", letterSpacing: "0.08em" }}>STOCK LOW</div>
-                </Link>
-              ) : (
-                <Link
-                  href="/health"
-                  className="rounded-[18px] px-4 py-4 block active:opacity-80"
-                  style={{ background: "var(--color-status-healthy-fg)", border: "1.5px solid #0E7A3D" }}
-                >
-                  <div className="font-bold tabular-nums" style={{ fontSize: 32, lineHeight: 1, color: "#FFFFFF", fontVariantNumeric: "tabular-nums" }}>{animInventory}</div>
-                  <div className="text-xs font-bold uppercase tracking-wide mt-2" style={{ color: "rgba(255,255,255,0.7)", letterSpacing: "0.08em" }}>HEALTHY</div>
-                </Link>
-              )}
-              {/* Watch list items */}
-              <Link
-                href="/maintenance?tab=watch"
-                className="rounded-[18px] px-4 py-4 block active:opacity-80"
-                style={{ background: "#FFFFFF", border: "1.5px solid #DBE3EA" }}
-              >
-                <div className="font-bold tabular-nums" style={{ fontSize: 32, lineHeight: 1, color: "var(--color-navy-700)", fontVariantNumeric: "tabular-nums" }}>{animWatchItems}</div>
-                <div className="text-xs font-bold uppercase tracking-wide mt-2" style={{ color: "var(--color-navy-mute)", letterSpacing: "0.08em" }}>WATCH LIST</div>
-              </Link>
-            </div>
+            {view === "phone" && renderStatTiles("px-4 grid grid-cols-2 gap-3 animate-fade-up")}
 
             {/* Needs attention list — V2 rows with status edges */}
             {(urgentItems.length > 0 || lowStockCount > 0) ? (
@@ -781,9 +862,10 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
               </div>
             )}
 
-            {/* Quick prompts — suggestion chips V2 */}
+            {/* Quick prompts — suggestion chips V2 (desktop has them in the FirstMate column) */}
+            {view === "phone" && (
             <div className="pt-1 px-4 animate-fade-up" style={{ animationDelay: "360ms" }}>
-              <p className="text-xs font-bold uppercase tracking-widest mb-3 text-center" style={{ color: "var(--color-navy-500)", letterSpacing: "0.1em" }}>ASK THE ASSISTANT</p>
+              <p className="text-xs font-bold uppercase tracking-widest mb-3 text-center" style={{ color: "var(--color-navy-500)", letterSpacing: "0.1em" }}>ASK FIRSTMATE</p>
               <div className="flex flex-wrap gap-2 justify-center">
                 {quickPrompts.map(({ label, text }) => (
                   <button
@@ -828,6 +910,7 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
                 </button>
               </div>
             </div>
+            )}
           </div>
         ) : (
           /* Active chat: messages only */
@@ -860,33 +943,60 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
                 onDone={() => setPurchaseDrafts((prev) => prev.filter((d) => d.id !== draft.id))}
               />
             ))}
-            <div className="px-4 py-3 space-y-3">
-              {messages.map((message) => (
-                <MessageBubble key={message.id} message={message} boatId={boat.id} onTripSaved={onTripSaved} />
-              ))}
-              {isLoading && (
-                <div className="flex justify-center py-4">
-                  <NautiqSpinner size={40} />
-                </div>
-              )}
-              {error && (
-                <div className="flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3">
-                  <AlertTriangle size={16} className="shrink-0 text-red-500" />
-                  <span className="text-sm text-red-700">
-                    {error.message?.includes("RATE_LIMIT") || error.message?.includes("429")
-                      ? "We've used up our daily AI limit — please try again tomorrow."
-                      : "Something went wrong — please try again."}
-                  </span>
-                </div>
-              )}
-              <div ref={messagesEndRef} />
-            </div>
+            {messageList}
           </div>
         )}
       </div>
+      )}
 
+      {/* FirstMate column: header, summary, conversation (the input bar follows) */}
+      {view === "panel" && (
+        <>
+          <div className="flex items-center justify-between p-4" style={{ borderBottom: "1px solid #DBE3EA" }}>
+            <span className="flex items-center gap-2 text-sm font-extrabold" style={{ color: "var(--color-navy-700)" }}>
+              <FirstMateIcon size={28} />
+              NautIQ FirstMate
+            </span>
+            {messages.length > 0 && (
+              <button type="button" onClick={() => setMessages([])} className="text-[13px] font-bold hover:underline" style={{ color: "var(--color-ocean-600)" }}>
+                New chat
+              </button>
+            )}
+          </div>
+          <div className="firstmate-scroll flex-1 min-h-0 overflow-y-auto" style={{ background: "var(--color-app-bg)" }}>
+            {!isOnline ? (
+              <p className="px-4 py-6 text-sm" style={{ color: "var(--color-navy-500)" }}>FirstMate is paused while you&apos;re offline.</p>
+            ) : messages.length === 0 ? (
+              <div className="px-4 py-4 space-y-3">
+                <GreetingCard boatId={boat.id} hidden={hideGreeting} inPanel />
+                <div className="rounded-2xl rounded-tl-sm bg-white px-4 py-3 text-sm" style={{ border: "1px solid #DBE3EA", color: "var(--color-navy-700)" }}>
+                  Ask me about {boat.name}: what&apos;s due, what&apos;s low on stock, or tell me about a trip or job you&apos;ve done and I&apos;ll log it.
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {quickPrompts.map(({ label, text }) => (
+                    <button
+                      key={label}
+                      onClick={() => sendMessage({ text })}
+                      className="desk-chip text-xs font-bold transition-colors"
+                      style={{ background: "#FFFFFF", border: "1.5px solid #DBE3EA", borderRadius: 999, padding: "6px 12px", color: "var(--color-navy-700)" }}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                  <button onClick={() => setShowWatchItemSheet(true)} className="desk-chip text-xs font-bold transition-colors" style={{ background: "#FFFFFF", border: "1.5px solid #DBE3EA", borderRadius: 999, padding: "6px 12px", color: "var(--color-navy-700)" }}>Watch list</button>
+                  <button onClick={() => setShowCheckinSheet(true)} className="desk-chip text-xs font-bold transition-colors" style={{ background: "#FFFFFF", border: "1.5px solid #DBE3EA", borderRadius: 999, padding: "6px 12px", color: "var(--color-navy-700)" }}>Log visit</button>
+                  <button onClick={() => setShowFeedbackSheet(true)} className="desk-chip text-xs font-bold transition-colors" style={{ background: "#FFFFFF", border: "1.5px solid #DBE3EA", borderRadius: 999, padding: "6px 12px", color: "var(--color-navy-700)" }}>Feedback</button>
+                </div>
+              </div>
+            ) : (
+              messageList
+            )}
+          </div>
+        </>
+      )}
       {/* Input bar */}
-      <div className="shrink-0 px-3 pt-3 pb-2" style={{ background: "#FFFFFF", borderTop: "1.5px solid #DBE3EA" }}>
+      {ownsChat && (
+      <div className={view === "panel" ? "shrink-0 p-4" : "shrink-0 px-3 pt-3 pb-2"} style={{ background: "#FFFFFF", borderTop: "1.5px solid #DBE3EA" }}>
         {/* Main input row */}
         <div className="flex items-end gap-2">
           {/* Voice button */}
@@ -917,7 +1027,7 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
             onChange={handleTextareaChange}
             onKeyDown={handleKeyDown}
             disabled={!isOnline}
-            placeholder={!isOnline ? "AI assistant unavailable offline" : isRecording ? "Listening…" : "Ask me anything…"}
+            placeholder={!isOnline ? "FirstMate unavailable offline" : isRecording ? "Listening…" : view === "panel" ? "Ask me anything…  ( / )" : "Ask me anything…"}
             className="flex-1 resize-none rounded-2xl px-4 py-2.5 text-sm focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
             style={{
               minHeight: "40px",
@@ -1003,6 +1113,7 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
           </div>
         )}
       </div>
+      )}
 
       {scanResult && (
         <ScanConfirmSheet

@@ -123,7 +123,7 @@ export default function FeedbackSheet({ onClose, inline = false }: FeedbackSheet
   return (
     <>
       <div className="fixed inset-0 z-50 bg-black/40" onClick={onClose} />
-      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[1040px] z-50 bg-white rounded-t-2xl shadow-xl pb-[env(safe-area-inset-bottom)] max-h-[85dvh] flex flex-col">
+      <div className="sheet-panel fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[1040px] z-50 bg-white rounded-t-2xl shadow-xl pb-[env(safe-area-inset-bottom)] max-h-[85dvh] flex flex-col">
         {content}
       </div>
     </>

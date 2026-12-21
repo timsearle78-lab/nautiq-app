@@ -183,8 +183,10 @@ export type BoatHealthPenalties = {
   inactivityStatus: "due soon" | "overdue" | null;
   /** Penalty for unresolved maintenance watch items left too long (0 if none). */
   watchItems: number;
-  /** Count of watch items contributing to the penalty. */
+  /** Count of watch items contributing to the penalty (open 7+ days). */
   watchItemCount: number;
+  /** All open (unresolved) watch items, however recent. */
+  watchItemOpenCount: number;
 };
 
 export type BoatHealth = {
@@ -253,7 +255,7 @@ export async function getBoatHealth(boatId: string, supabaseClient?: SupabaseCli
       .order("created_at", { ascending: false }),
   ]);
 
-  if (!componentsData || componentsData.length === 0) return { components: [], penalties: { inventory: 0, inactivity: 0, inactivityStatus: null, watchItems: 0, watchItemCount: 0 } };
+  if (!componentsData || componentsData.length === 0) return { components: [], penalties: { inventory: 0, inactivity: 0, inactivityStatus: null, watchItems: 0, watchItemCount: 0, watchItemOpenCount: 0 } };
 
   type TripRow = { started_at: string | null; engine_hours_delta: number };
   const trips = (tripsData ?? []) as TripRow[];
@@ -472,6 +474,7 @@ export async function getBoatHealth(boatId: string, supabaseClient?: SupabaseCli
       inactivityStatus,
       watchItems: watchItemPenalty,
       watchItemCount,
+      watchItemOpenCount: (watchItemsData ?? []).length,
     },
   };
 }

@@ -2,10 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { formatHours } from "@/lib/format-hours";
+import FirstMateIcon from "@/components/ui/firstmate-icon";
 
 interface GreetingCardProps {
   boatId: string;
   hidden: boolean;
+  /** Shown inside the desktop FirstMate panel, which already has its own side padding. */
+  inPanel?: boolean;
 }
 
 interface GreetingData {
@@ -19,7 +22,7 @@ interface GreetingData {
   fuelPct: number | null;
 }
 
-export default function GreetingCard({ boatId, hidden }: GreetingCardProps) {
+export default function GreetingCard({ boatId, hidden, inPanel = false }: GreetingCardProps) {
   const [data, setData] = useState<GreetingData | null>(null);
   const [dismissed, setDismissed] = useState(false);
 
@@ -55,26 +58,16 @@ export default function GreetingCard({ boatId, hidden }: GreetingCardProps) {
 
   return (
     <div
-      className="mx-4 rounded-[18px] overflow-hidden"
+      className={`${inPanel ? "" : "mx-4 "}rounded-[18px] overflow-hidden`}
       style={{ background: "#FFFFFF", border: "1.5px solid #DBE3EA" }}
     >
       <div className="px-4 pt-4 pb-4">
         {/* Header row */}
         <div className="flex items-start justify-between gap-2 mb-3">
           <div className="flex items-center gap-2">
-            <div
-              className="flex h-7 w-7 items-center justify-center rounded-full flex-shrink-0"
-              style={{ background: "var(--color-navy-700)" }}
-            >
-              <svg width={14} height={14} viewBox="0 0 100 100" fill="none" aria-hidden="true">
-                <circle cx="50" cy="18" r="9" fill="var(--color-amber-400)" />
-                <line x1="50" y1="27" x2="50" y2="84" stroke="#FFFFFF" strokeWidth="7" strokeLinecap="round" />
-                <line x1="26" y1="43" x2="74" y2="43" stroke="#FFFFFF" strokeWidth="7" strokeLinecap="round" />
-                <path d="M16 56 C 16 76, 32 86, 50 86 C 68 86, 84 76, 84 56" stroke="#FFFFFF" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-              </svg>
-            </div>
+            {!inPanel && <FirstMateIcon size={28} />}
             <span style={{ fontSize: 13, fontWeight: 700, color: "var(--color-navy-700)" }}>
-              NautIQ — Your Personal Boat Assistant
+              {inPanel ? "Today's summary" : "NautIQ FirstMate"}
             </span>
           </div>
           <button

@@ -21,7 +21,7 @@ export function GreetingToggle({ initialHidden }: Props) {
   return (
     <div className="flex items-center justify-between">
       <div>
-        <p className="text-sm font-medium text-slate-700">Personal Boat Assistant</p>
+        <p className="text-sm font-medium text-slate-700">FirstMate daily summary</p>
         <p className="text-xs text-slate-500 mt-0.5">
           {hidden ? "Greeting card is hidden on the Home page" : "Greeting card is shown on the Home page"}
         </p>

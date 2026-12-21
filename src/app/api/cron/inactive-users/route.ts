@@ -75,7 +75,7 @@ function inactiveEmail(userEmail: string, daysSince: number): string {
               We'd love to hear from you. Once you're back in the app you can share feedback in two quick ways:
             </p>
             <ul style="margin:0 0 20px;padding-left:20px;font-size:15px;color:#475569;line-height:1.8;">
-              <li><strong>Tell the assistant</strong> — just type or say what's on your mind on the Home screen.</li>
+              <li><strong>Tell FirstMate</strong> — just type or say what's on your mind on the Home screen.</li>
               <li><strong>Profile menu</strong> — tap your profile icon (top right) and choose <strong>Share feedback</strong> to rate us and leave a comment.</li>
             </ul>
 

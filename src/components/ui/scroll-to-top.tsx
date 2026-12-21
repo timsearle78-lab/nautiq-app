@@ -34,7 +34,7 @@ export default function ScrollToTop() {
     <button
       onClick={scrollToTop}
       aria-label="Back to top"
-      className="fixed bottom-20 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 shadow-md transition hover:bg-slate-50 cursor-pointer"
+      className="fixed bottom-20 left-1/2 lg:bottom-6 lg:left-[calc(50%+116px)] z-40 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-600 shadow-md transition hover:bg-slate-50 cursor-pointer"
     >
       <ChevronUp size={14} />
       Top

@@ -7,6 +7,23 @@ export type Release = {
 // Add new entries at the TOP. The first entry is always treated as the latest.
 export const CHANGELOG: Release[] = [
   {
+    date: "2026-12-21",
+    label: "December 2026 update",
+    features: [
+      "New desktop layout — on a computer or large screen NautIQ now has a navy sidebar with your boat picker, Home, Trips, Maintain, Inventory, Costs, Health and Help. Phones and small screens look exactly the same as before",
+      "On desktop, NautIQ FirstMate stays open in a column on the right of every page — Home, Trips, Maintain, Inventory, Costs, Health and Help — and your conversation carries on as you move between pages",
+      "On desktop, forms open in a panel on the right instead of sliding up from the bottom",
+      "Keyboard shortcuts on desktop — T to log a trip, M to log maintenance, / to ask FirstMate, Esc to close a panel",
+      "FirstMate's summary now counts every open watch list item, not just the ones open for more than a week",
+      "On desktop, your boat's photo now shows next to its name in the boat chooser at the top of the sidebar",
+      "On desktop, tap the pencil next to your boat's name in the sidebar to edit the boat's details",
+      "The Cost tracker now uses the full width of a desktop screen, with maintenance and parts costs side by side",
+      "Ask FirstMate about a specific item — \"how many lifejackets do I have?\", \"where are the flares?\", \"when did I last change the impeller?\" — and it answers directly, showing just the matching items or jobs instead of your whole list",
+      "The green Healthy tile on Home now opens the list of your healthy components",
+      "Meet NautIQ FirstMate — the AI assistant now has a name and a new sailboat icon. On desktop, FirstMate's daily summary sits at the top of the FirstMate column",
+    ],
+  },
+  {
     date: "2026-12-20",
     label: "December 2026 update",
     features: [

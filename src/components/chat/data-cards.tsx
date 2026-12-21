@@ -79,6 +79,8 @@ type InventoryItem = {
   minimum_quantity: number;
   status: "missing" | "low" | "ok";
   isCritical: boolean;
+  unit?: string | null;
+  location?: string | null;
 };
 
 function invStatusPill(status: string) {
@@ -91,7 +93,7 @@ export function InventoryListCard({ items }: { items: InventoryItem[] }) {
   if (items.length === 0) {
     return (
       <div className="mt-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-500">
-        No inventory items found.
+        No matching inventory items found.
       </div>
     );
   }
@@ -104,7 +106,8 @@ export function InventoryListCard({ items }: { items: InventoryItem[] }) {
       </div>
       <ul className="divide-y divide-slate-100">
         {items.map((item) => (
-          <li key={item.id} className="flex items-center justify-between gap-3 px-4 py-3">
+          <li key={item.id}>
+            <Link href={`/inventory/${item.id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50">
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
                 <span className="text-sm font-medium text-slate-800 truncate">{item.name}</span>
@@ -112,14 +115,15 @@ export function InventoryListCard({ items }: { items: InventoryItem[] }) {
                   <span className="text-xs text-red-500 font-medium">critical</span>
                 )}
               </div>
-              <div className="text-xs text-slate-500">{item.category}</div>
+              <div className="text-xs text-slate-500">{[item.category, item.location].filter(Boolean).join(" · ")}</div>
             </div>
             <div className="flex items-center gap-2 flex-shrink-0">
-              <span className="text-sm font-semibold text-slate-700">{item.quantity}</span>
+              <span className="text-sm font-semibold text-slate-700">{item.quantity}{item.unit ? ` ${item.unit}` : ""}</span>
               <span className={`text-xs font-medium rounded-full border px-2.5 py-0.5 ${invStatusPill(item.status)}`}>
                 {item.status}
               </span>
             </div>
+            </Link>
           </li>
         ))}
       </ul>
