@@ -214,15 +214,17 @@ export default async function CostsPage({ searchParams }: CostsPageProps) {
   }) : pRows;
 
   return (
-    <main className="px-4 py-6 space-y-6 max-w-2xl mx-auto lg:max-w-none lg:p-0">
-      <div>
-        <Link href="/chat" className="text-sm text-slate-500 hover:text-ocean-600">
+    <main className="space-y-5 pb-6 lg:pb-0">
+      {/* Navy page hero (same as Trips, Maintenance and Inventory) */}
+      <div className="w-full px-4 pt-5 pb-5" style={{ background: "var(--color-navy-700)" }}>
+        <Link href="/chat" className="lg:hidden text-xs font-semibold" style={{ color: "rgba(255,255,255,0.6)" }}>
           ← Back
         </Link>
-        <h1 className="mt-3 text-xl font-bold text-slate-900">Cost tracker</h1>
-        <p className="mt-1 text-sm text-slate-500">{boat.name} — total cost of ownership</p>
+        <h1 className="mt-1 lg:mt-0" style={{ fontSize: 28, fontWeight: 800, color: "#FFFFFF", lineHeight: 1.1 }}>Cost tracker</h1>
+        <p style={{ fontSize: 13, color: "rgba(255,255,255,0.5)", marginTop: 4 }}>{boat.name} · total cost of ownership</p>
       </div>
 
+      <div className="px-4 space-y-6">
       {!hasData ? (
         <div className="rounded-2xl border border-slate-200 bg-white shadow-sm px-6 py-10 text-center">
           <div className="text-3xl mb-3">💰</div>
@@ -345,6 +347,7 @@ export default async function CostsPage({ searchParams }: CostsPageProps) {
           </div>
         </>
       )}
+      </div>
     </main>
   );
 }
