@@ -10,6 +10,8 @@ export const CHANGELOG: Release[] = [
     date: "2026-12-21",
     label: "December 2026 update",
     features: [
+      "Inventory import now brings in every item on your own inventory list, including installed equipment like radios, chartplotters and switch panels, with the make, model and serial number filled in. Anything it leaves out is listed with the reason",
+      "Editing is now the same everywhere: components and inventory items open their edit form in a pop-up with a close ✕, like trips, watch items and boats. Tap the pencil on a list row, or Edit at the top of an item's page. Adding a component is a pop-up too",
       "New Coming up timeline on Home, under Needs attention: maintenance, parts to order, watch list items and expiry dates for the next six months, in four lanes. Scroll right to load the next six months, tap anything to see the details, open it or log the job. Turn it off in Settings → Appearance",
       "New desktop layout — on a computer or large screen NautIQ now has a navy sidebar with your boat picker, Home, Trips, Maintain, Inventory, Costs, Health and Help. Phones and small screens look exactly the same as before",
       "On desktop, NautIQ FirstMate stays open in a column on the right of every page — Home, Trips, Maintain, Inventory, Costs, Health and Help — and your conversation carries on as you move between pages",

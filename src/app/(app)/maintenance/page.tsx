@@ -150,7 +150,7 @@ function TimelineCard({ row }: { row: TimelineRow }) {
             >
               {timelineStatusLabel(row.status)}
             </div>
-            <EditRowButton href={`/components/${row.component_id}`} label={`Edit ${row.component_name}`} />
+            <EditRowButton href={`/components/${row.component_id}?edit=1`} label={`Edit ${row.component_name}`} />
             </div>
           </div>
     

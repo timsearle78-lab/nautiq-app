@@ -81,7 +81,7 @@ function InventoryRow({ boatId, item }: { boatId: string; item: InventoryItemRow
             <span style={{ fontSize: 15, fontWeight: 800, color: "var(--color-navy-700)" }}>
               {item.quantity}{item.unit ? ` ${item.unit}` : ""}
             </span>
-            <EditRowButton href={`/inventory/${item.id}`} label={`Edit ${item.name}`} />
+            <EditRowButton href={`/inventory/${item.id}?edit=1`} label={`Edit ${item.name}`} />
             <DeleteRowButton
               label={`Delete ${item.name}`}
               action={deleteInventoryItem}

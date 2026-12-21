@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { unstable_noStore as noStore } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import EditSheet from "@/components/ui/edit-sheet";
+import { Package } from "lucide-react";
 import { EditInventoryItemForm } from "@/components/inventory/edit-inventory-item-form";
 import { SortableTh, sortHref } from "@/components/ui/sortable-th";
 
@@ -11,7 +13,7 @@ type PageProps = { params: Promise<{ id: string }>; searchParams: Promise<{ sort
 
 type ComponentOption = { id: string; name: string };
 
-export default async function EditInventoryItemPage({ params, searchParams }: PageProps) {
+export default async function InventoryItemPage({ params, searchParams }: PageProps) {
   noStore();
 
   const { id } = await params;
@@ -75,17 +77,46 @@ export default async function EditInventoryItemPage({ params, searchParams }: Pa
     }
   }) : transactions;
 
+  const low = itemData.minimum_quantity != null && Number(itemData.quantity) < Number(itemData.minimum_quantity);
+  const linkedComponent = components.find((c) => c.id === itemData.component_id) ?? null;
+
   return (
     <main className="px-4 py-6 space-y-5">
-      <div>
-        <Link href={`/inventory?boat=${itemData.boat_id}`} className="text-sm text-slate-500 hover:text-ocean-600">
-          ← Back to inventory
-        </Link>
-        <h1 className="mt-3 text-xl font-bold text-slate-900">Edit item</h1>
-        <p className="mt-1 text-sm text-slate-500">{itemData.name}</p>
-      </div>
+      <section className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0">
+          <div className="text-sm text-slate-500">
+            <Link href={`/inventory?boat=${itemData.boat_id}`} className="hover:text-ocean-600">Inventory</Link>
+            {itemData.category ? <>{" / "}<span>{itemData.category}</span></> : null}
+          </div>
+          <h1 className="mt-2 text-xl font-bold text-slate-900">{itemData.name}</h1>
+          {itemData.notes ? <p className="mt-2 max-w-3xl text-sm text-slate-500 whitespace-pre-line">{itemData.notes}</p> : null}
+          <div className="mt-3">
+            <EditSheet title={`Edit ${itemData.name}`} icon={<Package size={16} className="text-ocean-600" />}>
+              <EditInventoryItemForm item={itemData} components={components} categories={existingCategories} />
+            </EditSheet>
+          </div>
+        </div>
+      </section>
 
-      <EditInventoryItemForm item={itemData} components={components} categories={existingCategories} />
+      <section className="grid gap-3 grid-cols-2 md:grid-cols-4">
+        {[
+          { label: "In stock", value: `${itemData.quantity} ${itemData.unit ?? ""}`.trim(), tone: low ? "text-amber-600" : "text-slate-800" },
+          { label: "Minimum", value: itemData.minimum_quantity != null ? `${itemData.minimum_quantity} ${itemData.unit ?? ""}`.trim() : "—", tone: "text-slate-800" },
+          { label: "Location", value: itemData.storage_location || "—", tone: "text-slate-800" },
+          { label: "Expires", value: itemData.expiry_date ? new Date(`${itemData.expiry_date}T00:00:00`).toLocaleDateString("en-NZ", { day: "numeric", month: "short", year: "numeric" }) : "—", tone: "text-slate-800" },
+        ].map((f) => (
+          <div key={f.label} className="rounded-2xl border border-slate-200 bg-white shadow-sm p-4">
+            <div className="text-sm text-slate-500">{f.label}</div>
+            <div className={`mt-1.5 text-lg font-semibold truncate ${f.tone}`}>{f.value}</div>
+          </div>
+        ))}
+      </section>
+      {linkedComponent && (
+        <p className="text-sm text-slate-500">
+          Used for <Link href={`/components/${linkedComponent.id}`} className="font-medium text-ocean-600 hover:text-ocean-700">{linkedComponent.name}</Link>
+          {itemData.is_critical ? " · Critical item" : ""}
+        </p>
+      )}
 
       {/* Transaction history */}
       <div>

@@ -57,7 +57,7 @@ export default function MissingComponentsCard({ boatType, suggestions }: Missing
                 <p className="text-xs text-slate-500 mt-0.5">{s.system} · {s.reason}</p>
               </div>
               <Link
-                href={`/components/new?name=${encodeURIComponent(s.name)}&system=${encodeURIComponent(s.system)}`}
+                href={`/components?add=${encodeURIComponent(s.name)}&system=${encodeURIComponent(s.system)}`}
                 className="shrink-0 flex items-center gap-1 rounded-full btn-primary px-2.5 py-1 text-xs font-semibold text-white"
               >
                 <Plus size={11} />
@@ -84,7 +84,7 @@ export default function MissingComponentsCard({ boatType, suggestions }: Missing
         >
           {expanded ? "Show less" : "See all suggestions"}
         </button>
-        <Link href="/components/new" className="text-xs text-slate-400 hover:text-slate-600">
+        <Link href="/components?add=" className="text-xs text-slate-400 hover:text-slate-600">
           Add manually →
         </Link>
       </div>

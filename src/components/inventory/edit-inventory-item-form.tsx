@@ -4,6 +4,7 @@ import { useActionState, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAutoSave } from "@/hooks/use-auto-save";
 import AutoSaveStatus from "@/components/ui/auto-save-status";
+import { useEditSheet } from "@/components/ui/edit-sheet";
 import { updateInventoryItem, deleteInventoryItem } from "@/app/(app)/inventory/[id]/actions";
 import { InventoryPhotoManager } from "@/components/inventory/inventory-photo-manager";
 import { Package, AlertTriangle } from "lucide-react";
@@ -43,6 +44,7 @@ export function EditInventoryItemForm({
   categories?: string[];
 }) {
   const router = useRouter();
+  const sheet = useEditSheet();
   const formRef = useRef<HTMLFormElement>(null);
   const autoSave = useAutoSave(formRef, updateInventoryItem);
   const [leaving, setLeaving] = useState(false);
@@ -51,16 +53,16 @@ export function EditInventoryItemForm({
 
   return (
     <div className="space-y-4">
-      <section className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-        <div className="px-4 py-3 border-b border-slate-100">
+      <section className={sheet ? "" : "rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden"}>
+        <div className={sheet ? "min-h-5" : "px-4 py-3 border-b border-slate-100"}>
           <div className="flex items-center gap-2">
-            <Package size={16} className="text-ocean-600" />
-            <h2 className="text-base font-semibold text-slate-800">Item details</h2>
+            {!sheet && <Package size={16} className="text-ocean-600" />}
+            {!sheet && <h2 className="text-base font-semibold text-slate-800">Item details</h2>}
             <AutoSaveStatus className="ml-auto" status={autoSave.status} error={autoSave.error} onRetry={autoSave.retry} />
           </div>
         </div>
 
-        <form ref={formRef} className="px-4 py-4 space-y-4">
+        <form ref={formRef} className={sheet ? "pt-1 space-y-4" : "px-4 py-4 space-y-4"}>
           <input type="hidden" name="id" value={item.id} />
           <input type="hidden" name="boat_id" value={item.boat_id} />
 
@@ -202,6 +204,7 @@ export function EditInventoryItemForm({
                 setLeaving(true);
                 const ok = await autoSave.flush();
                 if (!ok) { formRef.current?.reportValidity(); setLeaving(false); return; }
+                if (sheet) { setLeaving(false); sheet.close(); return; }
                 router.push("/inventory");
                 router.refresh();
               }}

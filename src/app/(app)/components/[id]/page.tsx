@@ -14,6 +14,8 @@ import {
 } from "@/lib/components/queries";
 import { getComponentHealthSummary } from "@/lib/components/health";
 import { LogMaintenanceForm } from "@/components/components/log-maintenance-form";
+import EditSheet from "@/components/ui/edit-sheet";
+import { Wrench } from "lucide-react";
 import { EditComponentForm } from "@/components/components/edit-component-form";
 import LogMaintenanceButton from "@/components/components/log-maintenance-button";
 import { DeleteMaintenanceEventButton } from "@/components/components/delete-maintenance-event-button";
@@ -130,7 +132,21 @@ export default async function ComponentPage({ params, searchParams }: ComponentP
             </p>
           ) : null}
 
-          <div className="mt-3">
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <EditSheet title={`Edit ${component.name}`} icon={<Wrench size={16} className="text-ocean-600" />}>
+                <EditComponentForm
+                  id={component.id}
+                  name={component.name}
+                  systemId={component.system_id}
+                  systems={systems}
+                  installDate={component.install_date}
+                  serviceIntervalYears={component.service_interval_years}
+                  serviceIntervalMonths={component.service_interval_months}
+                  serviceIntervalDays={component.service_interval_days}
+                  serviceIntervalEngineHours={component.service_interval_engine_hours}
+                  notes={component.notes}
+                />
+            </EditSheet>
             <LogMaintenanceButton
               componentId={component.id}
               boatId={component.boat_id}
@@ -263,18 +279,6 @@ export default async function ComponentPage({ params, searchParams }: ComponentP
         </div>
       </section>
 
-      <EditComponentForm
-        id={component.id}
-        name={component.name}
-        systemId={component.system_id}
-        systems={systems}
-        installDate={component.install_date}
-        serviceIntervalYears={component.service_interval_years}
-        serviceIntervalMonths={component.service_interval_months}
-        serviceIntervalDays={component.service_interval_days}
-        serviceIntervalEngineHours={component.service_interval_engine_hours}
-        notes={component.notes}
-      />
 
       {/* Maintenance history — below the danger zone */}
       <div>

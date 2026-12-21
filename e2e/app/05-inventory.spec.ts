@@ -93,7 +93,7 @@ test("search inventory", async ({ page }) => {
 test("edit an item (auto-saves)", async ({ page }) => {
   await open(page, "/inventory");
   await page.getByRole("link", { name: `Edit ${item}` }).click();
-  await expect(page.getByRole("heading", { name: "Edit item" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: `Edit ${item}` })).toBeVisible();
   await page.waitForLoadState("networkidle").catch(() => {});
   await page.getByPlaceholder("Starboard locker").fill("Lazarette");
   await page.getByRole("button", { name: "Done", exact: true }).click();
