@@ -377,3 +377,11 @@ button:disabled,
 @media (prefers-reduced-motion: reduce) {
   .sheet-panel, .sheet-side { animation: none; }
 }
+
+/* Desktop: the page area scrolls without a visible scrollbar so the gap between the page and the
+   FirstMate column stays an even 24px on every browser (Windows scrollbars take ~17px). */
+@media (min-width: 1024px) {
+  .desk-scroll { scrollbar-width: none; }
+  .desk-scroll::-webkit-scrollbar { display: none; }
+  .firstmate-scroll { scrollbar-width: thin; scrollbar-color: #C9D6E2 transparent; }
+}

@@ -41,7 +41,7 @@ export default async function AppLayout({
 
   if (!user) redirect("/login");
 
-  const allBoats = allBoatsData as { id: string; name: string; user_id: string }[];
+  const allBoats = allBoatsData as { id: string; name: string; user_id: string; image_url: string | null }[];
 
   // If no accessible boats at all, go to onboarding
   if (allBoats.length === 0) redirect("/onboarding");
@@ -80,7 +80,7 @@ export default async function AppLayout({
         />
         <TrialNoticeBar plan={subData?.plan ?? "expired"} trialEndsAt={subData?.trial_ends_at ?? null} />
         <div className="flex flex-1 min-h-0">
-          <main className="flex-1 min-w-0 overflow-y-auto pb-16 lg:pb-0 w-full">
+          <main className="desk-scroll flex-1 min-w-0 overflow-y-auto pb-16 lg:pb-0 w-full">
             <div className="desk-wrap lg:p-6">
               {children}
             </div>

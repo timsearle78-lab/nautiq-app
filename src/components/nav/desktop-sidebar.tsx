@@ -13,7 +13,7 @@ interface DesktopSidebarProps {
   userEmail: string;
   userInitials: string;
   isAdmin?: boolean;
-  boats: { id: string; name: string }[];
+  boats: { id: string; name: string; image_url?: string | null }[];
   selectedBoatId: string;
 }
 
@@ -91,13 +91,28 @@ export default function DesktopSidebar({ userEmail, userInitials, isAdmin, boats
           <form ref={formRef} action={selectBoat} className="relative mb-5">
             <input type="hidden" name="return_to" value={pathname} />
             <label className="sr-only" htmlFor="sidebar-boat">Boat</label>
+            {/* Boat avatar: the boat photo, or its first letter when there is no photo */}
+            <span
+              className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center overflow-hidden rounded-full"
+              style={{ background: "var(--color-navy-600, #0D4A73)", border: "1.5px solid rgba(255,199,48,0.6)" }}
+              aria-hidden="true"
+            >
+              {activeBoat.image_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={activeBoat.image_url} alt="" className="h-full w-full object-cover" />
+              ) : (
+                <span className="text-sm font-extrabold" style={{ color: "var(--color-amber-400)" }}>
+                  {activeBoat.name.trim().charAt(0).toUpperCase()}
+                </span>
+              )}
+            </span>
             <select
               id="sidebar-boat"
               name="boat_id"
               value={activeBoat.id}
               disabled={boats.length < 2 || switching}
               onChange={() => { setSwitching(true); formRef.current?.requestSubmit(); }}
-              className="sidebar-boat w-full appearance-none rounded-xl pl-3 pr-9 font-bold text-white outline-none disabled:cursor-default"
+              className="sidebar-boat w-full appearance-none rounded-xl pl-12 pr-9 font-bold text-white outline-none disabled:cursor-default"
               style={{ height: 48, background: "var(--color-navy-800, #08304D)", border: "1px solid var(--color-navy-600, #0D4A73)", fontSize: 14 }}
             >
               {boats.map((b) => <option key={b.id} value={b.id} style={{ color: "#0B2942" }}>{b.name}</option>)}

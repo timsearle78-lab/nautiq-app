@@ -549,7 +549,7 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
   ];
 
   const messageList = (
-    <div className="px-4 py-3 space-y-3">
+    <div className={view === "panel" ? "p-4 space-y-3" : "px-4 py-3 space-y-3"}>
               {messages.map((message) => (
                 <MessageBubble key={message.id} message={message} boatId={boat.id} onTripSaved={onTripSaved} />
               ))}
@@ -952,7 +952,7 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
       {/* FirstMate column: header, summary, conversation (the input bar follows) */}
       {view === "panel" && (
         <>
-          <div className="flex items-center justify-between px-4 py-3" style={{ borderBottom: "1px solid #DBE3EA" }}>
+          <div className="flex items-center justify-between p-4" style={{ borderBottom: "1px solid #DBE3EA" }}>
             <span className="flex items-center gap-2 text-sm font-extrabold" style={{ color: "var(--color-navy-700)" }}>
               <FirstMateIcon size={28} />
               NautIQ FirstMate
@@ -963,7 +963,7 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
               </button>
             )}
           </div>
-          <div className="flex-1 min-h-0 overflow-y-auto" style={{ background: "var(--color-app-bg)" }}>
+          <div className="firstmate-scroll flex-1 min-h-0 overflow-y-auto" style={{ background: "var(--color-app-bg)" }}>
             {!isOnline ? (
               <p className="px-4 py-6 text-sm" style={{ color: "var(--color-navy-500)" }}>FirstMate is paused while you&apos;re offline.</p>
             ) : messages.length === 0 ? (
@@ -996,7 +996,7 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
       )}
       {/* Input bar */}
       {ownsChat && (
-      <div className="shrink-0 px-3 pt-3 pb-2" style={{ background: "#FFFFFF", borderTop: "1.5px solid #DBE3EA" }}>
+      <div className={view === "panel" ? "shrink-0 p-4" : "shrink-0 px-3 pt-3 pb-2"} style={{ background: "#FFFFFF", borderTop: "1.5px solid #DBE3EA" }}>
         {/* Main input row */}
         <div className="flex items-end gap-2">
           {/* Voice button */}
