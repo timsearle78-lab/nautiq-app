@@ -214,7 +214,7 @@ export default async function CostsPage({ searchParams }: CostsPageProps) {
   }) : pRows;
 
   return (
-    <main className="px-4 py-6 space-y-6 max-w-2xl mx-auto">
+    <main className="px-4 py-6 space-y-6 max-w-2xl mx-auto lg:max-w-none lg:p-0">
       <div>
         <Link href="/chat" className="text-sm text-slate-500 hover:text-ocean-600">
           ← Back
@@ -283,6 +283,8 @@ export default async function CostsPage({ searchParams }: CostsPageProps) {
             </div>
           )}
 
+          {/* Maintenance and parts lists: stacked on phones, side by side on wide desktops */}
+          <div className="space-y-6 xl:space-y-0 xl:grid xl:grid-cols-2 xl:gap-6 xl:items-start">
           {/* Recent maintenance costs */}
           {mRows.length > 0 && (
             <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
@@ -340,6 +342,7 @@ export default async function CostsPage({ searchParams }: CostsPageProps) {
               </table>
             </div>
           )}
+          </div>
         </>
       )}
     </main>

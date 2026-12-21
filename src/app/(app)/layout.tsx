@@ -68,7 +68,7 @@ export default async function AppLayout({
     // Phones and tablets: header + content + bottom tab bar, max 1040px wide (unchanged).
     // Desktop (lg, 1024px+): navy sidebar on the left and full-width content.
     <div className="app-shell flex h-[100dvh] max-w-[1040px] lg:max-w-none mx-auto" style={{ background: "#F4F7FA" }}>
-      <DesktopSidebar userEmail={email} userInitials={initials} isAdmin={isAdmin} boats={allBoats} selectedBoatId={boatId} />
+      <DesktopSidebar userEmail={email} userInitials={initials} isAdmin={isAdmin} boats={allBoats} selectedBoatId={boatId} editableBoatIds={boats.map((b) => b.id)} />
       <div className="flex flex-col flex-1 min-w-0 h-full">
         <div className="contents lg:hidden">
           <AppHeader />

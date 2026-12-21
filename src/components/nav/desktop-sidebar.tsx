@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Home, Navigation, Wrench, Package, DollarSign, Activity, HelpCircle, Zap, ChevronDown } from "lucide-react";
+import { Home, Navigation, Wrench, Package, DollarSign, Activity, HelpCircle, Zap, ChevronDown, Pencil } from "lucide-react";
 import NautiqLogo from "@/components/ui/nautiq-logo";
 import ProfileSheet from "./profile-sheet";
 import { selectBoat } from "@/app/(app)/actions";
@@ -15,6 +15,8 @@ interface DesktopSidebarProps {
   isAdmin?: boolean;
   boats: { id: string; name: string; image_url?: string | null }[];
   selectedBoatId: string;
+  /** Boats this user owns, so the pencil only shows where they can edit the boat. */
+  editableBoatIds?: string[];
 }
 
 const MAIN = [
@@ -33,7 +35,7 @@ const MORE = [
  * Navy side navigation shown only on wide screens (lg, 1024px and up).
  * Phones keep the header + bottom tab bar; this component is hidden there.
  */
-export default function DesktopSidebar({ userEmail, userInitials, isAdmin, boats, selectedBoatId }: DesktopSidebarProps) {
+export default function DesktopSidebar({ userEmail, userInitials, isAdmin, boats, selectedBoatId, editableBoatIds = [] }: DesktopSidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const isOnline = useOnlineStatus();
@@ -88,7 +90,8 @@ export default function DesktopSidebar({ userEmail, userInitials, isAdmin, boats
 
         {/* Boat picker */}
         {activeBoat && (
-          <form ref={formRef} action={selectBoat} className="relative mb-5">
+          <div className="mb-5 flex items-center gap-1">
+          <form ref={formRef} action={selectBoat} className="relative flex-1 min-w-0">
             <input type="hidden" name="return_to" value={pathname} />
             <label className="sr-only" htmlFor="sidebar-boat">Boat</label>
             {/* Boat avatar: the boat photo, or its first letter when there is no photo */}
@@ -112,15 +115,27 @@ export default function DesktopSidebar({ userEmail, userInitials, isAdmin, boats
               value={activeBoat.id}
               disabled={boats.length < 2 || switching}
               onChange={() => { setSwitching(true); formRef.current?.requestSubmit(); }}
-              className="sidebar-boat w-full appearance-none rounded-xl pl-12 pr-9 font-bold text-white outline-none disabled:cursor-default"
+              className={`sidebar-boat w-full appearance-none truncate rounded-xl pl-12 ${boats.length > 1 ? "pr-8" : "pr-3"} font-bold text-white outline-none disabled:cursor-default`}
               style={{ height: 48, background: "var(--color-navy-800, #08304D)", border: "1px solid var(--color-navy-600, #0D4A73)", fontSize: 14 }}
             >
               {boats.map((b) => <option key={b.id} value={b.id} style={{ color: "#0B2942" }}>{b.name}</option>)}
             </select>
             {boats.length > 1 && (
-              <ChevronDown size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" style={{ color: "var(--color-navy-mute)" }} />
+              <ChevronDown size={16} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" style={{ color: "var(--color-navy-mute)" }} />
             )}
           </form>
+          {editableBoatIds.includes(activeBoat.id) && (
+            <Link
+              href={`/settings?edit=${activeBoat.id}`}
+              className="sidebar-link flex h-12 w-9 shrink-0 items-center justify-center rounded-xl"
+              style={{ color: "rgba(255,255,255,0.7)" }}
+              aria-label={`Edit ${activeBoat.name}`}
+              title="Edit boat"
+            >
+              <Pencil size={16} />
+            </Link>
+          )}
+          </div>
         )}
 
         <nav className="flex flex-col gap-1">

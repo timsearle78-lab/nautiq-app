@@ -16,6 +16,8 @@ export const CHANGELOG: Release[] = [
       "Keyboard shortcuts on desktop — T to log a trip, M to log maintenance, / to ask FirstMate, Esc to close a panel",
       "FirstMate's summary now counts every open watch list item, not just the ones open for more than a week",
       "On desktop, your boat's photo now shows next to its name in the boat chooser at the top of the sidebar",
+      "On desktop, tap the pencil next to your boat's name in the sidebar to edit the boat's details",
+      "The Cost tracker now uses the full width of a desktop screen, with maintenance and parts costs side by side",
       "The green Healthy tile on Home now opens the list of your healthy components",
       "Meet NautIQ FirstMate — the AI assistant now has a name and a new sailboat icon. On desktop, FirstMate's daily summary sits at the top of the FirstMate column",
     ],
