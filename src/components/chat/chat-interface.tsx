@@ -122,8 +122,9 @@ function daysSince(isoDate: string) {
   return Math.max(0, Math.floor((now.getTime() - from.getTime()) / (1000 * 60 * 60 * 24)));
 }
 
-function NavyHero({ boat, healthScore, overdueCount, engineHours, lastActivityDate, fuelPct }: {
+function NavyHero({ boat, healthScore, overdueCount, engineHours, lastActivityDate, fuelPct, aside }: {
   boat: Boat;
+  aside?: React.ReactNode;
   healthScore: number;
   overdueCount: number;
   engineHours: number;
@@ -134,7 +135,7 @@ function NavyHero({ boat, healthScore, overdueCount, engineHours, lastActivityDa
   const activityWarning = daysSinceActivity != null && daysSinceActivity >= 30;
 
   return (
-    <div className="w-full px-4 pt-5 pb-5 lg:rounded-[18px] lg:px-6" style={{ background: "var(--color-navy-700)" }}>
+    <div className="w-full px-4 pt-5 pb-5 lg:rounded-[18px] lg:px-6 lg:py-4" style={{ background: "var(--color-navy-700)" }}>
       <div className="flex items-center gap-4">
         {/* Gauge */}
         <Link href="/health" className="hover:opacity-80 transition-opacity flex-shrink-0">
@@ -188,6 +189,7 @@ function NavyHero({ boat, healthScore, overdueCount, engineHours, lastActivityDa
             </Link>
           </div>
         </div>
+        {aside}
       </div>
     </div>
   );
@@ -554,10 +556,86 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
             </div>
   );
 
+  // Stat tiles: a 2×2 grid under the hero on phones, inside the navy health band on desktop.
+  const renderStatTiles = (className: string) => (
+            <div className={className} style={{ animationDelay: "60ms" }}>
+              {/* Maint. Overdue */}
+              <Link
+                href="/components?status=overdue"
+                className="rounded-[18px] px-4 py-4 block active:opacity-80"
+                style={{ background: overdueCount > 0 ? "var(--color-status-critical-fg)" : "#FFFFFF", border: `1.5px solid ${overdueCount > 0 ? "var(--color-status-critical-fg)" : "var(--color-border)"}` }}
+              >
+                <div className="font-bold tabular-nums" style={{ fontSize: 32, lineHeight: 1, color: overdueCount > 0 ? "#FFFFFF" : "var(--color-navy-700)", fontVariantNumeric: "tabular-nums" }}>{animOverdue}</div>
+                <div className="text-xs font-bold uppercase tracking-wide mt-2" style={{ color: overdueCount > 0 ? "rgba(255,255,255,0.7)" : "var(--color-navy-mute)", letterSpacing: "0.08em" }}>MAINT. OVERDUE</div>
+              </Link>
+              {/* Due soon */}
+              <Link
+                href="/components?status=due_soon"
+                className="rounded-[18px] px-4 py-4 block active:opacity-80"
+                style={{ background: dueSoonCount > 0 ? "var(--color-status-warning-fg)" : "#FFFFFF", border: `1.5px solid ${dueSoonCount > 0 ? "var(--color-status-warning-fg)" : "var(--color-border)"}` }}
+              >
+                <div className="font-bold tabular-nums" style={{ fontSize: 32, lineHeight: 1, color: dueSoonCount > 0 ? "var(--color-amber-ink)" : "var(--color-navy-700)", fontVariantNumeric: "tabular-nums" }}>{animDueSoon}</div>
+                <div className="text-xs font-bold uppercase tracking-wide mt-2" style={{ color: dueSoonCount > 0 ? "rgba(61,42,0,0.6)" : "var(--color-navy-mute)", letterSpacing: "0.08em" }}>DUE SOON</div>
+              </Link>
+              {/* Inventory tile */}
+              {lowCriticalCount > 0 ? (
+                <Link
+                  href="/inventory?status=missing"
+                  className="rounded-[18px] px-4 py-4 block active:opacity-80"
+                  style={{ background: "var(--color-amber-400)", border: "1.5px solid #E6B200" }}
+                >
+                  <div className="font-bold tabular-nums" style={{ fontSize: 32, lineHeight: 1, color: "var(--color-amber-ink)", fontVariantNumeric: "tabular-nums" }}>{animInventory}</div>
+                  <div className="text-xs font-bold uppercase tracking-wide mt-2" style={{ color: "var(--color-amber-ink)", letterSpacing: "0.08em", opacity: 0.7 }}>CRITICAL LOW</div>
+                </Link>
+              ) : lowStockCount > 0 ? (
+                <Link
+                  href="/inventory?status=low"
+                  className="rounded-[18px] px-4 py-4 block active:opacity-80"
+                  style={{ background: "var(--color-status-warning-fg)", border: "1.5px solid #D9A300" }}
+                >
+                  <div className="font-bold tabular-nums" style={{ fontSize: 32, lineHeight: 1, color: "var(--color-amber-ink)", fontVariantNumeric: "tabular-nums" }}>{animInventory}</div>
+                  <div className="text-xs font-bold uppercase tracking-wide mt-2" style={{ color: "rgba(61,42,0,0.6)", letterSpacing: "0.08em" }}>STOCK LOW</div>
+                </Link>
+              ) : (
+                <Link
+                  href="/health"
+                  className="rounded-[18px] px-4 py-4 block active:opacity-80"
+                  style={{ background: "var(--color-status-healthy-fg)", border: "1.5px solid #0E7A3D" }}
+                >
+                  <div className="font-bold tabular-nums" style={{ fontSize: 32, lineHeight: 1, color: "#FFFFFF", fontVariantNumeric: "tabular-nums" }}>{animInventory}</div>
+                  <div className="text-xs font-bold uppercase tracking-wide mt-2" style={{ color: "rgba(255,255,255,0.7)", letterSpacing: "0.08em" }}>HEALTHY</div>
+                </Link>
+              )}
+              {/* Watch list items */}
+              <Link
+                href="/maintenance?tab=watch"
+                className="rounded-[18px] px-4 py-4 block active:opacity-80"
+                style={{ background: "#FFFFFF", border: "1.5px solid #DBE3EA" }}
+              >
+                <div className="font-bold tabular-nums" style={{ fontSize: 32, lineHeight: 1, color: "var(--color-navy-700)", fontVariantNumeric: "tabular-nums" }}>{animWatchItems}</div>
+                <div className="text-xs font-bold uppercase tracking-wide mt-2" style={{ color: "var(--color-navy-mute)", letterSpacing: "0.08em" }}>WATCH LIST</div>
+              </Link>
+            </div>
+  );
+
   return (
     // h-[100dvh] minus AppHeader (h-14=3.5rem) minus BottomNav (h-16=4rem)
     // Desktop (lg): two columns, dashboard on the left and the assistant panel on the right.
-    <div className="flex flex-col h-[calc(100dvh-3.5rem-4rem)] chat-desk lg:h-full lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-5">
+    <div className="flex flex-col h-[calc(100dvh-3.5rem-4rem)] chat-desk lg:h-full lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:grid-rows-[auto_minmax(0,1fr)] lg:gap-5">
+      {/* Desktop: one navy health band (gauge, headline and count tiles) across both columns */}
+      {isDesktop && isOnline && (
+        <div className="lg:col-span-2">
+          <NavyHero
+            boat={boat}
+            healthScore={animHealthScore as number}
+            overdueCount={overdueCount}
+            engineHours={engineHours}
+            lastActivityDate={lastActivityDate}
+            fuelPct={fuelPct}
+            aside={renderStatTiles("grid grid-cols-4 gap-3 w-[560px] xl:w-[640px] shrink-0 animate-fade-up")}
+          />
+        </div>
+      )}
       {scanningInventory && <NautiqSpinner overlay />}
       {/* Messages / health area */}
       <div className="flex-1 overflow-y-auto lg:min-h-0">
@@ -642,15 +720,15 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
         ) : messages.length === 0 || isDesktop ? (
           /* Empty state: navy hero + stats + maintenance (always shown on desktop) */
           <div className="pb-4 space-y-4">
-            {/* Navy hero section — always first */}
-            <NavyHero
+            {/* Navy hero section — always first (desktop shows it as a band across both columns) */}
+            {!isDesktop && <NavyHero
               boat={boat}
               healthScore={animHealthScore as number}
               overdueCount={overdueCount}
               engineHours={engineHours}
               lastActivityDate={lastActivityDate}
               fuelPct={fuelPct}
-            />
+            />}
             {/* Action cards below health */}
             {tripDrafts.map((draft) => (
               <div key={draft.id} className="px-4">
@@ -688,65 +766,7 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
             <WhatsNewCard hidden={hideWhatsNew} />
             <GreetingCard boatId={boat.id} hidden={hideGreeting} />
 
-            {/* Stat tiles — 2×2 grid */}
-            <div className="px-4 grid grid-cols-2 lg:grid-cols-4 gap-3 animate-fade-up" style={{ animationDelay: "60ms" }}>
-              {/* Maint. Overdue */}
-              <Link
-                href="/components?status=overdue"
-                className="rounded-[18px] px-4 py-4 block active:opacity-80"
-                style={{ background: overdueCount > 0 ? "var(--color-status-critical-fg)" : "#FFFFFF", border: `1.5px solid ${overdueCount > 0 ? "var(--color-status-critical-fg)" : "var(--color-border)"}` }}
-              >
-                <div className="font-bold tabular-nums" style={{ fontSize: 32, lineHeight: 1, color: overdueCount > 0 ? "#FFFFFF" : "var(--color-navy-700)", fontVariantNumeric: "tabular-nums" }}>{animOverdue}</div>
-                <div className="text-xs font-bold uppercase tracking-wide mt-2" style={{ color: overdueCount > 0 ? "rgba(255,255,255,0.7)" : "var(--color-navy-mute)", letterSpacing: "0.08em" }}>MAINT. OVERDUE</div>
-              </Link>
-              {/* Due soon */}
-              <Link
-                href="/components?status=due_soon"
-                className="rounded-[18px] px-4 py-4 block active:opacity-80"
-                style={{ background: dueSoonCount > 0 ? "var(--color-status-warning-fg)" : "#FFFFFF", border: `1.5px solid ${dueSoonCount > 0 ? "var(--color-status-warning-fg)" : "var(--color-border)"}` }}
-              >
-                <div className="font-bold tabular-nums" style={{ fontSize: 32, lineHeight: 1, color: dueSoonCount > 0 ? "var(--color-amber-ink)" : "var(--color-navy-700)", fontVariantNumeric: "tabular-nums" }}>{animDueSoon}</div>
-                <div className="text-xs font-bold uppercase tracking-wide mt-2" style={{ color: dueSoonCount > 0 ? "rgba(61,42,0,0.6)" : "var(--color-navy-mute)", letterSpacing: "0.08em" }}>DUE SOON</div>
-              </Link>
-              {/* Inventory tile */}
-              {lowCriticalCount > 0 ? (
-                <Link
-                  href="/inventory?status=missing"
-                  className="rounded-[18px] px-4 py-4 block active:opacity-80"
-                  style={{ background: "var(--color-amber-400)", border: "1.5px solid #E6B200" }}
-                >
-                  <div className="font-bold tabular-nums" style={{ fontSize: 32, lineHeight: 1, color: "var(--color-amber-ink)", fontVariantNumeric: "tabular-nums" }}>{animInventory}</div>
-                  <div className="text-xs font-bold uppercase tracking-wide mt-2" style={{ color: "var(--color-amber-ink)", letterSpacing: "0.08em", opacity: 0.7 }}>CRITICAL LOW</div>
-                </Link>
-              ) : lowStockCount > 0 ? (
-                <Link
-                  href="/inventory?status=low"
-                  className="rounded-[18px] px-4 py-4 block active:opacity-80"
-                  style={{ background: "var(--color-status-warning-fg)", border: "1.5px solid #D9A300" }}
-                >
-                  <div className="font-bold tabular-nums" style={{ fontSize: 32, lineHeight: 1, color: "var(--color-amber-ink)", fontVariantNumeric: "tabular-nums" }}>{animInventory}</div>
-                  <div className="text-xs font-bold uppercase tracking-wide mt-2" style={{ color: "rgba(61,42,0,0.6)", letterSpacing: "0.08em" }}>STOCK LOW</div>
-                </Link>
-              ) : (
-                <Link
-                  href="/health"
-                  className="rounded-[18px] px-4 py-4 block active:opacity-80"
-                  style={{ background: "var(--color-status-healthy-fg)", border: "1.5px solid #0E7A3D" }}
-                >
-                  <div className="font-bold tabular-nums" style={{ fontSize: 32, lineHeight: 1, color: "#FFFFFF", fontVariantNumeric: "tabular-nums" }}>{animInventory}</div>
-                  <div className="text-xs font-bold uppercase tracking-wide mt-2" style={{ color: "rgba(255,255,255,0.7)", letterSpacing: "0.08em" }}>HEALTHY</div>
-                </Link>
-              )}
-              {/* Watch list items */}
-              <Link
-                href="/maintenance?tab=watch"
-                className="rounded-[18px] px-4 py-4 block active:opacity-80"
-                style={{ background: "#FFFFFF", border: "1.5px solid #DBE3EA" }}
-              >
-                <div className="font-bold tabular-nums" style={{ fontSize: 32, lineHeight: 1, color: "var(--color-navy-700)", fontVariantNumeric: "tabular-nums" }}>{animWatchItems}</div>
-                <div className="text-xs font-bold uppercase tracking-wide mt-2" style={{ color: "var(--color-navy-mute)", letterSpacing: "0.08em" }}>WATCH LIST</div>
-              </Link>
-            </div>
+            {!isDesktop && renderStatTiles("px-4 grid grid-cols-2 gap-3 animate-fade-up")}
 
             {/* Needs attention list — V2 rows with status edges */}
             {(urgentItems.length > 0 || lowStockCount > 0) ? (

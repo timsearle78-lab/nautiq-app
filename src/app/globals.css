@@ -341,6 +341,9 @@ button:disabled,
     box-shadow: -20px 0 40px rgba(0,0,0,0.18) !important;
     animation: nq-drawer-in 180ms ease-out !important;
   }
+  /* Tailwind v4's -translate-x-1/2 sets the separate `translate` property; kept in its own
+     rule because the CSS minifier folds it into `transform` when they share one. */
+  .sheet-panel.sheet-panel { translate: none !important; }
   .sheet-host { flex-direction: row !important; justify-content: flex-end !important; }
   .sheet-side {
     width: 440px !important;
