@@ -14,6 +14,7 @@ export const CHANGELOG: Release[] = [
       "On desktop, Home shows your boat's health and Needs attention on the left and the assistant alongside on the right, so you can chat without losing the overview",
       "On desktop, forms open in a panel on the right instead of sliding up from the bottom",
       "Keyboard shortcuts on desktop — T to log a trip, M to log maintenance, / to ask FirstMate, Esc to close a panel",
+      "The green Healthy tile on Home now opens the list of your healthy components",
       "Meet NautIQ FirstMate — the AI assistant now has a name and a new sailboat icon. On desktop, FirstMate's daily summary sits at the top of the FirstMate panel",
     ],
   },

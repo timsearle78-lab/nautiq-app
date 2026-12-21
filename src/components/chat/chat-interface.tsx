@@ -601,7 +601,7 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
                 </Link>
               ) : (
                 <Link
-                  href="/health"
+                  href="/components?status=ok"
                   className="rounded-[18px] px-4 py-4 block active:opacity-80"
                   style={{ background: "var(--color-status-healthy-fg)", border: "1.5px solid #0E7A3D" }}
                 >
