@@ -52,7 +52,7 @@ setup("new user signs in and completes onboarding", async ({ page }) => {
   await expect(page.getByRole("heading", { name: /you're all set/i })).toBeVisible();
   await page.getByRole("button", { name: /open nautiq/i }).click();
   await expect(page).toHaveURL(/\/chat/, { timeout: 30_000 });
-  await expect(page.getByText(TEST_BOAT).first()).toBeVisible();
+  await expect(page.locator("header").getByText(TEST_BOAT)).toBeVisible();
 
   await page.context().storageState({ path: "e2e/.auth/user.json" });
 });

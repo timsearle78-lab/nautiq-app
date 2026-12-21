@@ -7,6 +7,16 @@ export type Release = {
 // Add new entries at the TOP. The first entry is always treated as the latest.
 export const CHANGELOG: Release[] = [
   {
+    date: "2026-12-21",
+    label: "December 2026 update",
+    features: [
+      "New desktop layout — on a computer or large screen NautIQ now has a navy sidebar with your boat picker, Home, Trips, Maintain, Inventory, Costs, Health and Help. Phones and small screens look exactly the same as before",
+      "On desktop, Home shows your boat's health and Needs attention on the left and the assistant alongside on the right, so you can chat without losing the overview",
+      "On desktop, forms open in a panel on the right instead of sliding up from the bottom",
+      "Keyboard shortcuts on desktop — T to log a trip, M to log maintenance, / to ask the assistant, Esc to close a panel",
+    ],
+  },
+  {
     date: "2026-12-20",
     label: "December 2026 update",
     features: [

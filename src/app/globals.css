@@ -312,3 +312,70 @@ button:disabled,
 [data-theme="dark"] .bg-ocean-50       { background-color: #0B2542 !important; }
 [data-theme="dark"] .bg-ocean-100      { background-color: #0D2E50 !important; }
 [data-theme="dark"] .border-ocean-200  { border-color: #1A4A6A !important; }
+
+/* ─────────────────────────────────────────────────────────────
+   Desktop layout (lg, 1024px and up). Phones and tablets are
+   untouched: every rule below sits inside this media query.
+   ───────────────────────────────────────────────────────────── */
+@media (min-width: 1024px) {
+  /* Sidebar links */
+  .sidebar-link { min-height: 44px; color: var(--color-navy-mute); font-size: 14px; }
+  .sidebar-link:hover { background: rgba(255,255,255,0.06); color: #fff; }
+  .sidebar-link.is-active { background: rgba(255,199,48,0.12); color: var(--color-amber-400); }
+  .sidebar-boat:not(:disabled) { cursor: pointer; }
+  .sidebar-boat:focus-visible { outline: 2px solid var(--color-amber-400); outline-offset: 2px; }
+
+  /* Bottom sheets dock to the right as a 440px drawer */
+  .sheet-panel {
+    top: 0 !important;
+    bottom: 0 !important;
+    left: auto !important;
+    right: 0 !important;
+    width: 440px !important;
+    max-width: 440px !important;
+    max-height: none !important;
+    height: 100dvh;
+    transform: none !important;
+    border-radius: 0 !important;
+    overflow-y: auto;
+    box-shadow: -20px 0 40px rgba(0,0,0,0.18) !important;
+    animation: nq-drawer-in 180ms ease-out !important;
+  }
+  .sheet-host { flex-direction: row !important; justify-content: flex-end !important; }
+  .sheet-side {
+    width: 440px !important;
+    max-width: 440px !important;
+    height: 100dvh;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    overflow-y: auto;
+    box-shadow: -20px 0 40px rgba(0,0,0,0.18) !important;
+    animation: nq-drawer-in 180ms ease-out !important;
+  }
+
+  /* Hover and keyboard focus */
+  a, button, [role="button"], select { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-amber-600, #D9A300); outline-offset: 2px; }
+  .card a:hover, .desk-chip:hover { border-color: var(--color-navy-500) !important; }
+  tbody tr:hover > td { background: #F4F7FA; }
+  [data-theme="dark"] tbody tr:hover > td { background: #1A2E42; }
+  .row-hover-action { opacity: 0; transition: opacity 120ms; }
+  tr:hover .row-hover-action, tr:focus-within .row-hover-action { opacity: 1; }
+
+  /* Keyboard shortcut hints (desktop only) */
+  .kbd-hint { display: inline-flex; }
+}
+.kbd-hint { display: none; font-size: 11px; font-weight: 700; opacity: 0.7; border: 1px solid currentColor; border-radius: 5px; padding: 0 5px; line-height: 16px; }
+
+@keyframes nq-drawer-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet-panel, .sheet-side { animation: none; }
+}
+
+/* Desktop Home: let the two-column chat fill the space under any banners */
+@media (min-width: 1024px) {
+  .desk-wrap:has(.chat-desk) { height: 100%; }
+}

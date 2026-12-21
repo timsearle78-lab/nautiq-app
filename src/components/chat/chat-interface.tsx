@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useOnlineStatus } from "@/hooks/use-online-status";
+import { useIsDesktop } from "@/hooks/use-is-desktop";
 import { useRouter } from "next/navigation";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
@@ -133,7 +134,7 @@ function NavyHero({ boat, healthScore, overdueCount, engineHours, lastActivityDa
   const activityWarning = daysSinceActivity != null && daysSinceActivity >= 30;
 
   return (
-    <div className="w-full px-4 pt-5 pb-5" style={{ background: "var(--color-navy-700)" }}>
+    <div className="w-full px-4 pt-5 pb-5 lg:rounded-[18px] lg:px-6" style={{ background: "var(--color-navy-700)" }}>
       <div className="flex items-center gap-4">
         {/* Gauge */}
         <Link href="/health" className="hover:opacity-80 transition-opacity flex-shrink-0">
@@ -321,6 +322,7 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
 
   const isLoading = status === "streaming" || status === "submitted";
   const isOnline = useOnlineStatus();
+  const isDesktop = useIsDesktop();
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -332,6 +334,17 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
     window.addEventListener("nautiq:reset-chat", reset);
     return () => window.removeEventListener("nautiq:reset-chat", reset);
   }, [setMessages]);
+
+  // Desktop "/" shortcut focuses the assistant box
+  useEffect(() => {
+    const focus = () => textareaRef.current?.focus();
+    window.addEventListener("nautiq:focus-chat", focus);
+    if (sessionStorage.getItem("nautiq_focus_chat")) {
+      sessionStorage.removeItem("nautiq_focus_chat");
+      setTimeout(focus, 50);
+    }
+    return () => window.removeEventListener("nautiq:focus-chat", focus);
+  }, []);
 
   // Handle actions triggered by navigation from another page
   useEffect(() => {
@@ -517,12 +530,37 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
     { label: "Boat health", text: "How's the boat doing overall?" },
   ];
 
+  const messageList = (
+    <div className="px-4 py-3 space-y-3">
+              {messages.map((message) => (
+                <MessageBubble key={message.id} message={message} boatId={boat.id} onTripSaved={onTripSaved} />
+              ))}
+              {isLoading && (
+                <div className="flex justify-center py-4">
+                  <NautiqSpinner size={40} />
+                </div>
+              )}
+              {error && (
+                <div className="flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3">
+                  <AlertTriangle size={16} className="shrink-0 text-red-500" />
+                  <span className="text-sm text-red-700">
+                    {error.message?.includes("RATE_LIMIT") || error.message?.includes("429")
+                      ? "We've used up our daily AI limit — please try again tomorrow."
+                      : "Something went wrong — please try again."}
+                  </span>
+                </div>
+              )}
+              <div ref={messagesEndRef} />
+            </div>
+  );
+
   return (
     // h-[100dvh] minus AppHeader (h-14=3.5rem) minus BottomNav (h-16=4rem)
-    <div className="flex flex-col h-[calc(100dvh-3.5rem-4rem)]">
+    // Desktop (lg): two columns, dashboard on the left and the assistant panel on the right.
+    <div className="flex flex-col h-[calc(100dvh-3.5rem-4rem)] chat-desk lg:h-full lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-5">
       {scanningInventory && <NautiqSpinner overlay />}
       {/* Messages / health area */}
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 overflow-y-auto lg:min-h-0">
         {!isOnline ? (
           /* Offline state — full-area prominent message */
           <div className="flex flex-col items-center justify-center min-h-full px-6 py-10 text-center">
@@ -601,8 +639,8 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
               Check back when you&apos;re back online for full access.
             </p>
           </div>
-        ) : messages.length === 0 ? (
-          /* Empty state: navy hero + stats + maintenance */
+        ) : messages.length === 0 || isDesktop ? (
+          /* Empty state: navy hero + stats + maintenance (always shown on desktop) */
           <div className="pb-4 space-y-4">
             {/* Navy hero section — always first */}
             <NavyHero
@@ -651,7 +689,7 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
             <GreetingCard boatId={boat.id} hidden={hideGreeting} />
 
             {/* Stat tiles — 2×2 grid */}
-            <div className="px-4 grid grid-cols-2 gap-3 animate-fade-up" style={{ animationDelay: "60ms" }}>
+            <div className="px-4 grid grid-cols-2 lg:grid-cols-4 gap-3 animate-fade-up" style={{ animationDelay: "60ms" }}>
               {/* Maint. Overdue */}
               <Link
                 href="/components?status=overdue"
@@ -782,7 +820,7 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
             )}
 
             {/* Quick prompts — suggestion chips V2 */}
-            <div className="pt-1 px-4 animate-fade-up" style={{ animationDelay: "360ms" }}>
+            <div className="pt-1 px-4 animate-fade-up lg:hidden" style={{ animationDelay: "360ms" }}>
               <p className="text-xs font-bold uppercase tracking-widest mb-3 text-center" style={{ color: "var(--color-navy-500)", letterSpacing: "0.1em" }}>ASK THE ASSISTANT</p>
               <div className="flex flex-wrap gap-2 justify-center">
                 {quickPrompts.map(({ label, text }) => (
@@ -860,31 +898,58 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
                 onDone={() => setPurchaseDrafts((prev) => prev.filter((d) => d.id !== draft.id))}
               />
             ))}
-            <div className="px-4 py-3 space-y-3">
-              {messages.map((message) => (
-                <MessageBubble key={message.id} message={message} boatId={boat.id} onTripSaved={onTripSaved} />
-              ))}
-              {isLoading && (
-                <div className="flex justify-center py-4">
-                  <NautiqSpinner size={40} />
-                </div>
-              )}
-              {error && (
-                <div className="flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3">
-                  <AlertTriangle size={16} className="shrink-0 text-red-500" />
-                  <span className="text-sm text-red-700">
-                    {error.message?.includes("RATE_LIMIT") || error.message?.includes("429")
-                      ? "We've used up our daily AI limit — please try again tomorrow."
-                      : "Something went wrong — please try again."}
-                  </span>
-                </div>
-              )}
-              <div ref={messagesEndRef} />
-            </div>
+            {messageList}
           </div>
         )}
       </div>
 
+      {/* Desktop assistant panel wraps the conversation and the input bar; on phones the wrapper has no box of its own. */}
+      <div className="contents lg:flex lg:flex-col lg:min-h-0 lg:overflow-hidden lg:rounded-[18px] lg:bg-white" style={isDesktop ? { border: "1.5px solid #DBE3EA" } : undefined}>
+      {isDesktop && (
+        <>
+          <div className="flex items-center justify-between px-4 py-3" style={{ borderBottom: "1px solid #DBE3EA" }}>
+            <span className="flex items-center gap-2 text-sm font-extrabold" style={{ color: "var(--color-navy-700)" }}>
+              <span className="flex h-7 w-7 items-center justify-center rounded-full" style={{ background: "var(--color-navy-700)" }}>
+                <img src="/images/logo-mark-ui.png" alt="" style={{ height: 16, width: 16 }} />
+              </span>
+              NautIQ assistant
+            </span>
+            {messages.length > 0 && (
+              <button type="button" onClick={() => setMessages([])} className="text-[13px] font-bold hover:underline" style={{ color: "var(--color-ocean-600)" }}>
+                New chat
+              </button>
+            )}
+          </div>
+          <div className="flex-1 min-h-0 overflow-y-auto" style={{ background: "var(--color-app-bg)" }}>
+            {!isOnline ? (
+              <p className="px-4 py-6 text-sm" style={{ color: "var(--color-navy-500)" }}>The assistant is paused while you&apos;re offline.</p>
+            ) : messages.length === 0 ? (
+              <div className="px-4 py-4 space-y-3">
+                <div className="rounded-2xl rounded-tl-sm bg-white px-4 py-3 text-sm" style={{ border: "1px solid #DBE3EA", color: "var(--color-navy-700)" }}>
+                  Ask me about {boat.name}: what&apos;s due, what&apos;s low on stock, or tell me about a trip or job you&apos;ve done and I&apos;ll log it.
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {quickPrompts.map(({ label, text }) => (
+                    <button
+                      key={label}
+                      onClick={() => sendMessage({ text })}
+                      className="desk-chip text-xs font-bold transition-colors"
+                      style={{ background: "#FFFFFF", border: "1.5px solid #DBE3EA", borderRadius: 999, padding: "6px 12px", color: "var(--color-navy-700)" }}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                  <button onClick={() => setShowWatchItemSheet(true)} className="desk-chip text-xs font-bold transition-colors" style={{ background: "#FFFFFF", border: "1.5px solid #DBE3EA", borderRadius: 999, padding: "6px 12px", color: "var(--color-navy-700)" }}>Watch list</button>
+                  <button onClick={() => setShowCheckinSheet(true)} className="desk-chip text-xs font-bold transition-colors" style={{ background: "#FFFFFF", border: "1.5px solid #DBE3EA", borderRadius: 999, padding: "6px 12px", color: "var(--color-navy-700)" }}>Log visit</button>
+                  <button onClick={() => setShowFeedbackSheet(true)} className="desk-chip text-xs font-bold transition-colors" style={{ background: "#FFFFFF", border: "1.5px solid #DBE3EA", borderRadius: 999, padding: "6px 12px", color: "var(--color-navy-700)" }}>Feedback</button>
+                </div>
+              </div>
+            ) : (
+              messageList
+            )}
+          </div>
+        </>
+      )}
       {/* Input bar */}
       <div className="shrink-0 px-3 pt-3 pb-2" style={{ background: "#FFFFFF", borderTop: "1.5px solid #DBE3EA" }}>
         {/* Main input row */}
@@ -917,7 +982,7 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
             onChange={handleTextareaChange}
             onKeyDown={handleKeyDown}
             disabled={!isOnline}
-            placeholder={!isOnline ? "AI assistant unavailable offline" : isRecording ? "Listening…" : "Ask me anything…"}
+            placeholder={!isOnline ? "AI assistant unavailable offline" : isRecording ? "Listening…" : isDesktop ? "Ask me anything…  ( / )" : "Ask me anything…"}
             className="flex-1 resize-none rounded-2xl px-4 py-2.5 text-sm focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
             style={{
               minHeight: "40px",
@@ -1002,6 +1067,7 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
             </div>
           </div>
         )}
+      </div>
       </div>
 
       {scanResult && (

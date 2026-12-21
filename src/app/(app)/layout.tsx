@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import AppHeader from "@/components/nav/app-header";
 import BottomNav from "@/components/nav/bottom-nav";
+import DesktopSidebar from "@/components/nav/desktop-sidebar";
+import DesktopShortcuts from "@/components/nav/desktop-shortcuts";
 import ScrollToTop from "@/components/ui/scroll-to-top";
 import GlobalActionsMenu from "@/components/nav/global-actions-menu";
 import { ImpersonationBanner } from "@/components/admin/impersonation-banner";
@@ -62,20 +64,32 @@ export default async function AppLayout({
   } catch { /* ignore */ }
 
   return (
-    <div className="flex flex-col h-[100dvh] max-w-[1040px] mx-auto" style={{ background: "#F4F7FA" }}>
-      <AppHeader />
-      <ImpersonationBanner
-        adminEmail={impersonationInfo?.adminEmail}
-        targetEmail={impersonationInfo?.targetEmail}
-        targetId={impersonationInfo?.targetId}
-      />
-      <TrialNoticeBar plan={subData?.plan ?? "expired"} trialEndsAt={subData?.trial_ends_at ?? null} />
-      <main className="flex-1 overflow-y-auto pb-16 w-full">
-        {children}
-      </main>
+    // Phones and tablets: header + content + bottom tab bar, max 1040px wide (unchanged).
+    // Desktop (lg, 1024px+): navy sidebar on the left and full-width content.
+    <div className="app-shell flex h-[100dvh] max-w-[1040px] lg:max-w-none mx-auto" style={{ background: "#F4F7FA" }}>
+      <DesktopSidebar userEmail={email} userInitials={initials} isAdmin={isAdmin} boats={allBoats} selectedBoatId={boatId} />
+      <div className="flex flex-col flex-1 min-w-0 h-full">
+        <div className="contents lg:hidden">
+          <AppHeader />
+        </div>
+        <ImpersonationBanner
+          adminEmail={impersonationInfo?.adminEmail}
+          targetEmail={impersonationInfo?.targetEmail}
+          targetId={impersonationInfo?.targetId}
+        />
+        <TrialNoticeBar plan={subData?.plan ?? "expired"} trialEndsAt={subData?.trial_ends_at ?? null} />
+        <main className="flex-1 overflow-y-auto pb-16 lg:pb-0 w-full">
+          <div className="desk-wrap lg:max-w-[1280px] lg:mx-auto lg:px-6 lg:py-4">
+            {children}
+          </div>
+        </main>
+      </div>
       <ScrollToTop />
       <GlobalActionsMenu boatId={boatId} />
-      <BottomNav userEmail={email} userInitials={initials} isAdmin={isAdmin} boats={allBoats} selectedBoatId={boatId} />
+      <DesktopShortcuts />
+      <div className="lg:hidden">
+        <BottomNav userEmail={email} userInitials={initials} isAdmin={isAdmin} boats={allBoats} selectedBoatId={boatId} />
+      </div>
     </div>
   );
 }

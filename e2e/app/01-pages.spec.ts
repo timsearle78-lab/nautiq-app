@@ -26,7 +26,7 @@ for (const [path, heading] of pages) {
     } else {
       await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
     }
-    await expect(page.getByText(TEST_BOAT).first()).toBeVisible();
+    await expect(page.locator("header").getByText(TEST_BOAT)).toBeVisible();
     expect(errors, "uncaught page errors").toEqual([]);
   });
 }

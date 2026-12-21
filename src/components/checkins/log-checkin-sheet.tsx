@@ -48,7 +48,7 @@ export default function LogCheckinSheet({ boatId, onClose, onSaved }: LogCheckin
     return (
       <>
         <div className="fixed inset-0 z-50 bg-black/40" onClick={onClose} />
-        <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[1040px] z-50 bg-white rounded-t-2xl shadow-xl pb-[env(safe-area-inset-bottom)] px-5 py-8 flex flex-col items-center gap-3">
+        <div className="sheet-panel fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[1040px] z-50 bg-white rounded-t-2xl shadow-xl pb-[env(safe-area-inset-bottom)] px-5 py-8 flex flex-col items-center gap-3">
           <Anchor size={28} className="text-ocean-600" />
           <p className="text-base font-semibold text-slate-800">Saved offline</p>
           <p className="text-sm text-slate-500 text-center">Visit saved locally — will sync when you reconnect.</p>
@@ -60,7 +60,7 @@ export default function LogCheckinSheet({ boatId, onClose, onSaved }: LogCheckin
   return (
     <>
       <div className="fixed inset-0 z-50 bg-black/40" onClick={onClose} />
-      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[1040px] z-50 bg-white rounded-t-2xl shadow-xl pb-[env(safe-area-inset-bottom)]">
+      <div className="sheet-panel fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[1040px] z-50 bg-white rounded-t-2xl shadow-xl pb-[env(safe-area-inset-bottom)]">
         <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-slate-100">
           <div className="flex items-center gap-2">
             <Anchor size={18} className="text-ocean-600" />

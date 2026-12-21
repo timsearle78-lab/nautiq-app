@@ -105,7 +105,7 @@ export function BoatFormSheet(props: Props) {
       {open && (
         <>
           <div className="fixed inset-0 z-40 bg-black/30" onClick={close} />
-          <div className="fixed bottom-16 left-1/2 -translate-x-1/2 w-full max-w-[1040px] z-50 rounded-t-2xl bg-white shadow-xl animate-in slide-in-from-bottom duration-200 max-h-[calc(100dvh-4rem)] overflow-y-auto">
+          <div className="sheet-panel fixed bottom-16 left-1/2 -translate-x-1/2 w-full max-w-[1040px] z-50 rounded-t-2xl bg-white shadow-xl animate-in slide-in-from-bottom duration-200 max-h-[calc(100dvh-4rem)] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 sticky top-0 bg-white z-10">
               <h2 className="text-base font-semibold text-slate-900">
                 {isEdit ? `Edit — ${props.boatName}` : "Add a new boat"}

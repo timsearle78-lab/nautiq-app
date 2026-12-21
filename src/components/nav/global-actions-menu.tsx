@@ -38,9 +38,21 @@ export default function GlobalActionsMenu({ boatId }: GlobalActionsMenuProps) {
     return () => window.removeEventListener("nautiq:open-chat-actions", handler);
   }, []);
 
+  // Desktop keyboard shortcuts (T / M) open the log forms directly
+  useEffect(() => {
+    const trip = () => setShowTrip(true);
+    const maint = () => setShowMaintenance(true);
+    window.addEventListener("nautiq:open-log-trip", trip);
+    window.addEventListener("nautiq:open-log-maintenance", maint);
+    return () => {
+      window.removeEventListener("nautiq:open-log-trip", trip);
+      window.removeEventListener("nautiq:open-log-maintenance", maint);
+    };
+  }, []);
+
   // Lazy-fetch components + inventory when sheet opens (needed for Log Maintenance)
   useEffect(() => {
-    if (!open || components.length > 0) return;
+    if ((!open && !showMaintenance) || components.length > 0) return;
     fetch(`/api/boat-data?boatId=${boatId}`)
       .then((r) => r.json())
       .then((d) => {
@@ -48,7 +60,7 @@ export default function GlobalActionsMenu({ boatId }: GlobalActionsMenuProps) {
         setInventory(d.inventory ?? []);
       })
       .catch(() => {});
-  }, [open, boatId, components.length]);
+  }, [open, showMaintenance, boatId, components.length]);
 
   function close() { setOpen(false); }
 
@@ -74,9 +86,9 @@ export default function GlobalActionsMenu({ boatId }: GlobalActionsMenuProps) {
         <div
           ref={backdropRef}
           onClick={(e) => { if (e.target === backdropRef.current) close(); }}
-          className="fixed inset-0 z-50 flex flex-col justify-end bg-black/40"
+          className="sheet-host fixed inset-0 z-50 flex flex-col justify-end bg-black/40"
         >
-          <div className="w-full max-w-[1040px] mx-auto bg-white rounded-t-2xl shadow-xl pb-safe">
+          <div className="sheet-side w-full max-w-[1040px] mx-auto bg-white rounded-t-2xl shadow-xl pb-safe">
             <div className="flex items-center justify-between px-5 pt-4 pb-3 border-b border-slate-100">
               <p className="text-sm font-semibold text-slate-700">Quick actions</p>
               <button
