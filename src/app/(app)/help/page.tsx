@@ -80,7 +80,7 @@ export default function HelpPage() {
   const router = useRouter();
 
   return (
-    <main className="px-4 py-6 max-w-2xl mx-auto pb-28">
+    <main className="px-4 py-6 max-w-2xl mx-auto pb-28 lg:max-w-none lg:p-0">
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
         <button
@@ -109,7 +109,7 @@ export default function HelpPage() {
         <div>
           <p className="text-sm font-semibold text-ocean-900">Ask NautIQ FirstMate</p>
           <p className="text-xs text-ocean-700 mt-0.5 leading-relaxed">
-            You can ask FirstMate, the NautIQ AI assistant on the Home screen, any "how do I" question — it knows the full guide below and will walk you through it.
+            You can ask FirstMate, the NautIQ AI assistant (on the Home screen, or on the right of every page on a computer), any "how do I" question — it knows the full guide below and will walk you through it.
           </p>
         </div>
       </div>
@@ -129,7 +129,7 @@ export default function HelpPage() {
       {/* Footer */}
       <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-4 text-center">
         <p className="text-sm text-slate-500">
-          Still need help? Ask the AI on the{" "}
+          Still need help? Ask FirstMate on the{" "}
           <a href="/chat" className="text-ocean-600 font-medium hover:text-ocean-700">
             Home screen
           </a>{" "}
