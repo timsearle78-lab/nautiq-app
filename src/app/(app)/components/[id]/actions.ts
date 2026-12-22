@@ -286,5 +286,5 @@ export async function deleteComponent(
 
   revalidatePath("/components");
   revalidatePath("/maintenance");
-  redirect("/components");
+  redirect("/maintenance?status=all");
 }

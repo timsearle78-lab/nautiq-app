@@ -59,7 +59,7 @@ test("resolve a watch item by logging maintenance", async ({ page }) => {
 
   // The work shows in the component's history
   await expect(async () => {
-    await open(page, "/components");
+    await open(page, "/maintenance?status=all");
     await page.getByRole("link", { name: "Antifoul", exact: true }).click({ timeout: 5_000 });
     await expect(page.getByRole("heading", { name: "Antifoul", level: 1 })).toBeVisible({ timeout: 10_000 });
     await expect(page.getByText(edited).first()).toBeVisible({ timeout: 10_000 });

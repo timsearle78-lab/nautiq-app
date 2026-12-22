@@ -12,13 +12,14 @@ import { AddComponentSheet } from "@/components/components/add-component-sheet";
 import { formatDate } from "@/lib/format-date";
 import { type StatusFilter, normalizeStatus } from "@/lib/component-status";
 import WatchList from "@/components/maintenance/watch-list";
+import { ComponentRegister, sortRegisterRows, type SortDir } from "@/components/components/component-register";
 import type { WatchItem } from "@/components/maintenance/watch-item-card";
 import { formatHours } from "@/lib/format-hours";
 
 export const dynamic = "force-dynamic";
 
 type MaintenancePageProps = {
-  searchParams: Promise<{ boat?: string; horizon?: string; status?: string; tl?: string }>;
+  searchParams: Promise<{ boat?: string; horizon?: string; status?: string; tl?: string; system?: string; sort?: string; dir?: string }>;
 };
 
 type BoatRow = {
@@ -345,29 +346,28 @@ export default async function MaintenancePage({
     ...timelinePlanned,
   ].slice(0, 6);
 
-  // Status tile focus: ?status= (top tiles, components by health) or ?tl= (timeline tiles)
-  const focusStatus = (["all", "overdue", "due_soon", "ok"] as const).find((v) => v === params.status) ?? null;
+  // Status tile focus: ?status= (top tiles: the full component list, filtered by health)
+  // or ?tl= (timeline tiles). The component list also takes ?system=, ?sort= and ?dir=.
+  const focusStatus = (["all", "overdue", "due_soon", "ok", "unknown"] as const).find((v) => v === params.status) ?? null;
   const focusTl = focusStatus ? null : (["overdue", "due_soon", "planned", "unknown"] as const).find((v) => v === params.tl) ?? null;
   const isFocused = !!focusStatus;
   const baseHref = `/maintenance?horizon=${selectedHorizon}`;
   const FOCUS_LABELS: Record<string, string> = { all: "", overdue: "overdue", due_soon: "due soon", ok: "healthy", planned: "planned", unknown: "unknown" };
-  const focusRows: TimelineRow[] = focusStatus
-    ? allHealth
-        .filter((row) => focusStatus === "all" || normalizeStatus(row.status) === focusStatus)
-        .map((row) => {
-          const st = normalizeStatus(row.status);
-          return {
-            component_id: row.component_id,
-            component_name: row.component_name,
-            system_name: row.system_name,
-            hours_since_service: row.hours_since_service,
-            hours_until_due: row.hours_until_due,
-            predicted_due_date: row.predicted_due_date,
-            status: st === "overdue" || st === "due_soon" || st === "ok" ? st : "unknown",
-            risk_score: row.risk_score,
-          };
-        })
+
+  const selectedSystem = (params.system ?? "").trim();
+  const sort = params.sort ?? null;
+  const dir = (params.dir === "asc" || params.dir === "desc" ? params.dir : null) as SortDir | null;
+  const statusRows = focusStatus
+    ? allHealth.filter((row) => focusStatus === "all" || normalizeStatus(row.status) === focusStatus)
     : [];
+  const registerSystems = Array.from(new Set(statusRows.map((r) => r.system_name).filter(Boolean)))
+    .sort((a, b) => a!.localeCompare(b!, "en", { sensitivity: "base" })) as string[];
+  const registerRows = sortRegisterRows(
+    selectedSystem ? statusRows.filter((r) => (r.system_name ?? "") === selectedSystem) : statusRows,
+    sort,
+    dir,
+  );
+  const registerParams: Record<string, string> = { horizon: String(selectedHorizon), ...(focusStatus ? { status: focusStatus } : {}) };
   const timelineShown = focusTl ? timeline.filter((row) => row.status === focusTl) : timelinePreview;
 
   return (
@@ -382,13 +382,6 @@ export default async function MaintenancePage({
             </p>
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
-            <Link
-              href="/components"
-              className="inline-flex items-center px-3 py-2"
-              style={{ background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.15)", borderRadius: 10, fontSize: 13, fontWeight: 700, color: "rgba(255,255,255,0.8)" }}
-            >
-              All
-            </Link>
             <AddComponentSheet boatId={boat.id} systems={maintenanceSystems} boatType={boat.type ?? undefined} />
           </div>
         </div>
@@ -403,20 +396,20 @@ export default async function MaintenancePage({
       </section>
 
       {focusStatus && (
-        <section className="space-y-3">
+        <section className="space-y-3" id="component-list">
           <FilterResetBar
-            label={["Showing", focusRows.length, FOCUS_LABELS[focusStatus], focusRows.length === 1 ? "component" : "components"].filter(Boolean).join(" ")}
+            label={["Showing", registerRows.length, FOCUS_LABELS[focusStatus], registerRows.length === 1 ? "component" : "components", selectedSystem ? `in ${selectedSystem}` : ""].filter(Boolean).join(" ")}
             resetHref={baseHref}
           />
-          {focusRows.length === 0 ? (
-            <p style={{ fontSize: 14, color: "var(--color-navy-mute)" }}>Nothing here right now.</p>
-          ) : (
-            <div className="grid gap-3">
-              {focusRows.map((row) => (
-                <TimelineCard key={row.component_id} row={row} />
-              ))}
-            </div>
-          )}
+          <ComponentRegister
+            rows={registerRows}
+            systems={registerSystems}
+            basePath="/maintenance"
+            baseParams={registerParams}
+            selectedSystem={selectedSystem}
+            sort={sort}
+            dir={dir}
+          />
         </section>
       )}
 

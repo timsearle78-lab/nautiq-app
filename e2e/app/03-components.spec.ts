@@ -10,7 +10,7 @@ let anodesBefore = 0;
 
 async function openComponent(page: Page) {
   await expect(async () => {
-    await open(page, "/components");
+    await open(page, "/maintenance?status=all");
     await page.getByRole("link", { name, exact: true }).click({ timeout: 5_000 });
     await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible({ timeout: 10_000 });
   }).toPass({ timeout: 45_000 });
@@ -18,7 +18,7 @@ async function openComponent(page: Page) {
 }
 
 test("add a component with service intervals", async ({ page }) => {
-  await open(page, "/components");
+  await open(page, "/maintenance?status=all");
   await page.getByRole("button", { name: "+ Add" }).click();
   await expect(page.getByRole("heading", { name: "Add component" })).toBeVisible();
   await page.getByPlaceholder("e.g. Raw water impeller").fill(name);
@@ -49,10 +49,10 @@ test("log maintenance with cost and a part used", async ({ page }) => {
   await expect(page.getByText(work).first()).toBeVisible({ timeout: 30_000 });
   // A fresh service inside both intervals makes the component healthy
   await expect(async () => {
-    await open(page, "/components?status=ok");
+    await open(page, "/maintenance?status=ok");
     await expect(page.getByRole("link", { name, exact: true })).toBeVisible({ timeout: 5_000 });
   }).toPass({ timeout: 40_000 });
-  await open(page, "/components?status=overdue");
+  await open(page, "/maintenance?status=overdue");
   await expect(page.getByRole("link", { name, exact: true })).toHaveCount(0);
 });
 
@@ -83,7 +83,7 @@ test("delete a component", async ({ page }) => {
   await page.getByRole("button", { name: `Edit ${name}` }).click();
   await page.getByRole("button", { name: "Delete component" }).click();
   await page.getByRole("button", { name: "Yes, delete" }).click();
-  await expect(page).toHaveURL(/\/components(\?|$)/, { timeout: 30_000 });
-  await open(page, "/components");
+  await expect(page).toHaveURL(/\/maintenance\?status=all/, { timeout: 30_000 });
+  await open(page, "/maintenance?status=all");
   await expect(page.getByRole("link", { name, exact: true })).toHaveCount(0);
 });
