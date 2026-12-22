@@ -35,7 +35,10 @@ export default function NautiqLogo({
     return (
       <span className={`inline-flex items-center ${className}`}>
         <img
-          src="/images/logo-h-tight-sm.png"
+          // Sharp at the sizes used (header 40px, sidebar 44px): each screen
+          // density gets a file made for it, so the browser never shrinks a big one.
+          src="/images/logo-h-tight-44.png"
+          srcSet="/images/logo-h-tight-44.png 1x, /images/logo-h-tight-88.png 2x, /images/logo-h-tight-132.png 3x"
           alt="NautIQ"
           style={{ height: size, width: "auto", display: "block" }}
         />

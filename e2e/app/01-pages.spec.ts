@@ -7,7 +7,7 @@ const pages: [string, RegExp][] = [
   ["/chat", /ask me anything/i],
   ["/trips", /^trips$/i],
   ["/maintenance", /^maintenance$/i],
-  ["/components", /^components$/i],
+  ["/maintenance?status=all", /^maintenance$/i],
   ["/inventory", /^inventory$/i],
   ["/inventory/import", /import/i],
   ["/health", /boat health/i],

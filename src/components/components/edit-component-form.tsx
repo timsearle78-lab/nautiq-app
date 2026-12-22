@@ -175,7 +175,7 @@ export function EditComponentForm({
                 const ok = await autoSave.flush();
                 if (!ok) { formRef.current?.reportValidity(); setLeaving(false); return; }
                 if (sheet) { setLeaving(false); sheet.close(); return; }
-                router.push("/components");
+                router.push("/maintenance?status=all");
                 router.refresh();
               }}
               className="flex min-h-11 items-center gap-1.5 rounded-xl btn-primary px-6 text-sm font-semibold text-white transition disabled:opacity-60"

@@ -117,7 +117,7 @@ export default async function ComponentPage({ params, searchParams }: ComponentP
       <section className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="text-sm text-slate-500">
-            <Link href="/components" className="text-sm text-slate-500 hover:text-ocean-600">
+            <Link href="/maintenance?status=all" className="text-sm text-slate-500 hover:text-ocean-600">
               {component.boat?.name ?? "Boat"}
             </Link>
             {" / "}

@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
-/** Old full-page form. Adding a component is now a pop-up on the Components page. */
+/** Old full-page form. Adding a component is now a pop-up on the Maintenance page. */
 export default async function NewComponentPage({
   searchParams,
 }: {
@@ -11,5 +11,5 @@ export default async function NewComponentPage({
   const { name, system } = await searchParams;
   const q = new URLSearchParams({ add: name ?? "" });
   if (system) q.set("system", system);
-  redirect(`/components?${q.toString()}`);
+  redirect(`/maintenance?${q.toString()}`);
 }

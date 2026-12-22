@@ -580,7 +580,7 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
             <div className={className} style={{ animationDelay: "60ms" }}>
               {/* Maint. Overdue */}
               <Link
-                href="/components?status=overdue"
+                href="/maintenance?status=overdue"
                 className="rounded-[18px] px-4 py-4 block active:opacity-80"
                 style={{ background: overdueCount > 0 ? "var(--color-status-critical-fg)" : "#FFFFFF", border: `1.5px solid ${overdueCount > 0 ? "var(--color-status-critical-fg)" : "var(--color-border)"}` }}
               >
@@ -589,7 +589,7 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
               </Link>
               {/* Due soon */}
               <Link
-                href="/components?status=due_soon"
+                href="/maintenance?status=due_soon"
                 className="rounded-[18px] px-4 py-4 block active:opacity-80"
                 style={{ background: dueSoonCount > 0 ? "var(--color-status-warning-fg)" : "#FFFFFF", border: `1.5px solid ${dueSoonCount > 0 ? "var(--color-status-warning-fg)" : "var(--color-border)"}` }}
               >
@@ -617,7 +617,7 @@ export default function ChatInterface({ boat, engineHours, watchItemCount, healt
                 </Link>
               ) : (
                 <Link
-                  href="/components?status=ok"
+                  href="/maintenance?status=ok"
                   className="rounded-[18px] px-4 py-4 block active:opacity-80"
                   style={{ background: "var(--color-status-healthy-fg)", border: "1.5px solid #0E7A3D" }}
                 >
