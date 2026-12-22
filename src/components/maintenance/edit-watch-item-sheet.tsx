@@ -8,6 +8,7 @@ import { UploadProgressBar } from "@/components/ui/upload-progress-bar";
 import { useAutoSave } from "@/hooks/use-auto-save";
 import AutoSaveStatus from "@/components/ui/auto-save-status";
 import type { WatchItem } from "./watch-item-card";
+import { sortByName } from "@/lib/sort-by-name";
 
 type ComponentOption = { id: string; name: string };
 
@@ -133,7 +134,7 @@ export default function EditWatchItemSheet({ item, components, onClose, onSaved 
               <label className="block text-sm font-medium text-slate-700 mb-1.5">Component (optional)</label>
               <select name="component_id" defaultValue={item.component_id ?? ""} className="select-field">
                 <option value="">None — general observation</option>
-                {components.map((c) => (
+                {sortByName(components).map((c) => (
                   <option key={c.id} value={c.id}>{c.name}</option>
                 ))}
               </select>

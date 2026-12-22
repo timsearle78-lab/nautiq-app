@@ -8,6 +8,7 @@ import { useEditSheet } from "@/components/ui/edit-sheet";
 import { updateInventoryItem, deleteInventoryItem } from "@/app/(app)/inventory/[id]/actions";
 import { InventoryPhotoManager } from "@/components/inventory/inventory-photo-manager";
 import { Package, AlertTriangle } from "lucide-react";
+import { sortByName } from "@/lib/sort-by-name";
 
 type ComponentOption = { id: string; name: string };
 
@@ -88,7 +89,7 @@ export function EditInventoryItemForm({
               <label className="mb-1.5 block text-sm font-medium text-slate-700">Linked component</label>
               <select name="component_id" defaultValue={item.component_id ?? ""} className="select-field">
                 <option value="">None</option>
-                {components.map((c) => (
+                {sortByName(components).map((c) => (
                   <option key={c.id} value={c.id}>{c.name}</option>
                 ))}
               </select>

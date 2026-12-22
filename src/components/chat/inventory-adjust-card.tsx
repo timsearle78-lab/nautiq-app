@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { PackagePlus, PackageMinus, Search } from "lucide-react";
+import { sortByName } from "@/lib/sort-by-name";
 
 interface InventoryItem {
   id: string;
@@ -154,7 +155,7 @@ function CreateItemCard({
           <label className="block text-xs font-medium text-slate-500 mb-1">Linked component <span className="font-normal text-slate-400">(optional)</span></label>
           <select value={componentId} onChange={(e) => setComponentId(e.target.value)} className={inputCls}>
             <option value="">— None —</option>
-            {components.map((c) => (
+            {sortByName(components).map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}{c.system_name ? ` (${c.system_name})` : ""}
               </option>
