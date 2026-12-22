@@ -7,6 +7,14 @@ export type Release = {
 // Add new entries at the TOP. The first entry is always treated as the latest.
 export const CHANGELOG: Release[] = [
   {
+    date: "2026-12-22",
+    label: "December 2026 update",
+    features: [
+      "The Trips page opens faster: it shows your latest 30 trips and loads more as you scroll down, instead of loading your whole log at once. The chart and totals still count every trip",
+      "Wherever you pick a component (logging maintenance, adding a watch item, linking a spare and more), the list is now in A–Z order",
+    ],
+  },
+  {
     date: "2026-12-21",
     label: "December 2026 update",
     features: [

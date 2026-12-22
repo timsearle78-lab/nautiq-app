@@ -6,6 +6,7 @@ import SaveSuccessBanner from "@/components/ui/save-success-banner";
 import { useOnlineStatus } from "@/hooks/use-online-status";
 import { enqueue } from "@/lib/offline-queue";
 import { useOfflineSync } from "@/components/providers/offline-sync-provider";
+import { sortByName } from "@/lib/sort-by-name";
 
 type ComponentOption = { id: string; name: string };
 type ActionState = { error?: string; success?: string };
@@ -88,7 +89,7 @@ export function AddInventoryItemForm({
             <label className="mb-1.5 block text-sm font-medium text-slate-700">Linked component</label>
             <select name="component_id" className="select-field">
               <option value="">None</option>
-              {components.map((c) => (
+              {sortByName(components).map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
             </select>

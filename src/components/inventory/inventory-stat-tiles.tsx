@@ -2,6 +2,7 @@
 
 import { useRouter, usePathname } from "next/navigation";
 import FilterResetBar from "@/components/ui/filter-reset-bar";
+import { sortByName } from "@/lib/sort-by-name";
 
 const STATUS_LABELS: Record<string, string> = {
   missing: "missing",
@@ -180,7 +181,7 @@ export function InventoryStatTiles({
             }}
           >
             <option value="">All components</option>
-            {components.map((c) => (
+            {sortByName(components).map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
               </option>

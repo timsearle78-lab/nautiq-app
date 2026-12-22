@@ -9,6 +9,7 @@ import VoiceTextarea from "@/components/ui/voice-textarea";
 import { todayLocal } from "@/lib/format-date";
 import { uploadWithProgress } from "@/lib/upload-with-progress";
 import { UploadProgressBar } from "@/components/ui/upload-progress-bar";
+import { sortByName } from "@/lib/sort-by-name";
 
 type ComponentOption = { id: string; name: string };
 type InventoryOption = { id: string; name: string; quantity: number; unit: string | null };
@@ -127,7 +128,7 @@ export default function ResolveWatchItemSheet({
               className="select-field"
             >
               <option value="" disabled>Select a component</option>
-              {components.map((c) => (
+              {sortByName(components).map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
             </select>

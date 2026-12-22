@@ -11,6 +11,7 @@ import { UploadProgressBar } from "@/components/ui/upload-progress-bar";
 import { useOnlineStatus } from "@/hooks/use-online-status";
 import { enqueue } from "@/lib/offline-queue";
 import { useOfflineSync } from "@/components/providers/offline-sync-provider";
+import { sortByName } from "@/lib/sort-by-name";
 
 type ComponentOption = { id: string; name: string };
 
@@ -129,7 +130,7 @@ export default function AddWatchItemSheet({ boatId, components, onClose, onSaved
             <label className="block text-sm font-medium text-slate-700 mb-1.5">Component (optional)</label>
             <select name="component_id" defaultValue="" className="select-field">
               <option value="">None — general observation</option>
-              {components.map((c) => (
+              {sortByName(components).map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
             </select>

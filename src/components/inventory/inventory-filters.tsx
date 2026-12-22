@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter, usePathname } from "next/navigation";
+import { sortByName } from "@/lib/sort-by-name";
 
 const STATUS_OPTIONS = [
   { value: "", label: "All" },
@@ -63,7 +64,7 @@ export function InventoryFilters({
           style={{ color: componentId ? "#0B7EB8" : undefined, borderColor: componentId ? "#0B7EB8" : undefined }}
         >
           <option value="">All components</option>
-          {components.map((c) => (
+          {sortByName(components).map((c) => (
             <option key={c.id} value={c.id}>{c.name}</option>
           ))}
         </select>

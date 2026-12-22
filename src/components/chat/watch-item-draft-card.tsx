@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { Eye, X, CheckCircle } from "lucide-react";
 import { createWatchItem } from "@/app/(app)/maintenance/watch-items/actions";
+import { sortByName } from "@/lib/sort-by-name";
 
 const PERIODS = [
   { value: "this_week", label: "This week" },
@@ -97,7 +98,7 @@ export default function WatchItemDraftCard({
         <span className="block text-xs font-semibold text-slate-500 mb-1">Component (optional)</span>
         <select value={componentId} onChange={(e) => setComponentId(e.target.value)} className={inputCls} style={{ minHeight: 44 }}>
           <option value="">None</option>
-          {components.map((c) => (
+          {sortByName(components).map((c) => (
             <option key={c.id} value={c.id}>{c.name}</option>
           ))}
         </select>

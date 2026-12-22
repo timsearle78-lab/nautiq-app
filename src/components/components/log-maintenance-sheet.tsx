@@ -12,6 +12,7 @@ import { useOnlineStatus } from "@/hooks/use-online-status";
 import { enqueue } from "@/lib/offline-queue";
 import { useOfflineSync } from "@/components/providers/offline-sync-provider";
 import { UploadProgressBar } from "@/components/ui/upload-progress-bar";
+import { sortByName } from "@/lib/sort-by-name";
 
 type InventoryOption = { id: string; name: string; quantity: number; unit: string | null };
 type ComponentOption = { id: string; name: string };
@@ -155,7 +156,7 @@ export default function LogMaintenanceSheet({
                 className="select-field"
               >
                 <option value="">Select a component…</option>
-                {components.map((c) => (
+                {sortByName(components).map((c) => (
                   <option key={c.id} value={c.id}>{c.name}</option>
                 ))}
               </select>

@@ -12,6 +12,7 @@ import {
   IMPORT_UNITS,
   type ImportedItem,
 } from "@/lib/inventory-import";
+import { sortByName } from "@/lib/sort-by-name";
 
 const inputCls =
   "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-ocean-500 focus:ring-2 focus:ring-ocean-100";
@@ -348,7 +349,7 @@ export function InventoryImport({
                         className="select-field"
                       >
                         <option value="">None</option>
-                        {components.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                        {sortByName(components).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                       </select>
                     </div>
                     <div>

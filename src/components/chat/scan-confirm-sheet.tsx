@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { X, ScanLine, ChevronDown, ChevronUp } from "lucide-react";
 import SaveSuccessSheet from "@/components/ui/save-success-sheet";
 import { createInventoryItem, adjustInventoryStock } from "@/lib/inventory/actions";
+import { sortByName } from "@/lib/sort-by-name";
 
 export type ScanResult = {
   itemName: string;
@@ -262,7 +263,7 @@ export default function ScanConfirmSheet({ boatId, scanResult, components, onClo
                       <label className="mb-1 block text-xs font-medium text-slate-600">Linked component</label>
                       <select name="component_id" defaultValue={scanResult.suggestedComponentId ?? ""} className="select-field">
                         <option value="">None</option>
-                        {components.map((c) => (
+                        {sortByName(components).map((c) => (
                           <option key={c.id} value={c.id}>{c.name}</option>
                         ))}
                       </select>
